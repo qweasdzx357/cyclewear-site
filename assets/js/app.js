@@ -16,6 +16,7 @@
   let lastOrderId = null;
   let revealObserver = null;
   let homeAtelier = null;
+  let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
 
   function t(key) {
@@ -888,9 +889,9 @@
    * catalogue, full-frame live lab, horizontal method rail and a dark
    * construction spread. Commerce and studio hooks stay unchanged.
    */
-  function homeTemplateV2() {
+  function homeTemplateEdition027() {
     const productAssets = {
-      "apex-race": "assets/images/products/apex-studio.png?v=20261309",
+      "apex-race": "assets/images/client/amber-angle.png?v=20261309",
       "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261309",
       "night-tempo": "assets/images/products/tempo-studio.png?v=20261309",
     };
@@ -1174,6 +1175,279 @@
               <label class="sr-only" for="newsletter-email" data-i18n="home.emailPlaceholder"></label>
               <input id="newsletter-email" type="email" required data-i18n-placeholder="home.emailPlaceholder" />
               <button type="submit" class="v3-cta v3-cta--acid"><span data-i18n="home.subscribe"></span>${icon("arrow")}</button>
+            </form>
+          </div>
+        </section>
+      </div>`;
+  }
+
+  /*
+   * Reference-led storefront study: MAAP.
+   * The sequence follows the reference homepage: centred wordmark and sparse
+   * navigation, full-bleed campaign cover, floating product rail, editorial
+   * statement, black ticker, live campaign panel, product stories and a final
+   * dispatch block. All brand names, copy, imagery and interactive widgets are
+   * VELOCE's own.
+   */
+  function homeTemplateV2() {
+    const productAssets = {
+      "apex-race": "assets/images/products/apex-studio.png?v=20261309",
+      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261309",
+      "night-tempo": "assets/images/products/tempo-studio.png?v=20261309",
+    };
+    const railItems = [
+      {
+        label: "ROAD / RACE",
+        note: "Apex",
+        href: "#/product/apex-race",
+        image: productAssets["apex-race"],
+        tone: "sand",
+        contain: true,
+      },
+      {
+        label: "GRAVEL / ALL-ROAD",
+        note: "Ridge",
+        href: "#/product/ridge-gravel",
+        image: productAssets["ridge-gravel"],
+        tone: "sage",
+        contain: true,
+      },
+      {
+        label: "NIGHT / TEMPO",
+        note: "After dark",
+        href: "#/product/night-tempo",
+        image: productAssets["night-tempo"],
+        tone: "ink",
+        contain: true,
+      },
+      {
+        label: "CUSTOM / 3D",
+        note: "Live studio",
+        href: "#/studio",
+        image: "assets/images/products/atelier-studio.png?v=20261309",
+        tone: "violet",
+        contain: true,
+      },
+      {
+        label: "AMBER / CLIENT ART",
+        note: "Signature",
+        href: "#/product/apex-race",
+        image: productAssets["apex-race"],
+        tone: "amber",
+        contain: true,
+      },
+      {
+        label: "FABRIC / MICRO-MESH",
+        note: "Raglan",
+        href: "#/about",
+        image: "assets/images/details/raglan-mesh.jpg?v=20261309",
+        tone: "stone",
+        contain: false,
+      },
+      {
+        label: "ZIP / COLLAR",
+        note: "Construction",
+        href: "#/about",
+        image: "assets/images/details/collar-zip.jpg?v=20261309",
+        tone: "clay",
+        contain: false,
+      },
+      {
+        label: "STORAGE / 3 POCKETS",
+        note: "Utility",
+        href: "#/about",
+        image: "assets/images/details/pocket-system.jpg?v=20261309",
+        tone: "moss",
+        contain: false,
+      },
+      {
+        label: "GRAPHIC / RIDER ART",
+        note: "Allez",
+        href: "#/product/apex-race",
+        image: "assets/images/client/artwork-allez-kom.png",
+        tone: "acid",
+        contain: true,
+      },
+    ]
+      .map(
+        (item) => `
+          <a class="ref-rail-card" href="${item.href}">
+            <span class="ref-rail-image ref-tone--${item.tone} ${item.contain ? "is-contain" : "is-cover"}">
+              <img src="${item.image}" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="ref-rail-label"><b>${item.label}</b><i>${icon("arrow")}</i></span>
+            <small>${item.note}</small>
+          </a>`,
+      )
+      .join("");
+    const productCards = data.products
+      .map((product, index) => {
+        const localized = localizeProduct(product);
+        return `
+          <article class="ref-product-card ref-product-card--${index + 1}">
+            <a class="ref-product-media" href="#/product/${esc(product.id)}" aria-label="${esc(localized.name)}">
+              <span class="ref-product-index">0${index + 1}</span>
+              <img src="${productAssets[product.id]}" alt="" loading="lazy" decoding="async" />
+              <span class="ref-product-cta">${icon("arrow")} VIEW</span>
+            </a>
+            <div class="ref-product-copy">
+              <p>${esc(localized.collection)} / ${esc(localized.fit)}</p>
+              <h3><a href="#/product/${esc(product.id)}">${esc(localized.name)}</a></h3>
+              <div><span>${esc(localized.summary)}</span><strong>${money(product.price)}</strong></div>
+            </div>
+          </article>`;
+      })
+      .join("");
+    return `
+      <div class="home-maap">
+        <section class="ref-hero" aria-labelledby="ref-hero-title">
+          <div class="ref-hero-grid" aria-hidden="true"></div>
+          <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
+          <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
+          <figure class="ref-hero-figure" aria-hidden="true">
+            <img src="assets/images/products/apex-studio.png?v=20261309" alt="" fetchpriority="high" decoding="async" />
+          </figure>
+          <div class="ref-hero-topline">
+            <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
+            <span>ISSUE 01 — SS / 2027</span>
+          </div>
+          <div class="ref-hero-copy">
+            <p class="ref-kicker" data-i18n="home.kicker"></p>
+            <h1 id="ref-hero-title">
+              <span data-i18n="home.title1"></span>
+              <em data-i18n="home.title2"></em>
+            </h1>
+            <p class="ref-hero-lede" data-i18n="home.subtitle"></p>
+          </div>
+          <div class="ref-hero-actions">
+            <a class="ref-pill" href="#/shop"><span data-i18n="common.shopNow"></span>${icon("arrow")}</a>
+            <a class="ref-pill" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+          </div>
+          <div class="ref-hero-foot">
+            <span>01 / LIVE CAMPAIGN</span>
+            <span>SCROLL TO EXPLORE</span>
+            <span>MADE TO MOVE</span>
+          </div>
+        </section>
+
+        <section class="ref-rail-section" aria-labelledby="ref-rail-title">
+          <header class="ref-section-head">
+            <div>
+              <p class="ref-overline">THE CURRENT EDIT / 09 STORIES</p>
+              <h2 id="ref-rail-title">Built for every ride.</h2>
+            </div>
+            <div class="ref-rail-controls" aria-label="Carousel controls">
+              <button type="button" data-ref-rail-direction="-1" aria-label="Previous items">←</button>
+              <button type="button" data-ref-rail-direction="1" aria-label="Next items">→</button>
+            </div>
+          </header>
+          <div class="ref-rail" data-ref-rail>${railItems}</div>
+          <div class="ref-rail-progress" aria-hidden="true"><i data-ref-rail-progress></i></div>
+        </section>
+
+        <section class="ref-statement">
+          <div class="ref-statement-mark" aria-hidden="true">V</div>
+          <p class="ref-overline">VELOCE STANDARD / RIDER-LED PERFORMANCE</p>
+          <h2>
+            <span data-i18n="home.standardTitle1"></span>
+            <em data-i18n="home.standardTitle2"></em>
+          </h2>
+          <p data-i18n="home.studioBody"></p>
+          <div class="ref-statement-actions">
+            <a class="ref-pill ref-pill--dark" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+            <a class="ref-pill ref-pill--outline" href="#/about"><span data-i18n="nav.about"></span>${icon("arrow")}</a>
+          </div>
+        </section>
+
+        <section class="ref-ticker" aria-hidden="true">
+          <div class="ref-ticker-track">
+            <span>VELOCE / CUSTOM 3D</span><i>✦</i>
+            <span>ROAD — GRAVEL — NIGHT</span><i>✦</i>
+            <span>DESIGNED BY THE RIDER</span><i>✦</i>
+            <span>BUILT FOR THE PUSH</span><i>✦</i>
+            <span>VELOCE / CUSTOM 3D</span><i>✦</i>
+            <span>ROAD — GRAVEL — NIGHT</span><i>✦</i>
+            <span>DESIGNED BY THE RIDER</span><i>✦</i>
+            <span>BUILT FOR THE PUSH</span><i>✦</i>
+          </div>
+        </section>
+
+        <section class="ref-live" id="ref-live-lab" aria-labelledby="ref-live-title">
+          <div class="ref-live-glow" aria-hidden="true"></div>
+          <div class="ref-live-word" aria-hidden="true">ATELIER</div>
+          <header class="ref-live-topline">
+            <span data-i18n="home.studioKicker"></span>
+            <span>LIVE 3D / DRAG TO ROTATE</span>
+          </header>
+          <div class="ref-live-stage">
+            <div class="studio-promo-jersey ref-live-jersey">
+              <img class="studio-promo-render" src="assets/images/products/atelier-studio.png?v=20261309" alt="" loading="lazy" decoding="async" />
+              <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
+            </div>
+            <span class="studio-promo-tag ref-live-tag">LIVE 3D · DRAG TO ROTATE</span>
+          </div>
+          <div class="ref-live-copy">
+            <div>
+              <p class="ref-overline">VELOCE ATELIER / LIVE MODEL</p>
+              <h2 id="ref-live-title" data-i18n="home.studioTitle"></h2>
+              <p data-i18n="home.studioBody"></p>
+            </div>
+            <div class="ref-live-actions">
+              <a class="ref-pill ref-pill--white" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+              <a class="ref-text-link" href="#/studio"><span data-i18n="home.detailCta"></span>${icon("arrow")}</a>
+            </div>
+          </div>
+          <div class="ref-live-notes">
+            <span><b>01</b> <span data-i18n="home.studioBullet1"></span></span>
+            <span><b>02</b> <span data-i18n="home.studioBullet2"></span></span>
+            <span><b>03</b> <span data-i18n="home.studioBullet3"></span></span>
+          </div>
+        </section>
+
+        <section class="ref-products" aria-labelledby="ref-products-title">
+          <header class="ref-section-head ref-section-head--wide">
+            <div>
+              <p class="ref-overline">THE STARTING GRID / FOUNDATION SERIES</p>
+              <h2 id="ref-products-title" data-i18n="home.bestTitle"></h2>
+            </div>
+            <p data-i18n="home.bestSubtitle"></p>
+          </header>
+          <div class="ref-product-grid">${productCards}</div>
+          <footer class="ref-products-foot">
+            <span>ROAD / GRAVEL / AFTER DARK</span>
+            <a href="#/shop"><span data-i18n="common.shopNow"></span>${icon("arrow")}</a>
+          </footer>
+        </section>
+
+        <section class="ref-campaign-story" aria-labelledby="ref-story-title">
+          <div class="ref-story-mosaic" aria-hidden="true">
+            <figure><img src="assets/images/details/collar-zip.jpg?v=20261309" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/raglan-mesh.jpg?v=20261309" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/pocket-system.jpg?v=20261309" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/hem-gripper.jpg?v=20261309" alt="" loading="lazy" /></figure>
+          </div>
+          <div class="ref-story-shade" aria-hidden="true"></div>
+          <div class="ref-story-copy">
+            <p class="ref-overline" data-i18n="home.constructionKicker"></p>
+            <h2 id="ref-story-title" data-i18n="home.constructionTitle"></h2>
+            <p data-i18n="home.constructionBody"></p>
+          </div>
+          <div class="ref-story-links">
+            <a class="ref-pill ref-pill--white" href="#/about"><span data-i18n="nav.about"></span>${icon("arrow")}</a>
+            <a class="ref-pill ref-pill--glass" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+          </div>
+          <div class="ref-story-index" aria-hidden="true">04</div>
+        </section>
+
+        <section class="ref-newsletter">
+          <p class="ref-overline">VELOCE DISPATCH / STAY IN ROTATION</p>
+          <h2 data-i18n="home.newsletterTitle"></h2>
+          <div class="ref-newsletter-row">
+            <p data-i18n="home.newsletterBody"></p>
+            <form class="newsletter-form ref-newsletter-form" id="newsletter-form">
+              <label class="sr-only" for="newsletter-email" data-i18n="home.emailPlaceholder"></label>
+              <input id="newsletter-email" type="email" required data-i18n-placeholder="home.emailPlaceholder" />
+              <button type="submit"><span data-i18n="home.subscribe"></span>${icon("arrow")}</button>
             </form>
           </div>
         </section>
@@ -1671,6 +1945,11 @@
     window.VeloceStudio.unmount();
     const route = parseRoute();
     const path = route.path.replace(/\/+$/, "") || "/";
+    if (refRailResizeHandler) {
+      window.removeEventListener("resize", refRailResizeHandler);
+      refRailResizeHandler = null;
+    }
+    document.body.classList.toggle("is-reference-home", path === "/");
     const localState = preservedState && preservedState.path === path ? preservedState : null;
     let html = "";
     let product = null;
@@ -1739,6 +2018,29 @@
         form.reset();
         toast(t("toast.subscribed"));
       });
+    }
+    const rail = root.querySelector("[data-ref-rail]");
+    const railProgress = root.querySelector("[data-ref-rail-progress]");
+    if (rail) {
+      const updateProgress = () => {
+        if (!railProgress) return;
+        const max = Math.max(1, rail.scrollWidth - rail.clientWidth);
+        const ratio = Math.min(1, Math.max(0.08, rail.scrollLeft / max));
+        railProgress.style.transform = `scaleX(${ratio})`;
+      };
+      root.querySelectorAll("[data-ref-rail-direction]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const direction = Number(button.dataset.refRailDirection) || 1;
+          rail.scrollBy({
+            left: direction * Math.max(320, rail.clientWidth * 0.58),
+            behavior: "smooth",
+          });
+        });
+      });
+      rail.addEventListener("scroll", updateProgress, { passive: true });
+      refRailResizeHandler = updateProgress;
+      window.addEventListener("resize", refRailResizeHandler, { passive: true });
+      updateProgress();
     }
   }
 
