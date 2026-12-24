@@ -1,0 +1,1225 @@
+(function () {
+  const panelColors = {
+    base: ["#e89a14", "#a8987b", "#e8e7de", "#b8c8b8", "#0d1726", "#32414a", "#142f2b"],
+    panel: ["#f3a620", "#b8a88a", "#f1f0e8", "#c5d3c5", "#d9ff43", "#3a67ff", "#c94735"],
+    sleeve: ["#e69612", "#a39478", "#e5e4da", "#b3c4b4", "#192a36", "#404f42", "#111111"],
+    collar: ["#eda01a", "#b1a184", "#efeee6", "#c1d0c2", "#f5f1e8", "#111111", "#3a67ff"],
+    accent: ["#c94735", "#d5483e", "#d45042", "#d24b41", "#d9ff43", "#3a67ff", "#f1d5a6"],
+  };
+  const clientColorways = {
+    amber: {
+      name: "Amber",
+      colors: {
+        base: "#e89a14",
+        panel: "#f3a620",
+        sleeve: "#e69612",
+        collar: "#eda01a",
+        accent: "#c94735",
+        pattern: "solid",
+        text: "ALLEZ",
+        textColor: "#fffaf0",
+        number: "",
+      },
+    },
+    dune: {
+      name: "Dune",
+      colors: {
+        base: "#a8987b",
+        panel: "#b8a88a",
+        sleeve: "#a39478",
+        collar: "#b1a184",
+        accent: "#d5483e",
+        pattern: "solid",
+        text: "ALLEZ",
+        textColor: "#fffaf0",
+        number: "",
+      },
+    },
+    ivory: {
+      name: "Ivory",
+      colors: {
+        base: "#e8e7de",
+        panel: "#f1f0e8",
+        sleeve: "#e5e4da",
+        collar: "#efeee6",
+        accent: "#d45042",
+        pattern: "solid",
+        text: "ALLEZ",
+        textColor: "#20242a",
+        number: "",
+      },
+    },
+    sage: {
+      name: "Sage",
+      colors: {
+        base: "#b8c8b8",
+        panel: "#c5d3c5",
+        sleeve: "#b3c4b4",
+        collar: "#c1d0c2",
+        accent: "#d24b41",
+        pattern: "solid",
+        text: "ALLEZ",
+        textColor: "#fffdf6",
+        number: "",
+      },
+    },
+  };
+  const designKeys = [
+    "base",
+    "panel",
+    "sleeve",
+    "collar",
+    "accent",
+    "pattern",
+    "text",
+    "textColor",
+    "logo",
+    "clientArtwork",
+    "view",
+    "number",
+  ];
+
+  let active = null;
+  const MAX_LOGO_SOURCE = 4 * 1024 * 1024;
+  const MAX_LOGO_DATA_URL = 320 * 1024;
+
+  function t(key) {
+    return window.VeloceI18n.t(key);
+  }
+
+  function esc(value) {
+    return window.VeloceData.escapeXml(value || "");
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("logo_invalid"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(source) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("logo_invalid"));
+      image.src = source;
+    });
+  }
+
+  async function prepareLogo(file) {
+    const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+    if (!allowed.includes(file.type)) throw new Error("logo_invalid");
+    if (file.size > MAX_LOGO_SOURCE) throw new Error("logo_too_large");
+
+    if (file.type === "image/svg+xml") {
+      if (file.size > MAX_LOGO_DATA_URL) throw new Error("logo_too_large");
+      const source = await readFileAsDataUrl(file);
+      await loadImage(source);
+      return source;
+    }
+
+    const original = await readFileAsDataUrl(file);
+    const image = await loadImage(original);
+    const sourceWidth = image.naturalWidth || image.width;
+    const sourceHeight = image.naturalHeight || image.height;
+    if (!sourceWidth || !sourceHeight) throw new Error("logo_invalid");
+
+    for (const maxEdge of [1000, 700, 480]) {
+      const scale = Math.min(1, maxEdge / Math.max(sourceWidth, sourceHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("logo_invalid");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL("image/webp", 0.82);
+      if (compressed.length <= MAX_LOGO_DATA_URL) return compressed;
+    }
+    throw new Error("logo_too_large");
+  }
+
+  async function prepareClientArtwork() {
+    const image = await loadImage("assets/images/client/artwork-allez-kom.png");
+    const maxEdge = 560;
+    const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("logo_invalid");
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const data = pixels.data;
+    for (let index = 0; index < data.length; index += 4) {
+      const r = data[index];
+      const g = data[index + 1];
+      const b = data[index + 2];
+      const min = Math.min(r, g, b);
+      const max = Math.max(r, g, b);
+      const chroma = max - min;
+      if (min > 214 && chroma < 34) {
+        const softness = Math.max(0, Math.min(1, (min - 214) / 41));
+        data[index + 3] = Math.round(data[index + 3] * (1 - softness));
+      }
+    }
+    context.putImageData(pixels, 0, 0);
+    for (const quality of [0.82, 0.72, 0.6]) {
+      const compressed = canvas.toDataURL("image/webp", quality);
+      if (compressed.length <= MAX_LOGO_DATA_URL) return compressed;
+    }
+    throw new Error("logo_too_large");
+  }
+
+  function studioTemplate() {
+    const data = window.VeloceData;
+    const productOptions = data.products
+      .map((product) => {
+        const localized = data.localizeProduct(product, window.VeloceI18n.getLanguage());
+        return `<option value="${product.id}">${esc(localized.name)} — ${esc(localized.collection)}</option>`;
+      })
+      .join("");
+    const patternButtons = Object.keys(data.patternLabels)
+      .map(
+        (pattern) =>
+          `<button type="button" class="pattern-option" data-pattern="${pattern}">
+            <span class="pattern-swatch pattern-swatch--${pattern}"></span>
+            <span>${esc(window.VeloceI18n.patternLabel(pattern))}</span>
+          </button>`,
+      )
+      .join("");
+    return `
+      <section class="page-shell studio-page">
+        <div class="page-intro page-intro--split reveal">
+          <div>
+            <p class="eyebrow" data-i18n="studio.kicker"></p>
+            <h1 class="display-title" data-i18n="studio.title"></h1>
+          </div>
+          <p class="lede" data-i18n="studio.subtitle"></p>
+        </div>
+
+        <div class="studio-layout">
+          <section class="studio-stage-card reveal" aria-labelledby="studio-preview-title">
+            <div class="studio-stage-top">
+              <div class="studio-stage-title">
+                <span class="studio-atelier-mark"><i></i> VELOCE ATELIER</span>
+                <span class="studio-stage-sub" data-i18n="studio.realtime"></span>
+              </div>
+              <div class="segmented segmented--compact segmented--stage" role="group" aria-label="View presets">
+                <button type="button" data-view="front" data-i18n="studio.front"></button>
+                <button type="button" data-view="angle">3/4</button>
+                <button type="button" data-view="side" data-i18n="studio.side"></button>
+                <button type="button" data-view="back" data-i18n="studio.back"></button>
+              </div>
+              <span class="drag-hint" data-i18n="studio.rotate"></span>
+            </div>
+            <div class="studio-canvas" id="studio-canvas">
+              <div class="studio-grid-lines" aria-hidden="true"></div>
+              <canvas
+                class="studio-webgl"
+                id="studio-webgl"
+                role="img"
+                aria-label="Interactive 3D cycling jersey. Drag to rotate through 360 degrees."
+                data-i18n-aria="studio.canvasAlt"
+              ></canvas>
+              <div class="jersey-fallback" id="jersey-fallback" hidden>
+                <div class="jersey-fallback__art" id="jersey-fallback-art"></div>
+              </div>
+              <div class="studio-webgl-error" id="studio-webgl-error" role="status" hidden></div>
+              <div class="studio-stage-meta" aria-hidden="true">
+                <span>360° INSPECTION</span>
+                <span>4-WAY STRETCH</span>
+                <span>RACE FIT / M</span>
+              </div>
+              <div class="studio-orientation" aria-hidden="true">
+                <span class="studio-orientation-dial"><i></i></span>
+                <span class="studio-orientation-copy">
+                  <small>ATELIER 360 / LIVE</small>
+                  <strong><span id="studio-view-readout">3/4</span><b id="studio-angle-readout">026°</b></strong>
+                </span>
+              </div>
+              <div class="studio-float-tools" aria-label="3D view controls">
+                <button type="button" class="icon-button" data-rotate="-35" data-i18n-aria="studio.rotateLeft">↶</button>
+                <button type="button" class="icon-button" data-rotate="35" data-i18n-aria="studio.rotateRight">↷</button>
+                <button type="button" class="icon-button" data-zoom="-0.1" data-i18n-aria="studio.zoomOut">−</button>
+                <button type="button" class="icon-button" data-zoom="0.1" data-i18n-aria="studio.zoomIn">+</button>
+                <button type="button" class="icon-button" data-reset-view data-i18n-aria="studio.resetView">1:1</button>
+              </div>
+              <div class="studio-stage-badge" id="studio-renderer-badge"><i></i> LIVE 3D · TAILORED KNIT</div>
+            </div>
+            <div class="studio-stage-bottom">
+              <label class="range-wrap">
+                <span class="sr-only">Rotation</span>
+                <input type="range" id="rotation-range" min="0" max="360" value="0" step="1" />
+              </label>
+              <div class="studio-size-wrap">
+                <label for="studio-size" data-i18n="common.size"></label>
+                <select id="studio-size" class="compact-select">
+                  <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <aside class="studio-controls reveal" aria-label="Customization controls">
+            <div class="studio-controls-scroll">
+            <section class="control-block">
+              <div class="control-heading">
+                <span class="step-dot">01</span>
+                <label for="studio-base-product" data-i18n="studio.panels"></label>
+              </div>
+              <select id="studio-base-product" class="select-control">${productOptions}</select>
+              <div class="colorway-heading">
+                <span data-i18n="studio.colorwaysKicker"></span>
+                <small data-i18n="studio.colorwayHint"></small>
+              </div>
+              <div class="colorway-grid" id="colorway-grid">
+                <button type="button" data-colorway="amber" style="--chip:#e89a14">
+                  <i></i><span data-i18n="studio.colorwayAmber"></span>
+                </button>
+                <button type="button" data-colorway="dune" style="--chip:#a8987b">
+                  <i></i><span data-i18n="studio.colorwayDune"></span>
+                </button>
+                <button type="button" data-colorway="ivory" style="--chip:#e8e7de">
+                  <i></i><span data-i18n="studio.colorwayIvory"></span>
+                </button>
+                <button type="button" data-colorway="sage" style="--chip:#b8c8b8">
+                  <i></i><span data-i18n="studio.colorwaySage"></span>
+                </button>
+              </div>
+              <div class="panel-tabs" id="panel-tabs">
+                <button type="button" class="is-active" data-panel="base" data-i18n="studio.base"></button>
+                <button type="button" data-panel="panel" data-i18n="studio.panel"></button>
+                <button type="button" data-panel="sleeve" data-i18n="studio.sleeve"></button>
+                <button type="button" data-panel="collar" data-i18n="studio.collar"></button>
+                <button type="button" data-panel="accent" data-i18n="studio.accent"></button>
+              </div>
+              <div class="color-control-row">
+                <div class="swatches" id="color-swatches"></div>
+                <input type="color" id="panel-color" class="color-picker" aria-label="Custom color" />
+              </div>
+            </section>
+
+            <section class="control-block">
+              <div class="control-heading">
+                <span class="step-dot">02</span>
+                <span data-i18n="studio.pattern"></span>
+              </div>
+              <div class="pattern-grid" id="pattern-grid">${patternButtons}</div>
+            </section>
+
+            <section class="control-block">
+              <div class="control-heading">
+                <span class="step-dot">03</span>
+                <span data-i18n="studio.branding"></span>
+              </div>
+              <div class="field-grid">
+                <label class="field">
+                  <span data-i18n="studio.text"></span>
+                  <input id="studio-text" type="text" maxlength="12" value="VELOCE" />
+                </label>
+                <label class="field field--color">
+                  <span data-i18n="studio.textColor"></span>
+                  <input id="studio-text-color" type="color" value="#ffffff" />
+                </label>
+                <label class="field">
+                  <span data-i18n="studio.number"></span>
+                  <input id="studio-number" type="text" maxlength="3" value="07" />
+                </label>
+                <label class="field field--file">
+                  <span data-i18n="studio.logo"></span>
+                  <input id="studio-logo" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" />
+                </label>
+              </div>
+              <button type="button" class="artwork-preset" id="apply-client-artwork">
+                <span class="artwork-preset__thumb" aria-hidden="true"></span>
+                <span><strong data-i18n="studio.applyArtworkTitle"></strong><small data-i18n="studio.applyArtworkBody"></small></span>
+                <b>APPLY</b>
+              </button>
+              <p class="field-hint" data-i18n="studio.logoHint"></p>
+              <button type="button" class="text-button" id="clear-logo" data-i18n="studio.removeLogo" hidden></button>
+            </section>
+
+            <section class="control-block">
+              <div class="control-heading">
+                <span class="step-dot">04</span>
+                <label for="saved-design-select" data-i18n="studio.savedDesigns"></label>
+              </div>
+              <div class="saved-design-row">
+                <select id="saved-design-select" class="select-control" aria-label="Saved designs"></select>
+                <button type="button" id="load-design" class="button button--line button--small" data-i18n="studio.loadDesign"></button>
+                <button type="button" id="delete-design" class="button button--line button--small" data-i18n="studio.deleteDesign"></button>
+              </div>
+            </section>
+
+            <section class="control-block control-block--ai">
+              <div>
+                <span class="ai-kicker">VELOCE LAB / 01</span>
+                <h3 data-i18n="studio.ai"></h3>
+                <p data-i18n="studio.aiHint"></p>
+              </div>
+              <button type="button" class="button button--dark button--small" id="generate-concept" data-i18n="studio.generate"></button>
+            </section>
+            </div>
+
+            <div class="studio-controls-footer">
+            <div class="studio-actions">
+              <button type="button" class="button button--primary" id="add-custom" data-i18n="studio.add"></button>
+              <div class="studio-secondary-actions">
+                <button type="button" class="button button--line" id="save-design" data-i18n="studio.save"></button>
+                <button type="button" class="button button--line" id="export-svg" data-i18n="studio.exportSvg"></button>
+                <button type="button" class="button button--line" id="production-sheet" data-i18n="studio.exportSheet"></button>
+              </div>
+            </div>
+            <p class="studio-disclaimer" data-i18n="studio.disclaimer"></p>
+            </div>
+          </aside>
+        </div>
+      </section>`;
+  }
+
+  function mount(root, options) {
+    unmount();
+    const data = window.VeloceData;
+    const store = window.VeloceStore;
+    const draft =
+      options && options.draft && typeof options.draft === "object" ? options.draft : null;
+    const requestedProductId = draft?.productId || options?.productId;
+    const product =
+      data.products.find((item) => item.id === requestedProductId) || data.products[0];
+    let disposed = false;
+    const state = {
+      productId: product.id,
+      design: Object.assign({}, product.design),
+      activePanel: "base",
+      rotationY: 26,
+      rotationX: -3,
+      zoom: 1,
+      drag: null,
+      inertiaFrame: 0,
+      velocityX: 0,
+      velocityY: 0,
+      renderer: null,
+      rendererDesignDirty: true,
+    };
+    let draftSize = "";
+    if (draft) {
+      const sourceDesign =
+        draft.design && typeof draft.design === "object" ? draft.design : {};
+      const colorPattern = /^#[0-9a-f]{6}$/i;
+      ["base", "panel", "sleeve", "collar", "accent", "textColor"].forEach((key) => {
+        if (typeof sourceDesign[key] === "string" && colorPattern.test(sourceDesign[key])) {
+          state.design[key] = sourceDesign[key];
+        }
+      });
+      if (
+        typeof sourceDesign.pattern === "string" &&
+        Object.prototype.hasOwnProperty.call(data.patternLabels, sourceDesign.pattern)
+      ) {
+        state.design.pattern = sourceDesign.pattern;
+      }
+      if (typeof sourceDesign.text === "string") state.design.text = sourceDesign.text.slice(0, 12);
+      if (typeof sourceDesign.number === "string") {
+        state.design.number = sourceDesign.number.slice(0, 3);
+      }
+      if (
+        typeof sourceDesign.logo === "string" &&
+        (!sourceDesign.logo ||
+          /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+$/i.test(
+            sourceDesign.logo,
+          ))
+      ) {
+        state.design.logo = sourceDesign.logo;
+      }
+      if (typeof sourceDesign.clientArtwork === "boolean") {
+        state.design.clientArtwork = sourceDesign.clientArtwork;
+      }
+      if (Object.prototype.hasOwnProperty.call(panelColors, draft.activePanel)) {
+        state.activePanel = draft.activePanel;
+      }
+      if (Number.isFinite(Number(draft.rotationY))) state.rotationY = Number(draft.rotationY);
+      if (Number.isFinite(Number(draft.rotationX))) {
+        state.rotationX = Math.max(-24, Math.min(24, Number(draft.rotationX)));
+      }
+      if (Number.isFinite(Number(draft.zoom))) {
+        state.zoom = Math.max(0.72, Math.min(1.32, Number(draft.zoom)));
+      }
+      if (["string", "number"].includes(typeof draft.designId) && String(draft.designId).trim()) {
+        state.designId = String(draft.designId).trim().slice(0, 128);
+      }
+      if (typeof draft.size === "string") draftSize = draft.size;
+    }
+
+    root.innerHTML = studioTemplate();
+    window.VeloceI18n.apply(root);
+
+    const $ = (selector) => root.querySelector(selector);
+    const webglCanvas = $("#studio-webgl");
+    const fallback = $("#jersey-fallback");
+    const fallbackArt = $("#jersey-fallback-art");
+    const webglError = $("#studio-webgl-error");
+    const rendererBadge = $("#studio-renderer-badge");
+    const stageSub = $(".studio-stage-sub");
+    const range = $("#rotation-range");
+    const baseSelect = $("#studio-base-product");
+    const panelColor = $("#panel-color");
+    const swatches = $("#color-swatches");
+    const textInput = $("#studio-text");
+    const textColor = $("#studio-text-color");
+    const numberInput = $("#studio-number");
+    const logoInput = $("#studio-logo");
+    const clearLogo = $("#clear-logo");
+    const canvas = $("#studio-canvas");
+    const sizeSelect = $("#studio-size");
+    const savedDesignSelect = $("#saved-design-select");
+    const loadDesignButton = $("#load-design");
+    const deleteDesignButton = $("#delete-design");
+    const stageCard = $(".studio-stage-card");
+    const orientation = $(".studio-orientation");
+    const viewReadout = $("#studio-view-readout");
+    const angleReadout = $("#studio-angle-readout");
+
+    state.renderer =
+      window.VeloceJersey3D && window.VeloceJersey3D.isSupported()
+        ? window.VeloceJersey3D.create(webglCanvas)
+        : null;
+    if (state.renderer) {
+      webglCanvas._onVeloceContextLost = () => {
+        state.renderer = null;
+        state.rendererDesignDirty = true;
+        webglCanvas.hidden = true;
+        fallback.hidden = false;
+        webglError.hidden = false;
+        webglError.textContent = t("studio.webglLost");
+        rendererBadge.textContent = "2D FALLBACK · RELOAD REQUIRED";
+        stageCard.classList.add("is-fallback");
+        range.disabled = true;
+        syncPreview();
+      };
+    } else {
+      state.rendererDesignDirty = true;
+      webglCanvas.hidden = true;
+      fallback.hidden = false;
+      webglError.hidden = false;
+      webglError.textContent = t("studio.webglUnavailable");
+      rendererBadge.textContent = "2D FALLBACK · WEBGL UNAVAILABLE";
+      stageCard.classList.add("is-fallback");
+      range.disabled = true;
+      root.querySelectorAll("[data-rotate], [data-zoom], [data-reset-view]").forEach(
+        (button) => {
+          button.disabled = true;
+        },
+      );
+    }
+
+    baseSelect.value = product.id;
+    if (draftSize && Array.from(sizeSelect.options).some((option) => option.value === draftSize)) {
+      sizeSelect.value = draftSize;
+    }
+
+    function normalizedRotation() {
+      return ((state.rotationY % 360) + 360) % 360;
+    }
+
+    function syncStageState() {
+      const hasRenderer = Boolean(state.renderer);
+      root.querySelectorAll("[data-view]").forEach((button) => {
+        button.disabled = !hasRenderer;
+      });
+      root.querySelectorAll("[data-rotate], [data-zoom], [data-reset-view]").forEach((button) => {
+        button.disabled = !hasRenderer;
+      });
+      range.disabled = !hasRenderer;
+      if (hasRenderer) {
+        rendererBadge.innerHTML = "<i></i> LIVE 3D · TAILORED KNIT";
+        stageSub.textContent = t("studio.realtime");
+      } else {
+        stageSub.textContent = "2D FALLBACK · WEBGL UNAVAILABLE";
+      }
+    }
+
+    function syncViewButtons() {
+      const normalized = normalizedRotation();
+      const distance = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+      let nearestButton = null;
+      let nearestDistance = Infinity;
+      root.querySelectorAll("[data-view]").forEach((button) => {
+        let active = false;
+        let currentDistance = 0;
+        if (button.dataset.view === "front") {
+          currentDistance = distance(normalized, 0);
+          active = currentDistance < 22;
+        }
+        if (button.dataset.view === "angle") {
+          currentDistance = distance(normalized, 26);
+          active = currentDistance < 16;
+        }
+        if (button.dataset.view === "side") {
+          currentDistance = Math.min(distance(normalized, 90), distance(normalized, 270));
+          active = currentDistance < 27;
+        }
+        if (button.dataset.view === "back") {
+          currentDistance = distance(normalized, 180);
+          active = currentDistance < 22;
+        }
+        button.classList.toggle("is-active", active);
+        if (currentDistance < nearestDistance) {
+          nearestDistance = currentDistance;
+          nearestButton = button;
+        }
+      });
+      if (orientation) orientation.style.setProperty("--studio-bearing", `${normalized}deg`);
+      if (angleReadout) {
+        angleReadout.textContent = `${String(Math.round(normalized) % 360).padStart(3, "0")}°`;
+      }
+      if (viewReadout) {
+        viewReadout.textContent = nearestButton ? nearestButton.textContent.trim() : "LIVE";
+      }
+    }
+
+    function syncPreview() {
+      if (state.rendererDesignDirty) {
+        if (state.renderer) {
+          state.renderer.setDesign(state.design);
+        } else {
+          fallbackArt.innerHTML = data.jerseySvg(state.design, {
+            view: "front",
+            shadow: true,
+          });
+        }
+        state.rendererDesignDirty = false;
+      }
+      if (state.renderer) {
+        state.renderer.setPose(state.rotationY, state.rotationX, state.zoom);
+      }
+      range.value = String(normalizedRotation());
+      syncViewButtons();
+      syncStageState();
+      textInput.value = state.design.text || "";
+      textColor.value = state.design.textColor || "#ffffff";
+      numberInput.value = state.design.number || "";
+      clearLogo.hidden = !state.design.logo;
+      syncSwatches();
+    }
+
+    function syncSwatches() {
+      const key = state.activePanel;
+      panelColor.value = state.design[key] || "#000000";
+      swatches.innerHTML = panelColors[key]
+        .map(
+          (color) =>
+            `<button type="button" class="swatch ${state.design[key].toLowerCase() === color.toLowerCase() ? "is-active" : ""}" style="--swatch:${color}" data-color="${color}" aria-label="${color}"></button>`,
+        )
+        .join("");
+      root.querySelectorAll("#panel-tabs button").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.panel === key);
+      });
+      root.querySelectorAll("#pattern-grid button").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.pattern === state.design.pattern);
+      });
+      root.querySelectorAll("[data-colorway]").forEach((button) => {
+        const colorway = clientColorways[button.dataset.colorway];
+        const isActive = Boolean(
+          colorway &&
+            colorway.colors.base.toLowerCase() === String(state.design.base || "").toLowerCase() &&
+            colorway.colors.panel.toLowerCase() === String(state.design.panel || "").toLowerCase(),
+        );
+        button.classList.toggle("is-active", isActive);
+      });
+    }
+
+    function setActivePanel(panel) {
+      state.activePanel = panel;
+      syncSwatches();
+    }
+
+    function setColor(color) {
+      state.design[state.activePanel] = color;
+      state.rendererDesignDirty = true;
+      syncPreview();
+    }
+
+    function updateRotation(value) {
+      stopInertia();
+      state.rotationY = value;
+      syncPreview();
+    }
+
+    function setView(view) {
+      const presets = { front: 0, angle: 26, side: 68, back: 180 };
+      updateRotation(Object.prototype.hasOwnProperty.call(presets, view) ? presets[view] : 0);
+    }
+
+    function savedDesignLabel(saved) {
+      const savedProduct = data.products.find((item) => item.id === saved.productId);
+      const localizedProduct = savedProduct
+        ? data.localizeProduct(savedProduct, window.VeloceI18n.getLanguage())
+        : null;
+      const productName = localizedProduct ? localizedProduct.name : "VELOCE";
+      const savedDate = saved.savedAt ? new Date(saved.savedAt) : null;
+      const dateLabel =
+        savedDate && !Number.isNaN(savedDate.getTime())
+          ? savedDate.toLocaleDateString(window.VeloceI18n.getLanguage())
+          : "";
+      return [productName, saved.text || t("studio.add"), dateLabel].filter(Boolean).join(" · ");
+    }
+
+    function renderSavedDesigns(selectedId = "") {
+      const designs = store.getDesigns();
+      savedDesignSelect.innerHTML = designs.length
+        ? designs
+            .map((saved) => `<option value="${esc(saved.id)}">${esc(savedDesignLabel(saved))}</option>`)
+            .join("")
+        : `<option value="">${esc(t("studio.noSavedDesigns"))}</option>`;
+      savedDesignSelect.disabled = !designs.length;
+      loadDesignButton.disabled = !designs.length;
+      deleteDesignButton.disabled = !designs.length;
+      if (selectedId && designs.some((saved) => saved.id === selectedId)) {
+        savedDesignSelect.value = selectedId;
+      }
+    }
+
+    function deleteSavedDesign() {
+      const selectedId = savedDesignSelect.value;
+      if (!selectedId || typeof store.removeDesign !== "function") return;
+      if (!store.removeDesign(selectedId)) return;
+      if (state.designId === selectedId) state.designId = "";
+      renderSavedDesigns();
+      window.VeloceApp.toast(t("studio.deleted"));
+    }
+
+    function loadSavedDesign() {
+      const saved = store.getDesigns().find((entry) => entry.id === savedDesignSelect.value);
+      if (!saved) return;
+      const savedProduct =
+        data.products.find((item) => item.id === saved.productId) || data.products[0];
+      state.productId = savedProduct.id;
+      state.design = Object.assign({}, savedProduct.design);
+      designKeys.forEach((key) => {
+        if (saved[key] !== undefined) state.design[key] = saved[key];
+      });
+      state.designId = saved.id;
+      state.rendererDesignDirty = true;
+      state.rotationY = 0;
+      state.rotationX = -2;
+      state.zoom = 1;
+      baseSelect.value = savedProduct.id;
+      if (saved.size && Array.from(sizeSelect.options).some((option) => option.value === saved.size)) {
+        sizeSelect.value = saved.size;
+      }
+      syncPreview();
+      window.VeloceApp.toast(t("studio.loaded"));
+    }
+
+    function saveDesign() {
+      const saved = store.saveDesign({
+        id: state.designId || undefined,
+        productId: state.productId,
+        size: sizeSelect.value,
+        ...state.design,
+      });
+      state.designId = saved.id;
+      renderSavedDesigns(saved.id);
+      window.VeloceApp.toast(t("studio.saved"));
+      return saved;
+    }
+
+    function onRootClick(event) {
+      const colorwayButton = event.target.closest("[data-colorway]");
+      if (colorwayButton) {
+        const colorway = clientColorways[colorwayButton.dataset.colorway];
+        if (!colorway) return;
+        state.design = Object.assign({}, state.design, colorway.colors, {
+          logo: "",
+          clientArtwork: false,
+          view: "front",
+        });
+        state.productId = "apex-race";
+        state.designId = "";
+        state.rendererDesignDirty = true;
+        baseSelect.value = state.productId;
+        state.rotationY = 26;
+        state.rotationX = -3;
+        state.zoom = 1;
+        syncPreview();
+        window.VeloceApp.toast(`CLIENT COLORWAY · ${colorway.name}`);
+        return;
+      }
+      const panelButton = event.target.closest("[data-panel]");
+      if (panelButton) {
+        setActivePanel(panelButton.dataset.panel);
+        return;
+      }
+      const swatch = event.target.closest("[data-color]");
+      if (swatch) {
+        setColor(swatch.dataset.color);
+        return;
+      }
+      const pattern = event.target.closest("[data-pattern]");
+      if (pattern) {
+        state.design.pattern = pattern.dataset.pattern;
+        state.rendererDesignDirty = true;
+        syncPreview();
+        return;
+      }
+      const viewButton = event.target.closest("[data-view]");
+      if (viewButton) {
+        setView(viewButton.dataset.view);
+        return;
+      }
+      const rotateButton = event.target.closest("[data-rotate]");
+      if (rotateButton) {
+        updateRotation(state.rotationY + Number(rotateButton.dataset.rotate));
+        return;
+      }
+      const zoomButton = event.target.closest("[data-zoom]");
+      if (zoomButton) {
+        state.zoom = Math.min(1.32, Math.max(0.72, state.zoom + Number(zoomButton.dataset.zoom)));
+        syncPreview();
+        return;
+      }
+      if (event.target.closest("[data-reset-view]")) {
+        state.rotationY = 0;
+        state.rotationX = -2;
+        state.zoom = 1;
+        setView("front");
+      }
+    }
+
+    function onBaseChange() {
+      const selected = data.products.find((item) => item.id === baseSelect.value);
+      if (!selected) return;
+      state.productId = selected.id;
+      state.design = Object.assign({}, selected.design);
+      state.designId = "";
+      state.rendererDesignDirty = true;
+      state.rotationY = 26;
+      state.rotationX = -3;
+      state.zoom = 1;
+      syncPreview();
+    }
+
+    function onColorInput() {
+      setColor(panelColor.value);
+    }
+
+    function onTextInput() {
+      state.design.text = textInput.value.slice(0, 12);
+      state.rendererDesignDirty = true;
+      syncPreview();
+    }
+
+    function onTextColorInput() {
+      state.design.textColor = textColor.value;
+      state.rendererDesignDirty = true;
+      syncPreview();
+    }
+
+    function onNumberInput() {
+      state.design.number = numberInput.value.slice(0, 3);
+      state.rendererDesignDirty = true;
+      syncPreview();
+    }
+
+    async function onLogoChange() {
+      const file = logoInput.files && logoInput.files[0];
+      if (!file) return;
+      window.VeloceApp.toast(t("studio.logoProcessing"));
+      logoInput.disabled = true;
+      try {
+        state.design.logo = await prepareLogo(file);
+        state.design.clientArtwork = false;
+        state.rendererDesignDirty = true;
+        syncPreview();
+        window.VeloceApp.toast(t("studio.logoReady"));
+      } catch (error) {
+        window.VeloceApp.toast(
+          error.message === "logo_too_large" ? t("studio.logoTooLarge") : t("studio.logoInvalid"),
+        );
+        logoInput.value = "";
+      } finally {
+        logoInput.disabled = false;
+      }
+    }
+
+    async function applyClientArtwork(showToast) {
+      const button = $("#apply-client-artwork");
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      try {
+        const artwork = await prepareClientArtwork();
+        if (disposed) return;
+        state.design.logo = artwork;
+        state.design.clientArtwork = true;
+        state.design.text = "";
+        state.design.number = "";
+        state.designId = "";
+        state.rotationY = showToast ? 0 : 26;
+        state.rotationX = -3;
+        state.zoom = 1;
+        state.rendererDesignDirty = true;
+        syncPreview();
+        if (showToast) window.VeloceApp.toast(t("studio.artworkApplied"));
+      } catch (error) {
+        if (!disposed) {
+          window.VeloceApp.toast(
+            error.message === "logo_too_large" ? t("studio.logoTooLarge") : t("studio.logoInvalid"),
+          );
+        }
+      } finally {
+        if (!disposed) button.disabled = false;
+      }
+    }
+
+    function onClearLogo() {
+      state.design.logo = "";
+      state.design.clientArtwork = false;
+      logoInput.value = "";
+      state.rendererDesignDirty = true;
+      syncPreview();
+    }
+
+    function onGenerate() {
+      const currentIndex = data.palettes.findIndex(
+        (palette) => palette.base === state.design.base && palette.panel === state.design.panel,
+      );
+      const palette = data.palettes[(currentIndex + 1 + Math.floor(Math.random() * 2)) % data.palettes.length];
+      Object.assign(state.design, {
+        base: palette.base,
+        panel: palette.panel,
+        sleeve: palette.sleeve,
+        collar: palette.collar,
+        accent: palette.accent,
+        pattern: palette.pattern,
+        textColor: palette.textColor,
+      });
+      const product = data.products.find((item) => item.id === state.productId);
+      state.design.text = product ? product.name.split(" ")[0].toUpperCase() : state.design.text;
+      state.rendererDesignDirty = true;
+      syncPreview();
+      window.VeloceApp.toast(`${palette.name} · ${t("studio.generated")}`);
+    }
+
+    function onSave() {
+      try {
+        saveDesign();
+      } catch (_error) {
+        window.VeloceApp.toast(t("toast.storageFull"));
+      }
+    }
+
+    function onAddCustom() {
+      try {
+        const saved = saveDesign();
+        const size = $("#studio-size").value;
+        const product = data.products.find((item) => item.id === state.productId) || data.products[0];
+        store.addCartItem({
+          type: "custom",
+          productId: state.productId,
+          designId: saved.id,
+          name: `${product.name} — Custom`,
+          price: 148,
+          size,
+          design: Object.assign({}, state.design),
+          qty: 1,
+        });
+      } catch (_error) {
+        window.VeloceApp.toast(t("toast.storageFull"));
+        return;
+      }
+      window.VeloceApp.toast(t("studio.added"));
+      window.VeloceApp.openCart();
+    }
+
+    function downloadSvg() {
+      const rotation = normalizedRotation();
+      const source = data.jerseySvg(state.design, {
+        view: rotation >= 90 && rotation <= 270 ? "back" : "front",
+        shadow: true,
+      }).trim();
+      const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `veloce-custom-${state.productId}.svg`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openSheet() {
+      const selectedProduct = data.products.find((item) => item.id === state.productId);
+      const localizedProduct = selectedProduct
+        ? data.localizeProduct(selectedProduct, window.VeloceI18n.getLanguage())
+        : null;
+      openProductionSheet(state.design, {
+        title: t("studio.sheetTitle"),
+        product: localizedProduct?.name || t("sheet.customJersey"),
+        size: $("#studio-size").value,
+        specs: t("studio.specs"),
+        previewLabel: t("studio.clientPreview"),
+        disclaimer: t("studio.disclaimer"),
+      });
+    }
+
+    function stopInertia() {
+      if (state.inertiaFrame) {
+        window.cancelAnimationFrame(state.inertiaFrame);
+        state.inertiaFrame = 0;
+      }
+      state.velocityX = 0;
+      state.velocityY = 0;
+    }
+
+    function startInertia() {
+      if (state.inertiaFrame || !state.renderer) return;
+      if (Math.abs(state.velocityX) < 0.008 && Math.abs(state.velocityY) < 0.008) return;
+      let previous = performance.now();
+      const tick = (now) => {
+        const elapsed = Math.min(34, Math.max(1, now - previous));
+        previous = now;
+        state.rotationY += state.velocityX * elapsed;
+        state.rotationX = Math.max(
+          -24,
+          Math.min(24, state.rotationX + state.velocityY * elapsed),
+        );
+        const drag = Math.pow(0.925, elapsed / 16.67);
+        state.velocityX *= drag;
+        state.velocityY *= drag;
+        syncPreview();
+        if (Math.abs(state.velocityX) > 0.008 || Math.abs(state.velocityY) > 0.008) {
+          state.inertiaFrame = window.requestAnimationFrame(tick);
+        } else {
+          state.inertiaFrame = 0;
+          state.velocityX = 0;
+          state.velocityY = 0;
+        }
+      };
+      state.inertiaFrame = window.requestAnimationFrame(tick);
+    }
+
+    function onPointerDown(event) {
+      if (!state.renderer || event.target.closest(".studio-float-tools")) return;
+      stopInertia();
+      const now = performance.now();
+      state.drag = {
+        x: event.clientX,
+        y: event.clientY,
+        rotationY: state.rotationY,
+        rotationX: state.rotationX,
+        lastX: event.clientX,
+        lastY: event.clientY,
+        lastTime: now,
+      };
+      canvas.setPointerCapture?.(event.pointerId);
+      canvas.classList.add("is-dragging");
+    }
+
+    function onPointerMove(event) {
+      if (!state.drag) return;
+      const deltaX = event.clientX - state.drag.x;
+      const deltaY = event.clientY - state.drag.y;
+      const now = performance.now();
+      const elapsed = Math.max(6, now - state.drag.lastTime);
+      const stepX = event.clientX - state.drag.lastX;
+      const stepY = event.clientY - state.drag.lastY;
+      const nextVelocityX = (stepX * 0.7) / elapsed;
+      const nextVelocityY = (-stepY * 0.2) / elapsed;
+      state.velocityX = state.velocityX * 0.35 + nextVelocityX * 0.65;
+      state.velocityY = state.velocityY * 0.35 + nextVelocityY * 0.65;
+      state.drag.lastX = event.clientX;
+      state.drag.lastY = event.clientY;
+      state.drag.lastTime = now;
+      state.rotationY = state.drag.rotationY + deltaX * 0.7;
+      state.rotationX = Math.max(-24, Math.min(24, state.drag.rotationX - deltaY * 0.2));
+      syncPreview();
+    }
+
+    function onPointerUp(event) {
+      const wasDragging = Boolean(state.drag);
+      const recentlyMoving =
+        state.drag && performance.now() - state.drag.lastTime < 90;
+      state.drag = null;
+      canvas.classList.remove("is-dragging");
+      if (wasDragging && recentlyMoving && event.type !== "pointercancel") startInertia();
+    }
+
+    function onRange() {
+      stopInertia();
+      updateRotation(Number(range.value));
+    }
+
+    root.addEventListener("click", onRootClick);
+    baseSelect.addEventListener("change", onBaseChange);
+    panelColor.addEventListener("input", onColorInput);
+    textInput.addEventListener("input", onTextInput);
+    textColor.addEventListener("input", onTextColorInput);
+    numberInput.addEventListener("input", onNumberInput);
+    logoInput.addEventListener("change", onLogoChange);
+    $("#apply-client-artwork").addEventListener("click", () => applyClientArtwork(true));
+    clearLogo.addEventListener("click", onClearLogo);
+    $("#generate-concept").addEventListener("click", onGenerate);
+    $("#save-design").addEventListener("click", onSave);
+    loadDesignButton.addEventListener("click", loadSavedDesign);
+    deleteDesignButton.addEventListener("click", deleteSavedDesign);
+    $("#add-custom").addEventListener("click", onAddCustom);
+    $("#export-svg").addEventListener("click", downloadSvg);
+    $("#production-sheet").addEventListener("click", openSheet);
+    canvas.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    range.addEventListener("input", onRange);
+
+    active = {
+      snapshot() {
+        return {
+          productId: state.productId,
+          design: JSON.parse(JSON.stringify(state.design)),
+          designId: state.designId || "",
+          activePanel: state.activePanel,
+          rotationY: state.rotationY,
+          rotationX: state.rotationX,
+          zoom: state.zoom,
+          size: sizeSelect.value,
+        };
+      },
+      destroy() {
+        disposed = true;
+        stopInertia();
+        if (state.renderer) {
+          state.renderer.destroy();
+          state.renderer = null;
+        }
+        root.removeEventListener("click", onRootClick);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
+      },
+    };
+
+    syncPreview();
+    renderSavedDesigns(state.designId || "");
+    if (!draft && product.id === "apex-race" && !state.design.logo) {
+      applyClientArtwork(false);
+    }
+  }
+
+  function unmount() {
+    if (active) {
+      active.destroy();
+      active = null;
+    }
+  }
+
+  function exportDraft() {
+    return active && typeof active.snapshot === "function" ? active.snapshot() : null;
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function openProductionSheet(input, meta = {}) {
+    const data = window.VeloceData;
+    const entries = Array.isArray(input) ? input : [{ design: input, meta }];
+    const firstMeta = entries[0]?.meta || meta;
+    const title = meta.title || firstMeta.title || "Production request";
+    const specs = meta.specs || firstMeta.specs || "Specification";
+    const disclaimer = meta.disclaimer || firstMeta.disclaimer || "";
+    const sheets = entries
+      .map((entry) => {
+        const design = entry.design || {};
+        const itemMeta = entry.meta || {};
+        const front = data.jerseySvg(design, { view: "front", shadow: true });
+        const back = data.jerseySvg(design, { view: "back", shadow: true });
+        const rows = [
+          [t("sheet.product"), itemMeta.product || t("sheet.customJersey")],
+          [t("sheet.size"), itemMeta.size || "M"],
+          [t("sheet.pattern"), design.pattern],
+          [t("sheet.base"), design.base],
+          [t("sheet.panel"), design.panel],
+          [t("sheet.sleeves"), design.sleeve],
+          [t("sheet.collar"), design.collar],
+          [t("sheet.accent"), design.accent],
+          [t("sheet.text"), design.text || "—"],
+          [t("sheet.number"), design.number || "—"],
+          [t("sheet.logo"), design.logo ? t("sheet.logoSupplied") : t("sheet.noLogo")],
+        ];
+        return `
+          <section class="sheet">
+            <div class="kicker">VELOCE · CUSTOM PRODUCTION</div>
+            <h1>${esc(title)}</h1>
+            ${
+              itemMeta.product
+                ? `<p class="item-name">${esc(itemMeta.product)} · ${esc(itemMeta.size || "M")}</p>`
+                : ""
+            }
+            <div class="grid">
+              <div class="previews">${front}${back}</div>
+              <div><div class="kicker">${esc(specs)}</div><table>${rows
+                .map((row) => `<tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td></tr>`)
+                .join("")}</table></div>
+            </div>
+            <div class="note">${esc(disclaimer)}</div>
+          </section>`;
+      })
+      .join("");
+    const html = `<!doctype html>
+      <html lang="${esc(window.VeloceI18n.getLanguage())}"><head><meta charset="utf-8"><title>${esc(title)}</title>
+      <style>
+        @page { size: A4; margin: 16mm; }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color:#111820; margin:0; padding:32px; }
+        h1 { font-size:28px; margin:0 0 6px; letter-spacing:-.03em; }
+        .item-name { margin:0; color:#5d6a76; font-size:14px; font-weight:700; }
+        .kicker { color:#5d6a76; text-transform:uppercase; letter-spacing:.15em; font-size:11px; font-weight:700; }
+        .grid { display:grid; grid-template-columns:1.3fr .7fr; gap:28px; margin-top:28px; }
+        .previews { display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#f3f1ec; border-radius:22px; padding:20px; }
+        .previews svg { width:100%; height:auto; }
+        table { width:100%; border-collapse:collapse; margin-top:18px; }
+        td { padding:10px 8px; border-bottom:1px solid #dbe0e5; font-size:13px; }
+        td:first-child { color:#65727e; width:44%; }
+        td:last-child { font-weight:650; word-break:break-word; }
+        .note { background:#d9ff43; padding:14px 16px; border-radius:10px; font-size:12px; margin-top:22px; }
+        .sheet { break-after:page; }
+        .sheet:last-child { break-after:auto; }
+        @media print { body { padding:0; } button { display:none; } }
+      </style></head><body>
+      ${sheets}
+      </body></html>`;
+    const popup = window.open("", "_blank", "width=1080,height=900");
+    if (popup) {
+      popup.document.open();
+      popup.document.write(html);
+      popup.document.close();
+      popup.focus();
+      setTimeout(() => popup.print(), 500);
+    } else {
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      downloadBlob(blob, "veloce-production-sheet.html");
+    }
+  }
+
+  function previewMarkup(design) {
+    return window.VeloceData.jerseySvg(design, { view: "front", shadow: true });
+  }
+
+  window.VeloceStudio = {
+    mount,
+    unmount,
+    exportDraft,
+    previewMarkup,
+    openProductionSheet,
+  };
+})();
