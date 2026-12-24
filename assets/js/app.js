@@ -609,6 +609,279 @@
       </div>`;
   }
 
+  /*
+   * Collection 2027.01 — editorial storefront.
+   * The commerce controls keep their original hooks; the composition is rebuilt
+   * around three ideas borrowed from the best cycling labels: a powerful first
+   * image, product restraint, and the custom studio as the lead story.
+   */
+  function homeTemplateV2() {
+    return `
+      <div class="home-page home-page--editorial">
+        <section class="hero-section">
+          <div class="hero-copy reveal">
+            <p class="eyebrow" data-i18n="home.kicker"></p>
+            <h1 class="hero-title"><span data-i18n="home.title1"></span><br><em data-i18n="home.title2"></em></h1>
+            <p class="hero-lede" data-i18n="home.subtitle"></p>
+            <div class="button-row">
+              <a href="#/studio" class="button button--primary"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+              <a href="#/shop" class="button button--ghost" data-i18n="common.shopNow"></a>
+            </div>
+            <div class="hero-proof" aria-label="Product capabilities">
+              <div><strong>05</strong><span data-i18n="home.proof1Label"></span></div>
+              <div><strong>360°</strong><span data-i18n="home.proof2Label"></span></div>
+              <div><strong>01</strong><span data-i18n="home.proof3Label"></span></div>
+            </div>
+            <p class="hero-note"><span class="pulse-dot"></span><span data-i18n="home.heroNote"></span></p>
+          </div>
+          <div class="hero-art reveal">
+            <div class="hero-number">01</div>
+            <img
+              id="hero-look-image"
+              class="hero-client-image"
+              src="assets/images/client/amber-angle.png"
+              alt=""
+              data-i18n-alt="home.heroLabelAngle"
+              fetchpriority="high"
+              decoding="async"
+            />
+            <div class="hero-client-chip"><span>SIGNATURE STUDY / 01</span><strong id="hero-view-name">AMBER · ANGLE</strong></div>
+            <div class="hero-view-switch" role="group" aria-label="Product view">
+              <button type="button" class="is-active" data-hero-view="angle"><i>01</i><span data-i18n="home.heroViewAngle"></span></button>
+              <button type="button" data-hero-view="front"><i>02</i><span data-i18n="home.heroViewFront"></span></button>
+              <button type="button" data-hero-view="back"><i>03</i><span data-i18n="home.heroViewBack"></span></button>
+            </div>
+            <div class="hero-spec-card"><span>CLIENT SERIES</span><strong>ALLEZ / KOM</strong><small>RAGLAN · MICRO-MESH · 3-POCKET</small></div>
+            <div class="hero-wordmark">VELOCE / 01</div>
+          </div>
+        </section>
+
+        <section class="marquee-strip" aria-hidden="true">
+          <div><span>MADE TO MOVE</span><i>✦</i><span>RIDER-LED DESIGN</span><i>✦</i><span>SMALL BATCH</span><i>✦</i><span>MADE TO MOVE</span></div>
+        </section>
+
+        <section class="manifesto-section">
+          <div class="page-shell manifesto-inner">
+            <div class="manifesto-intro reveal">
+              <p class="eyebrow" data-i18n="home.standardKicker"></p>
+              <h2 class="display-title"><span data-i18n="home.standardTitle1"></span><br><em data-i18n="home.standardTitle2"></em></h2>
+            </div>
+            <div class="manifesto-list">
+              <article class="manifesto-item reveal">
+                <span class="manifesto-number">01</span>
+                <div><h3 data-i18n="home.feature1Title"></h3><p data-i18n="home.feature1Body"></p></div>
+                <i aria-hidden="true">↗</i>
+              </article>
+              <article class="manifesto-item reveal">
+                <span class="manifesto-number">02</span>
+                <div><h3 data-i18n="home.feature2Title"></h3><p data-i18n="home.feature2Body"></p></div>
+                <i aria-hidden="true">◉</i>
+              </article>
+              <article class="manifesto-item reveal">
+                <span class="manifesto-number">03</span>
+                <div><h3 data-i18n="home.feature3Title"></h3><p data-i18n="home.feature3Body"></p></div>
+                <i aria-hidden="true">⌁</i>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-shell products-section">
+          <div class="section-head reveal">
+            <div>
+              <p class="eyebrow">THE FOUNDATION SERIES / 03</p>
+              <h2 class="display-title" data-i18n="home.bestTitle"></h2>
+            </div>
+            <p data-i18n="home.bestSubtitle"></p>
+          </div>
+          <div class="product-grid">${data.products.map(productCard).join("")}</div>
+        </section>
+
+        <section class="studio-promo">
+          <div class="studio-promo-art reveal">
+            <div class="studio-promo-grid"></div>
+            <div class="studio-promo-jersey">
+              <img
+                class="studio-promo-render"
+                src="assets/images/products/atelier-studio.png?v=20261309"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <canvas
+                class="studio-promo-canvas"
+                id="home-atelier-canvas"
+                role="img"
+                aria-label="Live 3D cycling jersey sample, drag to rotate"
+                data-i18n-aria="home.atelierCanvasAlt"
+              ></canvas>
+            </div>
+            <span class="studio-promo-spec">ATELIER / DUNE STONE</span>
+            <span class="studio-promo-tag">LIVE 3D · DRAG TO ROTATE</span>
+          </div>
+          <div class="studio-promo-copy reveal">
+            <p class="eyebrow" data-i18n="home.studioKicker"></p>
+            <h2 class="display-title" data-i18n="home.studioTitle"></h2>
+            <p class="lede" data-i18n="home.studioBody"></p>
+            <ul class="check-list">
+              <li>${icon("check")}<span data-i18n="home.studioBullet1"></span></li>
+              <li>${icon("check")}<span data-i18n="home.studioBullet2"></span></li>
+              <li>${icon("check")}<span data-i18n="home.studioBullet3"></span></li>
+            </ul>
+            <a href="#/studio" class="button button--dark"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+          </div>
+        </section>
+
+        <section class="page-shell process-section">
+          <div class="section-head reveal">
+            <div>
+              <p class="eyebrow">DESIGN PROTOCOL / 04 STEPS</p>
+              <h2 class="display-title" data-i18n="home.processTitle"></h2>
+            </div>
+            <p data-i18n="home.studioBullet3"></p>
+          </div>
+          <div class="process-grid">
+            ${[
+              ["01", "home.step1", "home.step1Body"],
+              ["02", "home.step2", "home.step2Body"],
+              ["03", "home.step3", "home.step3Body"],
+              ["04", "home.step4", "home.step4Body"],
+            ]
+              .map(
+                (step) => `
+                  <article class="process-card reveal">
+                    <span>${step[0]}</span>
+                    <h3 data-i18n="${step[1]}"></h3>
+                    <p data-i18n="${step[2]}"></p>
+                  </article>`,
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <section class="construction-section" id="construction-file">
+          <div class="page-shell construction-intro reveal">
+            <div>
+              <p class="eyebrow" data-i18n="home.constructionKicker"></p>
+              <h2 class="display-title" data-i18n="home.constructionTitle"></h2>
+            </div>
+            <p class="lede" data-i18n="home.constructionBody"></p>
+          </div>
+          <div class="page-shell construction-layout">
+            <div class="construction-stage reveal">
+              <div class="construction-image-stack">
+                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
+              </div>
+              <div class="construction-stage-top">
+                <span data-i18n="home.detailStageLabel"></span>
+                <b><i id="construction-index">01</i> / 04</b>
+              </div>
+              <div class="construction-stage-bottom">
+                <div>
+                  <small>FOCUSED DETAIL</small>
+                  <strong id="construction-stage-title" data-i18n="home.detailCollarTitle"></strong>
+                </div>
+                <span>AMBER / ALLEZ · KOM</span>
+              </div>
+            </div>
+            <div class="construction-copy reveal">
+              <p class="construction-caption"><span>THE CONSTRUCTION FILE</span><span>4 FOCUS POINTS</span></p>
+              <div class="detail-list" role="tablist" aria-label="Construction details">
+                <button type="button" class="is-active" role="tab" aria-selected="true" data-detail="collar" data-title-key="home.detailCollarTitle" data-body-key="home.detailCollarBody">
+                  <span>01</span><span><strong data-i18n="home.detailCollarTitle"></strong><small>COLLAR / ZIP</small></span><i>↗</i>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-detail="raglan" data-title-key="home.detailRaglanTitle" data-body-key="home.detailRaglanBody">
+                  <span>02</span><span><strong data-i18n="home.detailRaglanTitle"></strong><small>RAGLAN / MESH</small></span><i>↗</i>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-detail="pocket" data-title-key="home.detailPocketTitle" data-body-key="home.detailPocketBody">
+                  <span>03</span><span><strong data-i18n="home.detailPocketTitle"></strong><small>REAR / 3-POCKET</small></span><i>↗</i>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-detail="hem" data-title-key="home.detailHemTitle" data-body-key="home.detailHemBody">
+                  <span>04</span><span><strong data-i18n="home.detailHemTitle"></strong><small>HEM / BINDING</small></span><i>↗</i>
+                </button>
+              </div>
+              <div class="detail-readout" aria-live="polite">
+                <span>DETAIL READOUT / <b id="detail-readout-index">01</b></span>
+                <p id="construction-description" data-i18n="home.detailCollarBody"></p>
+              </div>
+              <div class="construction-foot">
+                <p data-i18n="home.detailNote"></p>
+                <a href="#/studio" class="button button--dark"><span data-i18n="home.detailCta"></span>${icon("arrow")}</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-shell client-board-section">
+          <div class="client-board-copy reveal">
+            <p class="eyebrow" data-i18n="home.clientKicker"></p>
+            <h2 class="display-title" data-i18n="home.clientTitle"></h2>
+            <p class="lede" data-i18n="home.clientBody"></p>
+            <div class="palette-console" role="group" aria-label="Client colorways" data-i18n-aria="home.clientGroupAria">
+              <button type="button" class="is-active" data-board-view="all"><i class="palette-all">✦</i><span data-i18n="home.paletteFull"></span></button>
+              <button type="button" data-board-view="amber"><i style="--swatch:#ffb000"></i><span>AMBER</span></button>
+              <button type="button" data-board-view="dune"><i style="--swatch:#a8987b"></i><span>DUNE</span></button>
+              <button type="button" data-board-view="ivory"><i style="--swatch:#e8e7de"></i><span>IVORY</span></button>
+              <button type="button" data-board-view="sage"><i style="--swatch:#b8c8b8"></i><span>SAGE</span></button>
+            </div>
+            <p class="palette-hint" id="palette-hint" data-i18n="home.paletteHint"></p>
+            <a href="#/studio" class="button button--dark"><span data-i18n="home.clientCta"></span>${icon("arrow")}</a>
+          </div>
+          <figure class="client-board-art reveal">
+            <img
+              id="client-board-image"
+              src="assets/images/client/colorway-pattern-board.jpg"
+              alt=""
+              data-i18n-alt="home.clientBoardAlt"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption><span data-i18n="home.clientSourceLabel"></span><span id="client-board-caption"></span></figcaption>
+          </figure>
+        </section>
+
+        <section class="quote-section">
+          <div class="page-shell quote-inner reveal">
+            <div class="quote-topline">
+              <span data-i18n="home.quoteLabel"></span>
+              <span data-i18n="home.quoteSeries"></span>
+            </div>
+            <div class="quote-body">
+              <div class="quote-mark" aria-hidden="true">“</div>
+              <blockquote data-i18n="home.quote"></blockquote>
+            </div>
+            <div class="quote-footer">
+              <div class="quote-rider">
+                <span aria-hidden="true">MT</span>
+                <p data-i18n="home.quoteBy"></p>
+              </div>
+              <div class="quote-specs" aria-label="Product specifications">
+                <span data-i18n="home.quoteSpecFit"></span>
+                <span data-i18n="home.quoteSpecPockets"></span>
+                <span data-i18n="home.quoteSpecKnit"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-shell newsletter-section reveal">
+          <div>
+            <p class="eyebrow">VELOCE DISPATCH / 01</p>
+            <h2 class="display-title" data-i18n="home.newsletterTitle"></h2>
+            <p data-i18n="home.newsletterBody"></p>
+          </div>
+          <form class="newsletter-form" id="newsletter-form">
+            <label class="sr-only" for="newsletter-email" data-i18n="home.emailPlaceholder"></label>
+            <input id="newsletter-email" type="email" required data-i18n-placeholder="home.emailPlaceholder" />
+            <button type="submit" class="button button--dark" data-i18n="home.subscribe"></button>
+          </form>
+        </section>
+      </div>`;
+  }
+
   function shopTemplate() {
     return `
       <section class="page-shell shop-page">
@@ -1111,7 +1384,7 @@
       "/cookie-notice": "cookies",
     };
 
-    if (path === "/") html = homeTemplate();
+    if (path === "/") html = homeTemplateV2();
     else if (path === "/shop") html = shopTemplate();
     else if (path.startsWith("/product/")) {
       product = data.products.find((item) => item.id === path.split("/")[2]);
