@@ -615,7 +615,7 @@
    * around three ideas borrowed from the best cycling labels: a powerful first
    * image, product restraint, and the custom studio as the lead story.
    */
-  function homeTemplateV2() {
+  function homeTemplateV2Legacy() {
     return `
       <div class="home-page home-page--editorial">
         <section class="hero-section">
@@ -878,6 +878,304 @@
             <input id="newsletter-email" type="email" required data-i18n-placeholder="home.emailPlaceholder" />
             <button type="submit" class="button button--dark" data-i18n="home.subscribe"></button>
           </form>
+        </section>
+      </div>`;
+  }
+
+  /*
+   * VELOCE — Edition 027.
+   * A separate art direction for the homepage: campaign cover, staggered
+   * catalogue, full-frame live lab, horizontal method rail and a dark
+   * construction spread. Commerce and studio hooks stay unchanged.
+   */
+  function homeTemplateV2() {
+    const productAssets = {
+      "apex-race": "assets/images/products/apex-studio.png?v=20261309",
+      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261309",
+      "night-tempo": "assets/images/products/tempo-studio.png?v=20261309",
+    };
+    const productLooks = data.products
+      .map((product, index) => {
+        const localized = localizeProduct(product);
+        const swatches = ["base", "panel", "sleeve", "collar", "accent"]
+          .map((key) => `<i style="--swatch:${product.design[key]}"></i>`)
+          .join("");
+        return `
+          <article class="v3-look v3-look--${index + 1}">
+            <a class="v3-look-media" href="#/product/${esc(product.id)}" aria-label="${esc(localized.name)}">
+              <img src="${productAssets[product.id]}" alt="" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" />
+              <span class="v3-look-number">${String(index + 1).padStart(2, "0")}</span>
+              <span class="v3-look-badge">${esc(localized.badge)}</span>
+              <span class="v3-look-action">VIEW 360° <i>${icon("arrow")}</i></span>
+            </a>
+            <div class="v3-look-info">
+              <p class="v3-look-meta">${esc(localized.collection)} <span>/</span> ${esc(localized.fit)}</p>
+              <h3><a href="#/product/${esc(product.id)}">${esc(localized.name)}</a></h3>
+              <p class="v3-look-summary">${esc(localized.summary)}</p>
+              <div class="v3-look-foot">
+                <div class="v3-look-palette" aria-label="${esc(t("product.colorBuild"))}">${swatches}</div>
+                <strong>${money(product.price)}</strong>
+              </div>
+            </div>
+          </article>`;
+      })
+      .join("");
+    const protocolSteps = [
+      ["01", "home.step1", "home.step1Body"],
+      ["02", "home.step2", "home.step2Body"],
+      ["03", "home.step3", "home.step3Body"],
+      ["04", "home.step4", "home.step4Body"],
+    ]
+      .map(
+        (step) => `
+          <article class="v3-protocol-step">
+            <span>${step[0]}</span>
+            <div>
+              <h3 data-i18n="${step[1]}"></h3>
+              <p data-i18n="${step[2]}"></p>
+            </div>
+          </article>`,
+      )
+      .join("");
+    return `
+      <div class="home-page home-v3">
+        <section class="v3-hero" aria-labelledby="v3-hero-title">
+          <div class="v3-hero-rule">
+            <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
+            <span>ISSUE N° 027</span>
+            <span>SS — 2027</span>
+          </div>
+
+          <div class="v3-hero-copy">
+            <p class="v3-eyebrow"><i aria-hidden="true"></i><span data-i18n="home.kicker"></span></p>
+            <h1 class="v3-hero-title" id="v3-hero-title">
+              <span data-i18n="home.title1"></span>
+              <em data-i18n="home.title2"></em>
+            </h1>
+            <p class="v3-hero-lede" data-i18n="home.subtitle"></p>
+            <div class="v3-hero-actions">
+              <a href="#/studio" class="v3-cta"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+              <a href="#/shop" class="v3-link" data-i18n="common.shopNow"></a>
+            </div>
+          </div>
+
+          <div class="v3-hero-figure">
+            <span class="v3-figure-id"><b>FIG. 01</b><span id="hero-view-name">AMBER · ANGLE</span></span>
+            <img
+              id="hero-look-image"
+              class="hero-client-image v3-hero-image"
+              src="assets/images/client/amber-angle.png"
+              alt=""
+              data-i18n-alt="home.heroLabelAngle"
+              fetchpriority="high"
+              decoding="async"
+            />
+            <div class="hero-view-switch v3-view-switch" role="group" aria-label="Product view">
+              <button type="button" class="is-active" data-hero-view="angle"><i>01</i><span data-i18n="home.heroViewAngle"></span></button>
+              <button type="button" data-hero-view="front"><i>02</i><span data-i18n="home.heroViewFront"></span></button>
+              <button type="button" data-hero-view="back"><i>03</i><span data-i18n="home.heroViewBack"></span></button>
+            </div>
+          </div>
+
+          <div class="v3-hero-stats" aria-label="Product capabilities">
+            <div><strong>05</strong><span data-i18n="home.proof1Label"></span></div>
+            <div><strong>360°</strong><span data-i18n="home.proof2Label"></span></div>
+            <div><strong>01</strong><span data-i18n="home.proof3Label"></span></div>
+            <p><i class="pulse-dot"></i><span data-i18n="home.heroNote"></span></p>
+          </div>
+
+          <div class="v3-hero-ghost" aria-hidden="true">VELOCE</div>
+        </section>
+
+        <div class="v3-ticker" aria-hidden="true">
+          <div class="v3-ticker-track">
+            <span>MADE TO MOVE</span><i>✦</i><span>RIDER-LED DESIGN</span><i>✦</i><span>SMALL-BATCH PRODUCTION</span><i>✦</i><span>LIVE 3D</span><i>✦</i>
+            <span>MADE TO MOVE</span><i>✦</i><span>RIDER-LED DESIGN</span><i>✦</i><span>SMALL-BATCH PRODUCTION</span><i>✦</i><span>LIVE 3D</span><i>✦</i>
+          </div>
+        </div>
+
+        <section class="v3-catalogue">
+          <header class="v3-catalogue-head">
+            <div>
+              <p class="v3-section-code"><span>02</span> THE STARTING GRID / 03 LOOKS</p>
+              <h2 class="v3-catalogue-title" data-i18n="home.bestTitle"></h2>
+            </div>
+            <p data-i18n="home.bestSubtitle"></p>
+          </header>
+          <div class="v3-look-grid">${productLooks}</div>
+          <div class="v3-catalogue-foot">
+            <span>ROAD / GRAVEL / AFTER DARK</span>
+            <a href="#/shop" class="v3-link v3-link--light"><span data-i18n="common.shopNow"></span>${icon("arrow")}</a>
+          </div>
+        </section>
+
+        <section class="v3-lab">
+          <header class="v3-lab-head">
+            <div>
+              <p class="v3-section-code v3-section-code--ink"><span>03</span> <span data-i18n="home.studioKicker"></span></p>
+            </div>
+            <h2 class="v3-lab-title" data-i18n="home.studioTitle"></h2>
+          </header>
+
+          <div class="v3-lab-stage">
+            <div class="v3-lab-rail v3-lab-rail--left">DRAG / ROTATE / INSPECT / 360°
+              <b>LIVE MODEL / ATELIER 01</b>
+            </div>
+            <div class="v3-lab-disc" aria-hidden="true"></div>
+            <div class="studio-promo-jersey v3-lab-model">
+              <img class="studio-promo-render" src="assets/images/products/atelier-studio.png?v=20261309" alt="" loading="lazy" decoding="async" />
+              <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
+            </div>
+            <div class="v3-lab-rail v3-lab-rail--right">
+              <b>05 PANELS / 3 POCKETS</b> / RAGLAN / MICRO-MESH
+            </div>
+            <span class="studio-promo-tag v3-lab-tag">LIVE 3D · DRAG TO ROTATE</span>
+          </div>
+
+          <div class="v3-lab-foot">
+            <div class="v3-lab-facts">
+              <article><span>01</span><p data-i18n="home.feature1Title"></p><small data-i18n="home.feature1Body"></small></article>
+              <article><span>02</span><p data-i18n="home.feature2Title"></p><small data-i18n="home.feature2Body"></small></article>
+              <article><span>03</span><p data-i18n="home.feature3Title"></p><small data-i18n="home.feature3Body"></small></article>
+            </div>
+            <div class="v3-lab-cta-wrap">
+              <p data-i18n="home.studioBody"></p>
+              <a href="#/studio" class="v3-cta v3-cta--ink"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+              <span class="v3-lab-note">${icon("check")} <span data-i18n="home.studioBullet1"></span> · <span data-i18n="home.studioBullet3"></span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="v3-protocol">
+          <header class="v3-protocol-head">
+            <div>
+              <p class="v3-section-code"><span>04</span> WORKFLOW / 04 STEPS</p>
+              <h2 class="v3-protocol-title" data-i18n="home.processTitle"></h2>
+            </div>
+            <p data-i18n="home.studioBullet3"></p>
+          </header>
+          <div class="v3-protocol-track">${protocolSteps}</div>
+        </section>
+
+        <section class="v3-details construction-section" id="construction-file">
+          <div class="v3-details-intro">
+            <div>
+              <p class="v3-section-code v3-section-code--dark"><span>05</span> <span data-i18n="home.constructionKicker"></span></p>
+              <h2 class="v3-details-title" data-i18n="home.constructionTitle"></h2>
+            </div>
+            <p data-i18n="home.constructionBody"></p>
+          </div>
+
+          <div class="v3-details-grid">
+            <div class="construction-stage v3-details-stage">
+              <div class="construction-image-stack">
+                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
+              </div>
+              <div class="construction-stage-top">
+                <span data-i18n="home.detailStageLabel"></span>
+                <b><i id="construction-index">01</i> / 04</b>
+              </div>
+              <div class="construction-stage-bottom">
+                <div>
+                  <small>FOCUSED DETAIL</small>
+                  <strong id="construction-stage-title" data-i18n="home.detailCollarTitle"></strong>
+                </div>
+                <span>AMBER / ALLEZ · KOM</span>
+              </div>
+            </div>
+
+            <div class="v3-details-panel">
+              <p class="v3-details-caption"><span>THE CONSTRUCTION FILE</span><span>4 FOCUS POINTS</span></p>
+              <div class="detail-list v3-detail-list" role="tablist" aria-label="Construction details">
+                <button type="button" class="is-active" role="tab" aria-selected="true" data-detail="collar" data-title-key="home.detailCollarTitle" data-body-key="home.detailCollarBody">
+                  <span>01</span><span><strong data-i18n="home.detailCollarTitle"></strong><small>COLLAR / ZIP</small></span><i>↗</i>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-detail="raglan" data-title-key="home.detailRaglanTitle" data-body-key="home.detailRaglanBody">
+                  <span>02</span><span><strong data-i18n="home.detailRaglanTitle"></strong><small>RAGLAN / MESH</small></span><i>↗</i>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-detail="pocket" data-title-key="home.detailPocketTitle" data-body-key="home.detailPocketBody">
+                  <span>03</span><span><strong data-i18n="home.detailPocketTitle"></strong><small>REAR / 3-POCKET</small></span><i>↗</i>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-detail="hem" data-title-key="home.detailHemTitle" data-body-key="home.detailHemBody">
+                  <span>04</span><span><strong data-i18n="home.detailHemTitle"></strong><small>HEM / BINDING</small></span><i>↗</i>
+                </button>
+              </div>
+              <div class="detail-readout v3-detail-readout" aria-live="polite">
+                <span>DETAIL READOUT / <b id="detail-readout-index">01</b></span>
+                <p id="construction-description" data-i18n="home.detailCollarBody"></p>
+              </div>
+              <div class="construction-foot v3-detail-foot">
+                <p data-i18n="home.detailNote"></p>
+                <a href="#/studio" class="v3-cta v3-cta--acid"><span data-i18n="home.detailCta"></span>${icon("arrow")}</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="v3-archive">
+          <header class="v3-archive-head">
+            <div>
+              <p class="v3-section-code"><span>06</span> <span data-i18n="home.clientKicker"></span></p>
+              <h2 class="v3-archive-title" data-i18n="home.clientTitle"></h2>
+            </div>
+            <p data-i18n="home.clientBody"></p>
+          </header>
+          <div class="v3-archive-body">
+            <figure class="client-board-art v3-archive-art">
+              <img
+                id="client-board-image"
+                src="assets/images/client/colorway-pattern-board.jpg"
+                alt=""
+                data-i18n-alt="home.clientBoardAlt"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption><span data-i18n="home.clientSourceLabel"></span><span id="client-board-caption"></span></figcaption>
+            </figure>
+            <div class="v3-archive-console">
+              <p class="v3-archive-console-label">SELECT COLORWAY / 04</p>
+              <div class="palette-console v3-palette-console" role="group" aria-label="Client colorways" data-i18n-aria="home.clientGroupAria">
+                <button type="button" class="is-active" data-board-view="all"><i class="palette-all">✦</i><span data-i18n="home.paletteFull"></span><b>00</b></button>
+                <button type="button" data-board-view="amber"><i style="--swatch:#ffb000"></i><span>AMBER</span><b>01</b></button>
+                <button type="button" data-board-view="dune"><i style="--swatch:#a8987b"></i><span>DUNE</span><b>02</b></button>
+                <button type="button" data-board-view="ivory"><i style="--swatch:#e8e7de"></i><span>IVORY</span><b>03</b></button>
+                <button type="button" data-board-view="sage"><i style="--swatch:#b8c8b8"></i><span>SAGE</span><b>04</b></button>
+              </div>
+              <p class="palette-hint v3-palette-hint" id="palette-hint" data-i18n="home.paletteHint"></p>
+              <a href="#/studio" class="v3-cta"><span data-i18n="home.clientCta"></span>${icon("arrow")}</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="v3-quote">
+          <p class="v3-section-code"><span>07</span> <span data-i18n="home.quoteLabel"></span> / <span data-i18n="home.quoteSeries"></span></p>
+          <blockquote><span aria-hidden="true">“</span><span data-i18n="home.quote"></span></blockquote>
+          <div class="v3-quote-foot">
+            <div class="v3-quote-rider"><i aria-hidden="true">MT</i><p data-i18n="home.quoteBy"></p></div>
+            <div class="v3-quote-specs">
+              <span data-i18n="home.quoteSpecFit"></span>
+              <span data-i18n="home.quoteSpecPockets"></span>
+              <span data-i18n="home.quoteSpecKnit"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="v3-dispatch">
+          <div class="v3-dispatch-copy">
+            <p class="v3-section-code v3-section-code--dark"><span>08</span> VELOCE DISPATCH / 01</p>
+            <h2 data-i18n="home.newsletterTitle"></h2>
+          </div>
+          <div class="v3-dispatch-form">
+            <p data-i18n="home.newsletterBody"></p>
+            <form class="newsletter-form v3-newsletter-form" id="newsletter-form">
+              <label class="sr-only" for="newsletter-email" data-i18n="home.emailPlaceholder"></label>
+              <input id="newsletter-email" type="email" required data-i18n-placeholder="home.emailPlaceholder" />
+              <button type="submit" class="v3-cta v3-cta--acid"><span data-i18n="home.subscribe"></span>${icon("arrow")}</button>
+            </form>
+          </div>
         </section>
       </div>`;
   }
