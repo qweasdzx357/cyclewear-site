@@ -4336,6 +4336,7 @@ body.is-reference-home .footer-meta {
     gap: 12px;
     padding: 0 20px 4px;
     overflow-x: auto;
+    scroll-padding-left: 20px;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
@@ -9133,11 +9134,13 @@ body.is-reference-home .studio-page .studio-size-chips button.is-active {
   backdrop-filter: blur(8px);
 }
 
-.home-maap .ref-product-swatches {
+.home-maap .ref-product-copy .ref-product-swatches {
   display: flex;
+  width: auto;
   align-items: center;
-  gap: 4px;
-  margin-top: 8px;
+  justify-content: flex-start;
+  gap: 5px;
+  margin-top: 9px;
 }
 
 .home-maap .ref-product-swatches i {
