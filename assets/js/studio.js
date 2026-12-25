@@ -464,8 +464,8 @@
                 <input id="team-name" type="text" maxlength="60" data-i18n-placeholder="team.namePlaceholder" />
               </label>
               <div class="team-entry-grid">
-                <input id="team-player" type="text" maxlength="40" data-i18n-placeholder="team.playerPlaceholder" />
-                <input id="team-number" type="text" maxlength="3" data-i18n-placeholder="team.numberPlaceholder" />
+                <input id="team-player" type="text" maxlength="40" aria-label="Rider name" data-i18n-placeholder="team.playerPlaceholder" data-i18n-aria="team.playerAria" />
+                <input id="team-number" type="text" maxlength="3" aria-label="Rider number" data-i18n-placeholder="team.numberPlaceholder" data-i18n-aria="team.numberAria" />
                 <select id="team-size" class="compact-select" aria-label="Rider size" data-i18n-aria="common.size">
                   <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option>
                 </select>
@@ -474,7 +474,7 @@
               </div>
               <details class="team-bulk">
                 <summary data-i18n="team.bulkTitle"></summary>
-                <textarea id="team-bulk-text" rows="4" data-i18n-placeholder="team.bulkPlaceholder"></textarea>
+                <textarea id="team-bulk-text" rows="4" aria-label="Roster list" data-i18n-placeholder="team.bulkPlaceholder" data-i18n-aria="team.bulkAria"></textarea>
                 <button type="button" class="button button--line button--small" id="team-import" data-i18n="team.import"></button>
               </details>
               <p class="team-feedback" id="team-feedback" role="status"></p>
@@ -533,6 +533,7 @@
       rendererDesignDirty: true,
     };
     let draftSize = "";
+    let draftLayoutTarget = "logo";
     if (draft) {
       const sourceDesign =
         draft.design && typeof draft.design === "object" ? draft.design : {};
@@ -564,9 +565,33 @@
       if (typeof sourceDesign.clientArtwork === "boolean") {
         state.design.clientArtwork = sourceDesign.clientArtwork;
       }
+      if (["race", "club", "relaxed"].includes(sourceDesign.fit)) {
+        state.design.fit = sourceDesign.fit;
+      }
+      if (["aero_mesh", "matte_knit", "soft_rib"].includes(sourceDesign.fabric)) {
+        state.design.fabric = sourceDesign.fabric;
+      }
+      if (["front", "back"].includes(sourceDesign.view)) {
+        state.design.view = sourceDesign.view;
+      }
+      const normalizePlacement = (key, min, max) => {
+        const value = Number(sourceDesign[key]);
+        if (Number.isFinite(value)) {
+          state.design[key] = Math.max(min, Math.min(max, value));
+        }
+      };
+      ["logoView", "textView"].forEach((key) => {
+        if (["front", "back", "both"].includes(sourceDesign[key])) {
+          state.design[key] = sourceDesign[key];
+        }
+      });
+      ["logoX", "logoY", "textX", "textY"].forEach((key) => normalizePlacement(key, -1, 1));
+      ["logoScale", "textScale"].forEach((key) => normalizePlacement(key, 0.6, 1.4));
+      ["logoRotation", "textRotation"].forEach((key) => normalizePlacement(key, -30, 30));
       if (Object.prototype.hasOwnProperty.call(panelColors, draft.activePanel)) {
         state.activePanel = draft.activePanel;
       }
+      if (draft.activeLayoutTarget === "text") draftLayoutTarget = "text";
       if (Number.isFinite(Number(draft.rotationY))) state.rotationY = Number(draft.rotationY);
       if (Number.isFinite(Number(draft.rotationX))) {
         state.rotationX = Math.max(-24, Math.min(24, Number(draft.rotationX)));
@@ -625,7 +650,7 @@
       scale: $("#layout-scale-output"),
       rotation: $("#layout-rotation-output"),
     };
-    let activeLayoutTarget = "logo";
+    let activeLayoutTarget = draftLayoutTarget;
     const layoutDragToggle = $("#layout-drag-toggle");
     let layoutDragMode = false;
     const teamNameInput = $("#team-name");
@@ -641,6 +666,14 @@
     const teamAddCartButton = $("#team-add-cart");
     const teamTotalEl = $("#team-total");
     let teamRoster = [];
+    if (Array.isArray(draft?.teamRoster) && window.VeloceTeamQuote) {
+      teamRoster = draft.teamRoster
+        .map((entry) => window.VeloceTeamQuote.normalizeEntry(entry))
+        .filter(Boolean);
+    }
+    if (typeof draft?.teamName === "string") teamNameInput.value = draft.teamName.slice(0, 60);
+    if (draft?.teamRush === true) teamRushInput.checked = true;
+    if (typeof draft?.aiPrompt === "string") aiPrompt.value = draft.aiPrompt.slice(0, 500);
     state.design.fit = state.design.fit || defaultFitForProduct(state.productId);
     state.design.fabric = state.design.fabric || defaultFabricForProduct(state.productId);
 
@@ -1244,23 +1277,19 @@
       if (colorwayButton) {
         const colorway = clientColorways[colorwayButton.dataset.colorway];
         if (!colorway) return;
-        state.design = Object.assign({}, state.design, colorway.colors, {
-          logo: "",
-          clientArtwork: false,
-          view: "front",
-          fit: "race",
-          fabric: "aero_mesh",
+        state.design = Object.assign({}, state.design, {
+          base: colorway.colors.base,
+          panel: colorway.colors.panel,
+          sleeve: colorway.colors.sleeve,
+          collar: colorway.colors.collar,
+          accent: colorway.colors.accent,
         });
-        state.productId = "apex-race";
-        state.designId = "";
         state.rendererDesignDirty = true;
-        baseSelect.value = state.productId;
-        state.rotationY = 26;
-        state.rotationX = -3;
-        state.zoom = 1;
         syncPreview();
         renderTeamBuilder();
-        window.VeloceApp.toast(`CLIENT COLORWAY · ${colorway.name}`);
+        const colorwayName = colorwayButton.dataset.colorway;
+        const labelKey = `studio.colorway${colorwayName[0].toUpperCase()}${colorwayName.slice(1)}`;
+        window.VeloceApp.toast(t("studio.colorwayApplied").replace("{name}", t(labelKey)));
         return;
       }
       const panelButton = event.target.closest("[data-panel]");
@@ -1821,10 +1850,15 @@
           design: JSON.parse(JSON.stringify(state.design)),
           designId: state.designId || "",
           activePanel: state.activePanel,
+          activeLayoutTarget,
           rotationY: state.rotationY,
           rotationX: state.rotationX,
           zoom: state.zoom,
           size: sizeSelect.value,
+          teamName: teamNameInput.value,
+          teamRoster: teamRoster.map((entry) => Object.assign({}, entry)),
+          teamRush: teamRushInput.checked,
+          aiPrompt: aiPrompt.value,
         };
       },
       destroy() {

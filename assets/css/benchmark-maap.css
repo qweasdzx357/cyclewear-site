@@ -9012,3 +9012,36 @@ body.is-reference-home .studio-page .studio-size-chips button.is-active {
   }
 }
 
+@media (max-width: 860px) and (max-height: 650px) {
+  html:has(.studio-page) {
+    scroll-padding-top: calc(65px + clamp(160px, 27svh, 205px) + 54px);
+  }
+
+  body.is-reference-home .studio-page .studio-canvas {
+    height: clamp(160px, 27svh, 205px);
+    min-height: 160px;
+  }
+
+  body.is-reference-home .studio-page .studio-stage-top {
+    min-height: 36px;
+    padding-block: 3px;
+  }
+
+  body.is-reference-home .studio-page .segmented--stage button {
+    min-height: 27px;
+    padding-block: 3px;
+  }
+
+  body.is-reference-home .studio-page .studio-stage-bottom {
+    padding-block: 4px;
+  }
+
+  body.is-reference-home .studio-page .studio-size-chips button {
+    height: 24px;
+  }
+
+  body.is-reference-home .studio-page .control-block {
+    scroll-margin-top: calc(65px + clamp(160px, 27svh, 205px) + 54px);
+  }
+}
+
