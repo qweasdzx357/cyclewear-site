@@ -1832,19 +1832,19 @@
             <figure class="about-story-visual reveal">
               <div class="about-story-image about-colorway-grid" role="group" aria-label="VELOCE jersey colorways: Amber, Dune, Ivory and Sage">
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/amber-front.png?v=20261267" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/amber-front.png?v=20261268" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>01</b><span>AMBER</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/dune-front.png?v=20261267" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/dune-front.png?v=20261268" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>02</b><span>DUNE</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/ivory-front.png?v=20261267" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/ivory-front.png?v=20261268" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>03</b><span>IVORY</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/sage-front.png?v=20261267" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/sage-front.png?v=20261268" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>04</b><span>SAGE</span></span>
                 </div>
               </div>
@@ -1876,7 +1876,7 @@
             </div>
             <figure class="about-source-board reveal">
               <img
-                src="assets/images/client/colorway-pattern-board.jpg?v=20261267"
+                src="assets/images/client/colorway-pattern-board.jpg?v=20261268"
                 alt=""
                 data-i18n-alt="home.clientBoardAlt"
                 loading="lazy"

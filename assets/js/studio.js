@@ -728,7 +728,13 @@
     function syncPreview() {
       if (state.rendererDesignDirty) {
         if (state.renderer) {
-          state.renderer.setDesign(state.design);
+          const fit =
+            state.productId === "ridge-gravel"
+              ? "relaxed"
+              : state.productId === "night-tempo"
+                ? "club"
+                : "race";
+          state.renderer.setDesign({ ...state.design, size: sizeSelect.value || "M", fit });
         } else {
           fallbackArt.innerHTML = data.jerseySvg(state.design, {
             view: "front",
@@ -1342,6 +1348,10 @@
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
     range.addEventListener("input", onRange);
+    sizeSelect.addEventListener("change", () => {
+      state.rendererDesignDirty = true;
+      syncPreview();
+    });
     Object.entries(layoutInputs).forEach(([key, input]) => {
       input.addEventListener("input", () => setLayoutValue(key, input.value));
     });

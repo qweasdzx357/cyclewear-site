@@ -16,6 +16,25 @@
   const MODEL_SCALE_X = 1.08;
   const MODEL_SCALE_Y = 0.72;
   const MODEL_SCALE_Z = 1.06;
+  const SIZE_GRADES = {
+    XS: { x: 0.935, y: 0.955, z: 0.94 },
+    S: { x: 0.968, y: 0.98, z: 0.97 },
+    M: { x: 1, y: 1, z: 1 },
+    L: { x: 1.035, y: 1.02, z: 1.03 },
+    XL: { x: 1.072, y: 1.04, z: 1.062 },
+    XXL: { x: 1.11, y: 1.06, z: 1.095 },
+  };
+  const FIT_GRADES = {
+    race: { x: 1, y: 1, z: 1 },
+    club: { x: 1.025, y: 1.005, z: 1.018 },
+    relaxed: { x: 1.06, y: 1.012, z: 1.042 },
+  };
+
+  function gradeScale(design) {
+    const size = SIZE_GRADES[design.size] || SIZE_GRADES.M;
+    const fit = FIT_GRADES[design.fit] || FIT_GRADES.race;
+    return { x: size.x * fit.x, y: size.y * fit.y, z: size.z * fit.z };
+  }
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -106,6 +125,8 @@
       textY: safeNumber(input.textY, -1, 1, 0),
       textScale: safeNumber(input.textScale, 0.6, 1.4, 1),
       textRotation: safeNumber(input.textRotation, -30, 30, 0),
+      size: Object.prototype.hasOwnProperty.call(SIZE_GRADES, input.size) ? input.size : "M",
+      fit: Object.prototype.hasOwnProperty.call(FIT_GRADES, input.fit) ? input.fit : "race",
     };
   }
 
@@ -1817,10 +1838,11 @@
       resize();
       modeled.rotation.y = rotationY * DEG;
       modeled.rotation.x = rotationX * DEG;
+      const grade = gradeScale(design);
       modeled.scale.set(
-        MODEL_SCALE_X * zoom,
-        MODEL_SCALE_Y * zoom,
-        MODEL_SCALE_Z * zoom,
+        MODEL_SCALE_X * zoom * grade.x,
+        MODEL_SCALE_Y * zoom * grade.y,
+        MODEL_SCALE_Z * zoom * grade.z,
       );
       renderer.render(scene, camera);
     }
@@ -1846,10 +1868,11 @@
       resize(input.pixelRatio);
       modeled.rotation.y = rotationY * DEG;
       modeled.rotation.x = rotationX * DEG;
+      const grade = gradeScale(design);
       modeled.scale.set(
-        MODEL_SCALE_X * zoom,
-        MODEL_SCALE_Y * zoom,
-        MODEL_SCALE_Z * zoom,
+        MODEL_SCALE_X * zoom * grade.x,
+        MODEL_SCALE_Y * zoom * grade.y,
+        MODEL_SCALE_Z * zoom * grade.z,
       );
       renderer.render(scene, camera);
       const output = canvas.toDataURL("image/png");
