@@ -8457,6 +8457,13 @@ body.is-reference-home .studio-page .layout-drag-toggle:disabled {
 
 body.is-reference-home .studio-page .studio-canvas.is-layout-dragging {
   cursor: move;
+  touch-action: none;
+  user-select: none;
+  overscroll-behavior: contain;
+}
+
+body.is-reference-home .studio-page .studio-canvas.is-layout-dragging canvas {
+  touch-action: none;
 }
 
 /* Team roster and batch reference quote ---------------------------------- */

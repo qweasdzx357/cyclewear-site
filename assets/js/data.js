@@ -396,8 +396,26 @@
     const safeText = escapeXml(d.text || "");
     const safeNumber = escapeXml(d.number || "");
     const isClientArtwork = Boolean(d.clientArtwork) && Boolean(d.logo);
-    const placementTransform = (cx, cy, offsetX, offsetY, scale, rotation) =>
-      `translate(${(offsetX * 70).toFixed(2)} ${(offsetY * 70).toFixed(2)}) translate(${cx} ${cy}) rotate(${rotation}) scale(${scale}) translate(${-cx} ${-cy})`;
+    const placeWithinBounds = (base, normalized, min, max) => {
+      const value = clamp(normalized, -1, 1, 0);
+      const safeMin = Math.min(base, min);
+      const safeMax = Math.max(base, max);
+      return value < 0
+        ? base + value * (base - safeMin)
+        : base + value * (safeMax - base);
+    };
+    const placementTransform = (
+      cx,
+      cy,
+      offsetX,
+      offsetY,
+      scale,
+      rotation,
+    ) => {
+      const placedX = placeWithinBounds(cx, offsetX, 161, 439);
+      const placedY = placeWithinBounds(cy, offsetY, 96, 492);
+      return `translate(${(placedX - cx).toFixed(2)} ${(placedY - cy).toFixed(2)}) translate(${cx} ${cy}) rotate(${rotation}) scale(${scale}) translate(${-cx} ${-cy})`;
+    };
     const placedLogo = (x, y, width, height) => {
       const sourceLogo = options.logoOverride !== undefined ? safeLogo(options.logoOverride) : d.logo;
       if (!sourceLogo) return "";

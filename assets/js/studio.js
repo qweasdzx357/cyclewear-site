@@ -1707,6 +1707,7 @@
         };
         canvas.setPointerCapture?.(event.pointerId);
         canvas.classList.add("is-dragging");
+        event.preventDefault();
         return;
       }
       const now = performance.now();
@@ -1727,12 +1728,14 @@
       if (!state.drag) return;
       if (state.drag.mode === "layout") {
         const width = Math.max(180, canvas.clientWidth || 320);
+        const height = Math.max(180, canvas.clientHeight || width);
         const prefix = state.drag.prefix;
-        const nextX = state.drag.originX + ((event.clientX - state.drag.startX) / width) * 2.4;
-        const nextY = state.drag.originY + ((event.clientY - state.drag.startY) / width) * 2.25;
+        const nextX = state.drag.originX + ((event.clientX - state.drag.startX) / width) * 2;
+        const nextY = state.drag.originY + ((event.clientY - state.drag.startY) / height) * 2;
         state.design[`${prefix}X`] = Math.max(-1, Math.min(1, nextX));
         state.design[`${prefix}Y`] = Math.max(-1, Math.min(1, nextY));
         state.rendererDesignDirty = true;
+        event.preventDefault();
         syncPreview();
         return;
       }
@@ -1786,8 +1789,8 @@
     $("#add-custom").addEventListener("click", onAddCustom);
     $("#export-svg").addEventListener("click", downloadSvg);
     $("#production-sheet").addEventListener("click", openSheet);
-    canvas.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerdown", onPointerDown, { passive: false });
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
     range.addEventListener("input", onRange);

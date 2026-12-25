@@ -3,6 +3,7 @@
 
   const TAU = Math.PI * 2;
   const DEG = Math.PI / 180;
+  const FACE_TEXTURE_SIZE = 1024;
   const TOP_Y = 0.975;
   const BOTTOM_Y = -0.985;
   const TORSO_HEIGHT = TOP_Y - BOTTOM_Y;
@@ -101,6 +102,12 @@
   function safeNumber(value, min, max, fallback) {
     const number = Number(value);
     return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+  }
+
+  function placeWithinBounds(base, normalized, min, max) {
+    const value = safeNumber(normalized, -1, 1, 0);
+    if (value < 0) return base + value * (base - min);
+    return base + value * (max - base);
   }
 
   function sanitizeDesign(source) {
@@ -1029,29 +1036,57 @@
   }
 
   function drawPlacedImage(context, image, x, y, width, height, design) {
-    context.save();
-    context.translate(
-      x + width / 2 + design.logoX * 120,
-      y + height / 2 + design.logoY * 120,
+    const scale = safeNumber(design.logoScale, 0.6, 1.4, 1);
+    const centerX = placeWithinBounds(
+      x + width / 2,
+      design.logoX,
+      96,
+      FACE_TEXTURE_SIZE - 96,
     );
+    const centerY = placeWithinBounds(
+      y + height / 2,
+      design.logoY,
+      96,
+      FACE_TEXTURE_SIZE - 96,
+    );
+    context.save();
+    context.translate(centerX, centerY);
     context.rotate((design.logoRotation * Math.PI) / 180);
-    context.scale(design.logoScale, design.logoScale);
+    context.scale(scale, scale);
     drawContainedImage(context, image, -width / 2, -height / 2, width, height);
     context.restore();
   }
 
   function drawPlacedText(context, text, design, x, y, size, family, maxWidth, withShadow) {
+    const scale = safeNumber(design.textScale, 0.6, 1.4, 1);
+    const font = `900 ${size}px ${family}`;
+    context.font = font;
+    const textWidth = Math.min(maxWidth, context.measureText(text).width) * scale;
+    const textHeight = size * scale;
+    const margin = 20;
+    const centerX = placeWithinBounds(
+      x,
+      design.textX,
+      textWidth / 2 + margin,
+      FACE_TEXTURE_SIZE - textWidth / 2 - margin,
+    );
+    const centerY = placeWithinBounds(
+      y,
+      design.textY,
+      textHeight / 2 + margin,
+      FACE_TEXTURE_SIZE - textHeight / 2 - margin,
+    );
     context.save();
-    context.translate(x + design.textX * 120, y + design.textY * 120);
+    context.translate(centerX, centerY);
     context.rotate((design.textRotation * Math.PI) / 180);
-    context.scale(design.textScale, design.textScale);
+    context.scale(scale, scale);
     if (withShadow) {
       context.shadowColor = "rgba(0,0,0,.22)";
       context.shadowBlur = 12;
       context.shadowOffsetY = 6;
     }
     context.fillStyle = design.textColor;
-    context.font = `900 ${size}px ${family}`;
+    context.font = font;
     context.fillText(text, 0, 0, maxWidth);
     context.restore();
   }
