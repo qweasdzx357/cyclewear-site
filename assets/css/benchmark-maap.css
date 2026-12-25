@@ -4062,12 +4062,6 @@ body.is-reference-home .primary-nav a {
   text-transform: uppercase;
 }
 
-/* This section repeats the same artwork; the reference keeps product pages
- * free of explanatory storytelling, so it is omitted from the home page. */
-.home-maap .ref-campaign-story {
-  display: none;
-}
-
 /* Newsletter */
 .home-maap .ref-newsletter {
   padding: 48px max(32px, calc((100vw - 1320px) / 2)) 54px;
@@ -5526,8 +5520,7 @@ body.is-reference-home .support-page .faq-list details p {
 .home-maap .ref-rail-section,
 .home-maap .ref-statement,
 .home-maap .ref-ticker,
-.home-maap .ref-live,
-.home-maap .ref-campaign-story {
+.home-maap .ref-live {
   display: none;
 }
 
@@ -9076,3 +9069,39 @@ body.is-reference-home .studio-page .studio-size-chips button.is-active {
   }
 }
 
+/* Homepage image-led refinement -------------------------------------------
+ * Lead with the jersey image on small screens and close the catalogue with a
+ * large construction spread. Both modules use the supplied product imagery,
+ * stay lazy-loaded, and avoid adding new image weight to the first viewport.
+ */
+@media (max-width: 860px) {
+  .home-maap .ref-hero-figure {
+    grid-row: 1;
+    width: min(100%, 430px);
+    height: min(86vw, 360px);
+    margin: 0 auto 20px;
+  }
+
+  .home-maap .ref-hero-copy {
+    grid-row: 2;
+  }
+
+  .home-maap .ref-hero-actions {
+    grid-row: 3;
+  }
+
+  .home-maap .ref-campaign-story {
+    display: grid;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-maap .ref-hero-figure {
+    width: 100%;
+    height: min(88vw, 350px);
+  }
+
+  .home-maap .ref-story-mosaic {
+    aspect-ratio: 1 / 1;
+  }
+}
