@@ -181,11 +181,13 @@
       .join("");
     header.innerHTML = `
       <div class="header-inner">
+        <a class="mobile-home-link" href="#/" data-i18n="nav.home"></a>
         <a class="brand-lockup" href="#/" aria-label="VELOCE home">
           <span class="brand-mark">V</span>
           <span class="brand-word">VELOCE<small>CUSTOM CYCLING</small></span>
         </a>
         <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+          <a class="nav-home" href="#/" data-i18n="nav.home"></a>
           <a href="#/shop" data-i18n="nav.shop"></a>
           <a href="#/studio" data-i18n="nav.studio"></a>
           <a href="#/about" data-i18n="nav.about"></a>
@@ -216,6 +218,7 @@
           <p data-i18n="footer.tagline"></p>
         </div>
         <div class="footer-links">
+          <a href="#/" data-i18n="footer.home"></a>
           <a href="#/shop" data-i18n="footer.shop"></a>
           <a href="#/studio" data-i18n="footer.studio"></a>
           <a href="#/support" data-i18n="footer.support"></a>
@@ -1832,19 +1835,19 @@
             <figure class="about-story-visual reveal">
               <div class="about-story-image about-colorway-grid" role="group" aria-label="VELOCE jersey colorways: Amber, Dune, Ivory and Sage">
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/amber-front.png?v=20261270" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/amber-front.png?v=20261271" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>01</b><span>AMBER</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/dune-front.png?v=20261270" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/dune-front.png?v=20261271" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>02</b><span>DUNE</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/ivory-front.png?v=20261270" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/ivory-front.png?v=20261271" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>03</b><span>IVORY</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/sage-front.png?v=20261270" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/sage-front.png?v=20261271" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>04</b><span>SAGE</span></span>
                 </div>
               </div>
@@ -1876,7 +1879,7 @@
             </div>
             <figure class="about-source-board reveal">
               <img
-                src="assets/images/client/colorway-pattern-board.jpg?v=20261270"
+                src="assets/images/client/colorway-pattern-board.jpg?v=20261271"
                 alt=""
                 data-i18n-alt="home.clientBoardAlt"
                 loading="lazy"
@@ -2045,6 +2048,7 @@
     // Keep the same quiet storefront chrome on every route. The home-only
     // campaign layout is scoped separately by .home-maap.
     document.body.classList.add("is-reference-home");
+    document.body.classList.toggle("is-home-route", path === "/");
     const localState = preservedState && preservedState.path === path ? preservedState : null;
     let html = "";
     let product = null;

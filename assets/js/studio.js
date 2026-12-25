@@ -266,6 +266,17 @@
                 <span class="sr-only" data-i18n="studio.rotation">Rotation</span>
                 <input type="range" id="rotation-range" min="0" max="360" value="0" step="1" />
               </label>
+              <div class="studio-size-select-wrap">
+                <span data-i18n="common.size"></span>
+                <div class="studio-size-chips" id="studio-size-chips" role="group" aria-label="Size" data-i18n-aria="common.size">
+                  <button type="button" data-studio-size="XS">XS</button>
+                  <button type="button" data-studio-size="S">S</button>
+                  <button type="button" class="is-active" data-studio-size="M">M</button>
+                  <button type="button" data-studio-size="L">L</button>
+                  <button type="button" data-studio-size="XL">XL</button>
+                  <button type="button" data-studio-size="XXL">XXL</button>
+                </div>
+              </div>
               <div class="studio-size-wrap">
                 <label for="studio-size" data-i18n="common.size"></label>
                 <select id="studio-size" class="compact-select">
@@ -1025,6 +1036,11 @@
       clearLogo.hidden = !state.design.logo;
       syncSwatches();
       syncLayoutControls();
+      root.querySelectorAll("[data-studio-size]").forEach((button) => {
+        const isActive = button.dataset.studioSize === sizeSelect.value;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
     }
 
     function syncSwatches() {
@@ -1153,6 +1169,13 @@
     }
 
     function onRootClick(event) {
+      const studioSize = event.target.closest("[data-studio-size]");
+      if (studioSize) {
+        sizeSelect.value = studioSize.dataset.studioSize;
+        state.rendererDesignDirty = true;
+        syncPreview();
+        return;
+      }
       const removeTeamRider = event.target.closest("[data-team-remove]");
       if (removeTeamRider) {
         const index = Number(removeTeamRider.dataset.teamRemove);
