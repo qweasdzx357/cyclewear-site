@@ -1,6 +1,7 @@
 (function () {
   let selectedOrderId = null;
   let rootRef = null;
+  let backendOrders = [];
 
   function t(key) {
     return window.VeloceI18n.t(key);
@@ -23,12 +24,32 @@
 
   function mount(root) {
     rootRef = root;
-    const orders = window.VeloceStore.getOrders();
+    renderAdmin();
+    if (window.VeloceAi) {
+      window.VeloceAi.getOrders().then((result) => {
+        if (!result.ok || !Array.isArray(result.orders) || rootRef !== root) return;
+        backendOrders = result.orders;
+        renderAdmin();
+      });
+    }
+  }
+
+  function combinedOrders() {
+    const merged = new Map();
+    for (const order of window.VeloceStore.getOrders()) merged.set(order.id, order);
+    for (const order of backendOrders) merged.set(order.id, { ...(merged.get(order.id) || {}), ...order });
+    return [...merged.values()].sort((a, b) =>
+      String(b.receivedAt || b.createdAt).localeCompare(String(a.receivedAt || a.createdAt)),
+    );
+  }
+
+  function renderAdmin() {
+    const orders = combinedOrders();
     if (!selectedOrderId || !orders.some((order) => order.id === selectedOrderId)) {
       selectedOrderId = orders[0]?.id || null;
     }
-    root.innerHTML = template(orders);
-    window.VeloceI18n.apply(root);
+    rootRef.innerHTML = template(orders);
+    window.VeloceI18n.apply(rootRef);
     attach();
   }
 
@@ -106,6 +127,7 @@
 
   function detailMarkup(order) {
     if (!order) return "";
+    const apiBase = window.VeloceAi?.apiBase?.() || "";
     const previews = order.items
       .map((item) => {
         const previewDesign = item.design || findProductDesign(item.productId);
@@ -118,6 +140,11 @@
               <strong>${esc(itemLabel(item))}</strong>
               <span>${esc(item.size || "M")} × ${esc(item.qty)} · ${esc((item.design && item.design.pattern) || "standard")}</span>
               <p>${esc(item.design ? `${t("studio.text")}: ${item.design.text || "—"}` : t("product.kicker"))}</p>
+              ${
+                item.vectors?.front
+                  ? `<p class="backend-vector-links"><a href="${esc(apiBase + item.vectors.front)}" target="_blank" rel="noopener" download>${esc(t("admin.vectorFront"))}</a><a href="${esc(apiBase + item.vectors.back)}" target="_blank" rel="noopener" download>${esc(t("admin.vectorBack"))}</a></p>`
+                  : ""
+              }
             </div>
           </div>`;
       })
@@ -213,7 +240,7 @@
   }
 
   function selectedOrder() {
-    return window.VeloceStore.getOrders().find((order) => order.id === selectedOrderId);
+    return combinedOrders().find((order) => order.id === selectedOrderId);
   }
 
   function exportOrder() {

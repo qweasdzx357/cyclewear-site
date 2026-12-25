@@ -1,4 +1,4 @@
-const CACHE_NAME = "veloce-shell-v20261265";
+const CACHE_NAME = "veloce-shell-v20261266";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -32,6 +32,7 @@ const CORE_ASSETS = [
   "./assets/js/i18n.js",
   "./assets/js/legal.js",
   "./assets/js/store.js",
+  "./assets/js/ai-client.js",
   "./assets/js/vendor/three.min.js",
   "./assets/js/studio-3d.js",
   "./assets/js/studio-3d-pro.js",

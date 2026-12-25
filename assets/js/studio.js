@@ -356,11 +356,17 @@
 
             <section class="control-block control-block--ai">
               <div>
-                <span class="ai-kicker">VELOCE LAB / 01</span>
+                <span class="ai-kicker">VELOCE LAB / AI</span>
                 <h3 data-i18n="studio.ai"></h3>
                 <p data-i18n="studio.aiHint"></p>
               </div>
+              <label class="ai-prompt-field" for="ai-prompt">
+                <span data-i18n="studio.aiPromptLabel"></span>
+                <textarea id="ai-prompt" maxlength="500" rows="3" data-i18n-placeholder="studio.aiPromptPlaceholder"></textarea>
+              </label>
               <button type="button" class="button button--dark button--small" id="generate-concept" data-i18n="studio.generate"></button>
+              <p class="ai-service-status" id="ai-service-status" role="status"></p>
+              <div class="ai-concepts" id="ai-concepts" hidden></div>
             </section>
             </div>
 
@@ -480,6 +486,11 @@
     const orientation = $(".studio-orientation");
     const viewReadout = $("#studio-view-readout");
     const angleReadout = $("#studio-angle-readout");
+    const generateButton = $("#generate-concept");
+    const aiPrompt = $("#ai-prompt");
+    const aiStatus = $("#ai-service-status");
+    const aiConcepts = $("#ai-concepts");
+    let aiConceptResults = [];
 
     state.renderer =
       window.VeloceJersey3D && window.VeloceJersey3D.isSupported()
@@ -729,6 +740,19 @@
     }
 
     function onRootClick(event) {
+      const applyConcept = event.target.closest("[data-ai-concept]");
+      if (applyConcept) {
+        const concept = aiConceptResults[Number(applyConcept.dataset.aiConcept)];
+        if (!concept || !concept.design) return;
+        designKeys.forEach((key) => {
+          if (concept.design[key] !== undefined) state.design[key] = concept.design[key];
+        });
+        state.designId = "";
+        state.rendererDesignDirty = true;
+        syncPreview();
+        window.VeloceApp.toast(`${concept.name} · ${t("studio.generated")}`);
+        return;
+      }
       const colorwayButton = event.target.closest("[data-colorway]");
       if (colorwayButton) {
         const colorway = clientColorways[colorwayButton.dataset.colorway];
@@ -883,25 +907,107 @@
       syncPreview();
     }
 
-    function onGenerate() {
-      const currentIndex = data.palettes.findIndex(
-        (palette) => palette.base === state.design.base && palette.panel === state.design.panel,
-      );
-      const palette = data.palettes[(currentIndex + 1 + Math.floor(Math.random() * 2)) % data.palettes.length];
-      Object.assign(state.design, {
-        base: palette.base,
-        panel: palette.panel,
-        sleeve: palette.sleeve,
-        collar: palette.collar,
-        accent: palette.accent,
-        pattern: palette.pattern,
-        textColor: palette.textColor,
-      });
-      const product = data.products.find((item) => item.id === state.productId);
-      state.design.text = product ? product.name.split(" ")[0].toUpperCase() : state.design.text;
-      state.rendererDesignDirty = true;
-      syncPreview();
-      window.VeloceApp.toast(`${palette.name} · ${t("studio.generated")}`);
+    function setAiStatus(message, stateName = "") {
+      if (!aiStatus) return;
+      aiStatus.textContent = message;
+      aiStatus.dataset.state = stateName;
+    }
+
+    function renderAiConcepts(concepts, simulated) {
+      aiConceptResults = Array.isArray(concepts) ? concepts : [];
+      if (!aiConcepts) return;
+      if (!aiConceptResults.length) {
+        aiConcepts.hidden = true;
+        aiConcepts.innerHTML = "";
+        return;
+      }
+      aiConcepts.hidden = false;
+      aiConcepts.innerHTML = aiConceptResults
+        .map(
+          (concept, index) => `
+            <article class="ai-concept">
+              <div class="ai-concept-preview">${data.jerseySvg(concept.design, { view: "front", shadow: false })}</div>
+              <div class="ai-concept-copy">
+                <span>${esc(simulated ? t("studio.aiSimulatedTag") : t("studio.aiModelTag"))}</span>
+                <strong>${esc(concept.name || t("studio.aiUntitled"))}</strong>
+                <small>${esc(concept.rationale || "")}</small>
+              </div>
+              <button type="button" class="button button--line button--small" data-ai-concept="${index}">${esc(t("studio.aiApply"))}</button>
+            </article>`,
+        )
+        .join("");
+    }
+
+    function localConcepts(prompt) {
+      const count = 3;
+      const hash = [...(prompt || state.design.base)].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0, 7);
+      const concepts = [];
+      for (let index = 0; index < count; index += 1) {
+        const palette = data.palettes[(hash + index * 2) % data.palettes.length];
+        concepts.push({
+          name: palette.name,
+          rationale: prompt ? t("studio.aiFallbackBody") : t("studio.aiFallbackBodyEmpty"),
+          design: {
+            ...state.design,
+            base: palette.base,
+            panel: palette.panel,
+            sleeve: palette.sleeve,
+            collar: palette.collar,
+            accent: palette.accent,
+            pattern: palette.pattern,
+            textColor: palette.textColor,
+          },
+        });
+      }
+      return concepts;
+    }
+
+    async function refreshAiHealth() {
+      if (!window.VeloceAi) {
+        setAiStatus(t("studio.aiOffline"), "offline");
+        return;
+      }
+      setAiStatus(t("studio.aiChecking"), "checking");
+      const result = await window.VeloceAi.health(true);
+      if (result.ok && result.ai?.live) {
+        setAiStatus(`${t("studio.aiReady")} · ${result.ai.provider} · ${result.references} refs`, "ready");
+      } else if (result.ok && result.ai?.provider === "mock") {
+        setAiStatus(`${t("studio.aiMock")} · ${result.references} refs`, "mock");
+      } else {
+        setAiStatus(t("studio.aiOffline"), "offline");
+      }
+    }
+
+    async function onGenerate() {
+      if (!generateButton || generateButton.disabled) return;
+      const prompt = aiPrompt ? aiPrompt.value.trim() : "";
+      generateButton.disabled = true;
+      setAiStatus(t("studio.aiGenerating"), "working");
+      let result = { ok: false, offline: true };
+      if (window.VeloceAi) {
+        result = await window.VeloceAi.generateConcepts({
+          prompt,
+          count: 3,
+          productId: state.productId,
+          size: sizeSelect.value,
+          currentDesign: state.design,
+        });
+      }
+      if (result.ok && result.job?.concepts?.length) {
+        const simulated = Boolean(result.job.simulated);
+        renderAiConcepts(result.job.concepts, simulated);
+        setAiStatus(
+          simulated ? `${t("studio.aiMock")} · ${t("studio.aiGenerated")}` : `${t("studio.aiReady")} · ${t("studio.aiGenerated")}`,
+          simulated ? "mock" : "ready",
+        );
+        window.VeloceApp.toast(t("studio.aiReadyToast"));
+      } else {
+        const fallback = localConcepts(prompt);
+        renderAiConcepts(fallback, true);
+        setAiStatus(t("studio.aiOfflineFallback"), "offline");
+        window.VeloceApp.toast(t("studio.aiFallbackToast"));
+      }
+      generateButton.disabled = false;
     }
 
     function onSave() {
@@ -1105,6 +1211,7 @@
 
     syncPreview();
     renderSavedDesigns(state.designId || "");
+    refreshAiHealth();
     if (!draft && product.id === "apex-race" && !state.design.logo) {
       applyClientArtwork(false);
     }

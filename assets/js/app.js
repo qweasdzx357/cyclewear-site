@@ -1832,19 +1832,19 @@
             <figure class="about-story-visual reveal">
               <div class="about-story-image about-colorway-grid" role="group" aria-label="VELOCE jersey colorways: Amber, Dune, Ivory and Sage">
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/amber-front.png?v=20261265" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/amber-front.png?v=20261266" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>01</b><span>AMBER</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/dune-front.png?v=20261265" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/dune-front.png?v=20261266" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>02</b><span>DUNE</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/ivory-front.png?v=20261265" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/ivory-front.png?v=20261266" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>03</b><span>IVORY</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/sage-front.png?v=20261265" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/sage-front.png?v=20261266" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>04</b><span>SAGE</span></span>
                 </div>
               </div>
@@ -1876,7 +1876,7 @@
             </div>
             <figure class="about-source-board reveal">
               <img
-                src="assets/images/client/colorway-pattern-board.jpg?v=20261265"
+                src="assets/images/client/colorway-pattern-board.jpg?v=20261266"
                 alt=""
                 data-i18n-alt="home.clientBoardAlt"
                 loading="lazy"
@@ -2529,6 +2529,11 @@
         return;
       }
       lastOrderId = order.id;
+      if (window.VeloceAi) {
+        window.VeloceAi.syncOrder(order).then((result) => {
+          if (!result.ok && !result.offline) console.warn("VELOCE order sync failed", result.error);
+        });
+      }
       try {
         sessionStorage.setItem("veloce_last_order", order.id);
       } catch (_error) {
@@ -2544,13 +2549,19 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const formData = new FormData(form);
+      const message = {
+        name: formData.get("name"),
+        email: formData.get("email"),
+        subject: formData.get("subject"),
+        message: formData.get("message"),
+      };
       try {
-        store.saveMessage({
-          name: formData.get("name"),
-          email: formData.get("email"),
-          subject: formData.get("subject"),
-          message: formData.get("message"),
-        });
+        store.saveMessage(message);
+        if (window.VeloceAi) {
+          window.VeloceAi.syncMessage(message).then((result) => {
+            if (!result.ok && !result.offline) console.warn("VELOCE message sync failed", result.error);
+          });
+        }
       } catch (_error) {
         toast(t("toast.storageFull"));
         return;

@@ -8051,3 +8051,206 @@ body.is-reference-home .studio-page .artwork-preset b {
     white-space: nowrap;
   }
 }
+
+/* AI concept lab ---------------------------------------------------------- */
+
+body.is-reference-home .studio-page .control-block--ai {
+  display: block;
+  background:
+    linear-gradient(135deg, rgba(32, 55, 45, 0.08), transparent 58%),
+    #f3f0e8;
+}
+
+body.is-reference-home .studio-page .control-block--ai .ai-kicker {
+  display: block;
+  margin-bottom: 7px;
+  color: #365244;
+  font-size: 8px;
+  font-weight: 720;
+  letter-spacing: 0.14em;
+}
+
+body.is-reference-home .studio-page .control-block--ai h3 {
+  margin: 0;
+  color: #1b211d;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+body.is-reference-home .studio-page .control-block--ai p {
+  margin: 6px 0 0;
+  color: #666d66;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+body.is-reference-home .studio-page .ai-prompt-field {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 10px;
+  color: #5e665e;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+body.is-reference-home .studio-page .ai-prompt-field textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  padding: 10px 11px;
+  border: 1px solid rgba(21, 22, 19, 0.2);
+  border-radius: 0;
+  outline: 0;
+  background: #fff;
+  color: #1b211d;
+  font: 12px/1.55 "Avenir Next", "Helvetica Neue", "PingFang SC", sans-serif;
+}
+
+body.is-reference-home .studio-page .ai-prompt-field textarea:focus {
+  border-color: #365244;
+  box-shadow: 0 0 0 1px #365244;
+}
+
+body.is-reference-home .studio-page #generate-concept {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #1f3b2f;
+  border-radius: 0;
+  background: #1f3b2f;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+body.is-reference-home .studio-page #generate-concept:hover {
+  background: #142a21;
+}
+
+body.is-reference-home .studio-page #generate-concept:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+body.is-reference-home .studio-page .ai-service-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 9px 0 0 !important;
+  color: #676e67 !important;
+  font-size: 9.5px !important;
+  line-height: 1.5 !important;
+}
+
+body.is-reference-home .studio-page .ai-service-status::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #9a9f98;
+  content: "";
+}
+
+body.is-reference-home .studio-page .ai-service-status[data-state="ready"]::before {
+  background: #2f8b58;
+}
+
+body.is-reference-home .studio-page .ai-service-status[data-state="mock"]::before,
+body.is-reference-home .studio-page .ai-service-status[data-state="working"]::before {
+  background: #bd7d18;
+}
+
+body.is-reference-home .studio-page .ai-concepts {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+body.is-reference-home .studio-page .ai-concepts[hidden] {
+  display: none;
+}
+
+body.is-reference-home .studio-page .ai-concept {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid rgba(21, 22, 19, 0.13);
+  background: rgba(255, 255, 255, 0.66);
+}
+
+body.is-reference-home .studio-page .ai-concept-preview {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  overflow: hidden;
+  background: #e9e5dc;
+}
+
+body.is-reference-home .studio-page .ai-concept-preview .jersey-svg {
+  width: 54px;
+  height: 54px;
+}
+
+body.is-reference-home .studio-page .ai-concept-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+body.is-reference-home .studio-page .ai-concept-copy span {
+  color: #567060;
+  font-size: 7px;
+  font-weight: 720;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+body.is-reference-home .studio-page .ai-concept-copy strong {
+  overflow: hidden;
+  color: #1d211d;
+  font-size: 11px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.is-reference-home .studio-page .ai-concept-copy small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #70766f;
+  font-size: 8.5px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+body.is-reference-home .studio-page .ai-concept .button {
+  min-height: 30px;
+  padding: 0 9px;
+  border-color: rgba(21, 22, 19, 0.36);
+  background: transparent;
+  color: #1b211d;
+  font-size: 8.5px;
+  font-weight: 650;
+}
+
+.backend-vector-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 7px;
+}
+
+.backend-vector-links a {
+  color: #1f3b2f;
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
