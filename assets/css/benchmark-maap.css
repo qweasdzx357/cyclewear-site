@@ -8254,3 +8254,122 @@ body.is-reference-home .studio-page .ai-concept .button {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Studio artwork placement ----------------------------------------------- */
+
+body.is-reference-home .studio-page .layout-editor {
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(21, 22, 19, 0.13);
+}
+
+body.is-reference-home .studio-page .layout-heading {
+  display: grid;
+  gap: 4px;
+}
+
+body.is-reference-home .studio-page .layout-heading strong {
+  color: #262b27;
+  font-size: 11px;
+  font-weight: 660;
+  letter-spacing: 0.01em;
+}
+
+body.is-reference-home .studio-page .layout-heading small {
+  color: #747970;
+  font-size: 9px;
+  line-height: 1.48;
+}
+
+body.is-reference-home .studio-page .layout-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 11px;
+  padding: 3px;
+  background: #e5e1d8;
+}
+
+body.is-reference-home .studio-page .layout-switch button {
+  min-height: 32px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #62685f;
+  font-size: 9.5px;
+  font-weight: 620;
+}
+
+body.is-reference-home .studio-page .layout-switch button.is-active {
+  background: #1f3b2f;
+  color: #fff;
+}
+
+body.is-reference-home .studio-page .layout-view-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: #686e66;
+  font-size: 9px;
+  font-weight: 620;
+}
+
+body.is-reference-home .studio-page .layout-views {
+  display: flex;
+  gap: 4px;
+}
+
+body.is-reference-home .studio-page .layout-views button {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid rgba(21, 22, 19, 0.18);
+  border-radius: 0;
+  background: #fff;
+  color: #61675f;
+  font-size: 8.5px;
+  font-weight: 600;
+}
+
+body.is-reference-home .studio-page .layout-views button.is-active {
+  border-color: #1f3b2f;
+  background: #1f3b2f;
+  color: #fff;
+}
+
+body.is-reference-home .studio-page .layout-range {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  color: #686e66;
+  font-size: 9px;
+  font-weight: 590;
+}
+
+body.is-reference-home .studio-page .layout-range input[type="range"] {
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  accent-color: #1f3b2f;
+}
+
+body.is-reference-home .studio-page .layout-range output {
+  color: #202620;
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-align: right;
+}
+
+body.is-reference-home .studio-page .layout-reset {
+  margin-top: 10px;
+  padding: 0;
+  color: #465b4e;
+  font-size: 9px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -373,6 +373,21 @@
     d.number = typeof d.number === "string" ? d.number.slice(0, 3) : "";
     d.logo = safeLogo(d.logo);
     d.view = d.view === "back" ? "back" : "front";
+    const clamp = (value, min, max, fallback) => {
+      const number = Number(value);
+      return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+    };
+    const placementViews = ["front", "back", "both"];
+    d.logoView = placementViews.includes(d.logoView) ? d.logoView : d.clientArtwork ? "both" : "front";
+    d.logoX = clamp(d.logoX, -1, 1, 0);
+    d.logoY = clamp(d.logoY, -1, 1, 0);
+    d.logoScale = clamp(d.logoScale, 0.6, 1.4, 1);
+    d.logoRotation = clamp(d.logoRotation, -30, 30, 0);
+    d.textView = placementViews.includes(d.textView) ? d.textView : "both";
+    d.textX = clamp(d.textX, -1, 1, 0);
+    d.textY = clamp(d.textY, -1, 1, 0);
+    d.textScale = clamp(d.textScale, 0.6, 1.4, 1);
+    d.textRotation = clamp(d.textRotation, -30, 30, 0);
     const view = options.view || d.view || "front";
     const showShadow = options.shadow !== false;
     const bodyPath =
@@ -381,17 +396,29 @@
     const safeText = escapeXml(d.text || "");
     const safeNumber = escapeXml(d.number || "");
     const isClientArtwork = Boolean(d.clientArtwork) && Boolean(d.logo);
-    const logo =
-      options.logoOverride !== undefined
-        ? safeLogo(options.logoOverride)
-        : d.logo
-          ? isClientArtwork
-            ? `<image href="${d.logo}" x="176" y="148" width="116" height="116" preserveAspectRatio="xMidYMid meet" opacity=".96"/>`
-            : `<image href="${d.logo}" x="225" y="152" width="150" height="92" preserveAspectRatio="xMidYMid meet" opacity=".96"/>`
-          : "";
-    const backLogo = isClientArtwork
-      ? `<image href="${d.logo}" x="205" y="140" width="190" height="190" preserveAspectRatio="xMidYMid meet" opacity=".96"/>`
+    const placementTransform = (cx, cy, offsetX, offsetY, scale, rotation) =>
+      `translate(${(offsetX * 70).toFixed(2)} ${(offsetY * 70).toFixed(2)}) translate(${cx} ${cy}) rotate(${rotation}) scale(${scale}) translate(${-cx} ${-cy})`;
+    const placedLogo = (x, y, width, height) => {
+      const sourceLogo = options.logoOverride !== undefined ? safeLogo(options.logoOverride) : d.logo;
+      if (!sourceLogo) return "";
+      const cx = x + width / 2;
+      const cy = y + height / 2;
+      return `<g transform="${placementTransform(cx, cy, d.logoX, d.logoY, d.logoScale, d.logoRotation)}"><image href="${sourceLogo}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" opacity=".96"/></g>`;
+    };
+    const logoOnFront = d.logoView === "both" || d.logoView === "front";
+    const logoOnBack = d.logoView === "both" || d.logoView === "back";
+    const logo = logoOnFront
+      ? isClientArtwork
+        ? placedLogo(176, 148, 116, 116)
+        : placedLogo(225, 152, 150, 92)
       : "";
+    const backLogo = logoOnBack
+      ? isClientArtwork
+        ? placedLogo(205, 140, 190, 190)
+        : placedLogo(179, 132, 242, 106)
+      : "";
+    const textOnFront = d.textView === "both" || d.textView === "front";
+    const textOnBack = d.textView === "both" || d.textView === "back";
     const patternLayer =
       d.pattern === "contour"
         ? makeContours(d.accent)
@@ -405,8 +432,8 @@
         <path d="M153 280 C186 312 190 400 181 495 M447 280 C414 312 410 400 419 495" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="3"/>
         ${logo}
         ${
-          safeText
-            ? `<text x="300" y="${logo ? 266 : 210}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="${logo ? 25 : 35}" font-weight="900" letter-spacing="4" fill="${d.textColor}">${safeText}</text>`
+          safeText && textOnFront
+            ? `<g transform="${placementTransform(300, logo ? 266 : 210, d.textX, d.textY, d.textScale, d.textRotation)}"><text x="300" y="${logo ? 266 : 210}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="${logo ? 25 : 35}" font-weight="900" letter-spacing="4" fill="${d.textColor}">${safeText}</text></g>`
             : ""
         }
         <path d="M207 448 H393" stroke="${d.textColor}" stroke-opacity=".3" stroke-width="2"/>
@@ -421,7 +448,7 @@
         <path d="M153 267 C222 294 378 294 447 267 L447 459 C447 480 426 493 391 498 C337 506 263 506 209 498 C174 493 153 480 153 459 Z" fill="url(#grad-${uid})" opacity=".46"/>
         <path d="M153 280 C186 312 190 400 181 495 M447 280 C414 312 410 400 419 495" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="3"/>
         ${backLogo}
-        ${safeText ? `<text x="300" y="${isClientArtwork ? 470 : 220}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="36" font-weight="900" letter-spacing="3" fill="${d.textColor}">${safeText}</text>` : ""}
+        ${safeText && textOnBack ? `<g transform="${placementTransform(300, isClientArtwork ? 470 : 220, d.textX, d.textY, d.textScale, d.textRotation)}"><text x="300" y="${isClientArtwork ? 470 : 220}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="36" font-weight="900" letter-spacing="3" fill="${d.textColor}">${safeText}</text></g>` : ""}
         ${safeNumber ? `<text x="300" y="${isClientArtwork ? 470 : 360}" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="${isClientArtwork ? 44 : 112}" font-weight="900" letter-spacing="-5" fill="${d.textColor}" opacity=".92">${safeNumber}</text>` : ""}
         <path d="M189 458 Q300 442 411 458 L404 493 Q300 509 196 493 Z" fill="#000" fill-opacity=".18"/>
         <path d="M258 448 V490 M342 448 V490" stroke="#ffffff" stroke-opacity=".23" stroke-width="2"/>

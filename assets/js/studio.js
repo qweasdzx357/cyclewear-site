@@ -77,6 +77,16 @@
     "clientArtwork",
     "view",
     "number",
+    "logoView",
+    "logoX",
+    "logoY",
+    "logoScale",
+    "logoRotation",
+    "textView",
+    "textX",
+    "textY",
+    "textScale",
+    "textRotation",
   ];
 
   let active = null;
@@ -340,6 +350,45 @@
               </button>
               <p class="field-hint" data-i18n="studio.logoHint"></p>
               <button type="button" class="text-button" id="clear-logo" data-i18n="studio.removeLogo" hidden></button>
+              <div class="layout-editor" id="layout-editor">
+                <div class="layout-heading">
+                  <strong data-i18n="studio.layoutTitle"></strong>
+                  <small data-i18n="studio.layoutHint"></small>
+                </div>
+                <div class="layout-switch" role="group" aria-label="Artwork placement" data-i18n-aria="studio.layoutTitle">
+                  <button type="button" class="is-active" data-layout-target="logo" data-i18n="studio.layoutLogo"></button>
+                  <button type="button" data-layout-target="text" data-i18n="studio.layoutText"></button>
+                </div>
+                <div class="layout-view-row">
+                  <span data-i18n="studio.layoutView"></span>
+                  <div class="layout-views">
+                    <button type="button" class="is-active" data-layout-view="front" data-i18n="studio.front"></button>
+                    <button type="button" data-layout-view="back" data-i18n="studio.back"></button>
+                    <button type="button" data-layout-view="both" data-i18n="studio.layoutBoth"></button>
+                  </div>
+                </div>
+                <label class="layout-range">
+                  <span data-i18n="studio.layoutX"></span>
+                  <input id="layout-x" type="range" min="-100" max="100" step="5" value="0" />
+                  <output id="layout-x-output">0</output>
+                </label>
+                <label class="layout-range">
+                  <span data-i18n="studio.layoutY"></span>
+                  <input id="layout-y" type="range" min="-100" max="100" step="5" value="0" />
+                  <output id="layout-y-output">0</output>
+                </label>
+                <label class="layout-range">
+                  <span data-i18n="studio.layoutScale"></span>
+                  <input id="layout-scale" type="range" min="60" max="140" step="1" value="100" />
+                  <output id="layout-scale-output">100%</output>
+                </label>
+                <label class="layout-range">
+                  <span data-i18n="studio.layoutRotation"></span>
+                  <input id="layout-rotation" type="range" min="-30" max="30" step="1" value="0" />
+                  <output id="layout-rotation-output">0°</output>
+                </label>
+                <button type="button" class="text-button layout-reset" id="reset-layout" data-i18n="studio.layoutReset"></button>
+              </div>
             </section>
 
             <section class="control-block">
@@ -491,6 +540,19 @@
     const aiStatus = $("#ai-service-status");
     const aiConcepts = $("#ai-concepts");
     let aiConceptResults = [];
+    const layoutInputs = {
+      x: $("#layout-x"),
+      y: $("#layout-y"),
+      scale: $("#layout-scale"),
+      rotation: $("#layout-rotation"),
+    };
+    const layoutOutputs = {
+      x: $("#layout-x-output"),
+      y: $("#layout-y-output"),
+      scale: $("#layout-scale-output"),
+      rotation: $("#layout-rotation-output"),
+    };
+    let activeLayoutTarget = "logo";
 
     state.renderer =
       window.VeloceJersey3D && window.VeloceJersey3D.isSupported()
@@ -590,6 +652,79 @@
       }
     }
 
+    function layoutDefaults(target) {
+      return {
+        view: target === "logo" ? (state.design.clientArtwork ? "both" : "front") : "both",
+        x: 0,
+        y: 0,
+        scale: 1,
+        rotation: 0,
+      };
+    }
+
+    function currentLayout(target = activeLayoutTarget) {
+      const defaults = layoutDefaults(target);
+      const prefix = target === "logo" ? "logo" : "text";
+      const number = (key, fallback) => {
+        const value = Number(state.design[`${prefix}${key}`]);
+        return Number.isFinite(value) ? value : fallback;
+      };
+      return {
+        view: ["front", "back", "both"].includes(state.design[`${prefix}View`])
+          ? state.design[`${prefix}View`]
+          : defaults.view,
+        x: number("X", defaults.x),
+        y: number("Y", defaults.y),
+        scale: number("Scale", defaults.scale),
+        rotation: number("Rotation", defaults.rotation),
+      };
+    }
+
+    function syncLayoutControls() {
+      const values = currentLayout();
+      layoutInputs.x.value = String(Math.round(values.x * 100));
+      layoutInputs.y.value = String(Math.round(values.y * 100));
+      layoutInputs.scale.value = String(Math.round(values.scale * 100));
+      layoutInputs.rotation.value = String(Math.round(values.rotation));
+      layoutOutputs.x.textContent = `${values.x > 0 ? "+" : ""}${Math.round(values.x * 100)}`;
+      layoutOutputs.y.textContent = `${values.y > 0 ? "+" : ""}${Math.round(values.y * 100)}`;
+      layoutOutputs.scale.textContent = `${Math.round(values.scale * 100)}%`;
+      layoutOutputs.rotation.textContent = `${values.rotation > 0 ? "+" : ""}${Math.round(values.rotation)}°`;
+      root.querySelectorAll("[data-layout-target]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.layoutTarget === activeLayoutTarget);
+      });
+      root.querySelectorAll("[data-layout-view]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.layoutView === values.view);
+      });
+    }
+
+    function setLayoutValue(key, rawValue) {
+      const prefix = activeLayoutTarget === "logo" ? "logo" : "text";
+      const value = Number(rawValue);
+      if (key === "view") {
+        if (!["front", "back", "both"].includes(rawValue)) return;
+        state.design[`${prefix}View`] = rawValue;
+      } else {
+        const field = key === "x" ? "X" : key === "y" ? "Y" : key === "scale" ? "Scale" : "Rotation";
+        const normalized = key === "x" || key === "y" ? value / 100 : key === "scale" ? value / 100 : value;
+        state.design[`${prefix}${field}`] = normalized;
+      }
+      state.rendererDesignDirty = true;
+      syncPreview();
+    }
+
+    function resetActiveLayout() {
+      const prefix = activeLayoutTarget === "logo" ? "logo" : "text";
+      const defaults = layoutDefaults(activeLayoutTarget);
+      state.design[`${prefix}View`] = defaults.view;
+      state.design[`${prefix}X`] = defaults.x;
+      state.design[`${prefix}Y`] = defaults.y;
+      state.design[`${prefix}Scale`] = defaults.scale;
+      state.design[`${prefix}Rotation`] = defaults.rotation;
+      state.rendererDesignDirty = true;
+      syncPreview();
+    }
+
     function syncPreview() {
       if (state.rendererDesignDirty) {
         if (state.renderer) {
@@ -613,6 +748,7 @@
       numberInput.value = state.design.number || "";
       clearLogo.hidden = !state.design.logo;
       syncSwatches();
+      syncLayoutControls();
     }
 
     function syncSwatches() {
@@ -753,6 +889,21 @@
         window.VeloceApp.toast(`${concept.name} · ${t("studio.generated")}`);
         return;
       }
+      const layoutTarget = event.target.closest("[data-layout-target]");
+      if (layoutTarget) {
+        activeLayoutTarget = layoutTarget.dataset.layoutTarget === "text" ? "text" : "logo";
+        syncLayoutControls();
+        return;
+      }
+      const layoutView = event.target.closest("[data-layout-view]");
+      if (layoutView) {
+        setLayoutValue("view", layoutView.dataset.layoutView);
+        return;
+      }
+      if (event.target.closest("#reset-layout")) {
+        resetActiveLayout();
+        return;
+      }
       const colorwayButton = event.target.closest("[data-colorway]");
       if (colorwayButton) {
         const colorway = clientColorways[colorwayButton.dataset.colorway];
@@ -857,6 +1008,11 @@
       try {
         state.design.logo = await prepareLogo(file);
         state.design.clientArtwork = false;
+        state.design.logoView = "front";
+        state.design.logoX = 0;
+        state.design.logoY = 0;
+        state.design.logoScale = 1;
+        state.design.logoRotation = 0;
         state.rendererDesignDirty = true;
         syncPreview();
         window.VeloceApp.toast(t("studio.logoReady"));
@@ -879,6 +1035,11 @@
         if (disposed) return;
         state.design.logo = artwork;
         state.design.clientArtwork = true;
+        state.design.logoView = "both";
+        state.design.logoX = 0;
+        state.design.logoY = 0;
+        state.design.logoScale = 1;
+        state.design.logoRotation = 0;
         state.design.text = "";
         state.design.number = "";
         state.designId = "";
@@ -1181,6 +1342,9 @@
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
     range.addEventListener("input", onRange);
+    Object.entries(layoutInputs).forEach(([key, input]) => {
+      input.addEventListener("input", () => setLayoutValue(key, input.value));
+    });
 
     active = {
       snapshot() {
@@ -1246,6 +1410,16 @@
     const title = meta.title || firstMeta.title || "Production request";
     const specs = meta.specs || firstMeta.specs || "Specification";
     const disclaimer = meta.disclaimer || firstMeta.disclaimer || "";
+      const layoutSummary = (design, prefix, defaultView) => {
+        const view = ["front", "back", "both"].includes(design[`${prefix}View`])
+          ? design[`${prefix}View`]
+          : defaultView;
+        const viewLabel = view === "both" ? t("studio.layoutBoth") : view === "back" ? t("studio.back") : t("studio.front");
+        const signed = (value) => `${Number(value) > 0 ? "+" : ""}${Math.round(Number(value) || 0)}`;
+        const scale = Math.round((Number(design[`${prefix}Scale`]) || 1) * 100);
+        const rotation = signed(design[`${prefix}Rotation`]);
+        return `${viewLabel} · X ${signed((Number(design[`${prefix}X`]) || 0) * 100)} · Y ${signed((Number(design[`${prefix}Y`]) || 0) * 100)} · ${scale}% · ${rotation}°`;
+      };
     const sheets = entries
       .map((entry) => {
         const design = entry.design || {};
@@ -1264,6 +1438,8 @@
           [t("sheet.text"), design.text || "—"],
           [t("sheet.number"), design.number || "—"],
           [t("sheet.logo"), design.logo ? t("sheet.logoSupplied") : t("sheet.noLogo")],
+          [t("sheet.logoLayout"), layoutSummary(design, "logo", design.clientArtwork && design.logo ? "both" : "front")],
+          [t("sheet.textLayout"), layoutSummary(design, "text", "both")],
         ];
         return `
           <section class="sheet">

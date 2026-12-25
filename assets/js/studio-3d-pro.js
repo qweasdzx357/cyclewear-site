@@ -74,9 +74,16 @@
       : "";
   }
 
+  function safeNumber(value, min, max, fallback) {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+  }
+
   function sanitizeDesign(source) {
     const input = source && typeof source === "object" ? source : {};
     const patterns = ["solid", "slash", "contour", "dots", "checker", "grid"];
+    const placementViews = ["front", "back", "both"];
+    const clientArtwork = Boolean(input.clientArtwork);
     return {
       base: safeColor(input.base, "#e89a14"),
       panel: safeColor(input.panel, "#f3a620"),
@@ -88,7 +95,17 @@
       textColor: safeColor(input.textColor, "#fffaf0"),
       number: typeof input.number === "string" ? input.number.slice(0, 3) : "",
       logo: safeLogo(input.logo),
-      clientArtwork: Boolean(input.clientArtwork),
+      clientArtwork,
+      logoView: placementViews.includes(input.logoView) ? input.logoView : clientArtwork ? "both" : "front",
+      logoX: safeNumber(input.logoX, -1, 1, 0),
+      logoY: safeNumber(input.logoY, -1, 1, 0),
+      logoScale: safeNumber(input.logoScale, 0.6, 1.4, 1),
+      logoRotation: safeNumber(input.logoRotation, -30, 30, 0),
+      textView: placementViews.includes(input.textView) ? input.textView : "both",
+      textX: safeNumber(input.textX, -1, 1, 0),
+      textY: safeNumber(input.textY, -1, 1, 0),
+      textScale: safeNumber(input.textScale, 0.6, 1.4, 1),
+      textRotation: safeNumber(input.textRotation, -30, 30, 0),
     };
   }
 
@@ -984,6 +1001,34 @@
     context.restore();
   }
 
+  function drawPlacedImage(context, image, x, y, width, height, design) {
+    context.save();
+    context.translate(
+      x + width / 2 + design.logoX * 120,
+      y + height / 2 + design.logoY * 120,
+    );
+    context.rotate((design.logoRotation * Math.PI) / 180);
+    context.scale(design.logoScale, design.logoScale);
+    drawContainedImage(context, image, -width / 2, -height / 2, width, height);
+    context.restore();
+  }
+
+  function drawPlacedText(context, text, design, x, y, size, family, maxWidth, withShadow) {
+    context.save();
+    context.translate(x + design.textX * 120, y + design.textY * 120);
+    context.rotate((design.textRotation * Math.PI) / 180);
+    context.scale(design.textScale, design.textScale);
+    if (withShadow) {
+      context.shadowColor = "rgba(0,0,0,.22)";
+      context.shadowBlur = 12;
+      context.shadowOffsetY = 6;
+    }
+    context.fillStyle = design.textColor;
+    context.font = `900 ${size}px ${family}`;
+    context.fillText(text, 0, 0, maxWidth);
+    context.restore();
+  }
+
   function fitFont(context, text, maxWidth, maxHeight, family) {
     let size = maxHeight;
     context.font = `900 ${size}px ${family}`;
@@ -1066,36 +1111,31 @@
 
     context.textAlign = "center";
     context.textBaseline = "middle";
+    const logoOnFront = design.logoView === "both" || design.logoView === "front";
+    const logoOnBack = design.logoView === "both" || design.logoView === "back";
+    const textOnFront = design.textView === "both" || design.textView === "front";
+    const textOnBack = design.textView === "both" || design.textView === "back";
     if (view === "front") {
-      if (logoImage) {
-        if (design.clientArtwork) drawContainedImage(context, logoImage, 126, 142, 320, 320);
-        else drawContainedImage(context, logoImage, 296, 128, 432, 174);
+      if (logoImage && logoOnFront) {
+        if (design.clientArtwork) drawPlacedImage(context, logoImage, 126, 142, 320, 320, design);
+        else drawPlacedImage(context, logoImage, 296, 128, 432, 174, design);
       }
-      if (design.text) {
+      if (design.text && textOnFront) {
         const family = '"Arial Black", "Helvetica Neue", Arial, sans-serif';
-        const y = logoImage ? 430 : 390;
-        const size = fitFont(context, design.text, 690, logoImage ? 96 : 104, family);
-        context.save();
-        context.shadowColor = "rgba(0,0,0,.22)";
-        context.shadowBlur = 12;
-        context.shadowOffsetY = 6;
-        context.fillStyle = design.textColor;
-        context.font = `900 ${size}px ${family}`;
-        context.fillText(design.text, 512, y, 720);
-        context.restore();
+        const y = logoImage && logoOnFront ? 430 : 390;
+        const size = fitFont(context, design.text, 690, logoImage && logoOnFront ? 96 : 104, family);
+        drawPlacedText(context, design.text, design, 512, y, size, family, 720, true);
       }
     } else {
-      if (logoImage) {
-        if (design.clientArtwork) drawContainedImage(context, logoImage, 232, 96, 560, 560);
-        else drawContainedImage(context, logoImage, 292, 112, 440, 180);
+      if (logoImage && logoOnBack) {
+        if (design.clientArtwork) drawPlacedImage(context, logoImage, 232, 96, 560, 560, design);
+        else drawPlacedImage(context, logoImage, 292, 112, 440, 180, design);
       }
-      if (design.text) {
+      if (design.text && textOnBack) {
         const family = '"Arial Black", "Helvetica Neue", Arial, sans-serif';
         const size = fitFont(context, design.text, 600, 76, family);
-        context.fillStyle = design.textColor;
-        context.font = `900 ${size}px ${family}`;
-        const y = design.clientArtwork ? 710 : logoImage ? 330 : 228;
-        context.fillText(design.text, 512, y, 670);
+        const y = design.clientArtwork && logoOnBack ? 710 : logoImage && logoOnBack ? 330 : 228;
+        drawPlacedText(context, design.text, design, 512, y, size, family, 670, false);
       }
       if (design.number) {
         const family = '"Arial Black", Arial, sans-serif';
