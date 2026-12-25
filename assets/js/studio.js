@@ -1459,13 +1459,74 @@
 
     function localConcepts(prompt) {
       const count = 3;
-      const hash = [...(prompt || state.design.base)].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0, 7);
+      const normalizedPrompt = String(prompt || "").toLowerCase();
+      const wantsWhite = /(纯白|全白|白色|雪白|白底|\bwhite\b|weiß|weiss)/i.test(normalizedPrompt);
+      const wantsMinimal = /(不要.{0,6}(图案|花纹|纹理)|无图案|纯色|素色|简单|简约|极简|干净|清爽|花里胡哨|不要花哨|no pattern|patternless|plain|simple|minimal|clean|solid|understated|schlicht|einfach|kein muster)/i.test(
+        normalizedPrompt,
+      );
       const concepts = [];
+
+      if (wantsWhite) {
+        const whiteConcepts = [
+          {
+            name: t("studio.aiPureWhite"),
+            base: "#f7f7f3",
+            panel: "#ffffff",
+            sleeve: "#f1f1ec",
+            collar: "#ffffff",
+            accent: "#e3e3dc",
+          },
+          {
+            name: t("studio.aiCloudWhite"),
+            base: "#eeeeea",
+            panel: "#f9f9f6",
+            sleeve: "#e9e9e4",
+            collar: "#f6f6f2",
+            accent: "#d8d8d1",
+          },
+          {
+            name: t("studio.aiPearlGrey"),
+            base: "#e2e2dc",
+            panel: "#f4f4ef",
+            sleeve: "#d8d8d2",
+            collar: "#f8f8f4",
+            accent: "#c9c9c2",
+          },
+        ];
+        whiteConcepts.forEach((palette) => {
+          concepts.push({
+            name: palette.name,
+            rationale: t("studio.aiWhiteFallbackBody"),
+            design: {
+              ...withoutClientArtwork(state.design),
+              base: palette.base,
+              panel: palette.panel,
+              sleeve: palette.sleeve,
+              collar: palette.collar,
+              accent: palette.accent,
+              pattern: "solid",
+              text: "",
+              number: "",
+              textColor: "#222522",
+            },
+          });
+        });
+        return concepts;
+      }
+
+      const hash = [...(prompt || state.design.base)].reduce(
+        (sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0,
+        7,
+      );
       for (let index = 0; index < count; index += 1) {
         const palette = data.palettes[(hash + index * 2) % data.palettes.length];
         concepts.push({
           name: palette.name,
-          rationale: prompt ? t("studio.aiFallbackBody") : t("studio.aiFallbackBodyEmpty"),
+          rationale: wantsMinimal
+            ? t("studio.aiMinimalFallbackBody")
+            : prompt
+              ? t("studio.aiFallbackBody")
+              : t("studio.aiFallbackBodyEmpty"),
           design: {
             ...withoutClientArtwork(state.design),
             base: palette.base,
@@ -1473,7 +1534,9 @@
             sleeve: palette.sleeve,
             collar: palette.collar,
             accent: palette.accent,
-            pattern: palette.pattern,
+            pattern: wantsMinimal ? "solid" : palette.pattern,
+            text: wantsMinimal ? "" : state.design.text,
+            number: wantsMinimal ? "" : state.design.number,
             textColor: palette.textColor,
           },
         });
