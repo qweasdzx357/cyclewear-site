@@ -178,7 +178,7 @@
     const productOptions = data.products
       .map((product) => {
         const localized = data.localizeProduct(product, window.VeloceI18n.getLanguage());
-        return `<option value="${product.id}">${esc(localized.name)} — ${esc(localized.collection)}</option>`;
+        return `<option value="${product.id}">${esc(localized.name)}</option>`;
       })
       .join("");
     const patternButtons = Object.keys(data.patternLabels)
@@ -207,7 +207,7 @@
                 <span class="studio-atelier-mark"><i></i> VELOCE ATELIER</span>
                 <span class="studio-stage-sub" data-i18n="studio.realtime"></span>
               </div>
-              <div class="segmented segmented--compact segmented--stage" role="group" aria-label="View presets">
+              <div class="segmented segmented--compact segmented--stage" role="group" aria-label="View presets" data-i18n-aria="studio.viewPresets">
                 <button type="button" data-view="front" data-i18n="studio.front"></button>
                 <button type="button" data-view="angle">3/4</button>
                 <button type="button" data-view="side" data-i18n="studio.side"></button>
@@ -240,7 +240,7 @@
                   <strong><span id="studio-view-readout">3/4</span><b id="studio-angle-readout">026°</b></strong>
                 </span>
               </div>
-              <div class="studio-float-tools" aria-label="3D view controls">
+              <div class="studio-float-tools" aria-label="3D view controls" data-i18n-aria="studio.viewControls">
                 <button type="button" class="icon-button" data-rotate="-35" data-i18n-aria="studio.rotateLeft">↶</button>
                 <button type="button" class="icon-button" data-rotate="35" data-i18n-aria="studio.rotateRight">↷</button>
                 <button type="button" class="icon-button" data-zoom="-0.1" data-i18n-aria="studio.zoomOut">−</button>
@@ -251,7 +251,7 @@
             </div>
             <div class="studio-stage-bottom">
               <label class="range-wrap">
-                <span class="sr-only">Rotation</span>
+                <span class="sr-only" data-i18n="studio.rotation">Rotation</span>
                 <input type="range" id="rotation-range" min="0" max="360" value="0" step="1" />
               </label>
               <div class="studio-size-wrap">
@@ -263,7 +263,7 @@
             </div>
           </section>
 
-          <aside class="studio-controls reveal" aria-label="Customization controls">
+          <aside class="studio-controls reveal" aria-label="Customization controls" data-i18n-aria="studio.controlsAria">
             <div class="studio-controls-scroll">
             <section class="control-block">
               <div class="control-heading">
@@ -298,7 +298,7 @@
               </div>
               <div class="color-control-row">
                 <div class="swatches" id="color-swatches"></div>
-                <input type="color" id="panel-color" class="color-picker" aria-label="Custom color" />
+                <input type="color" id="panel-color" class="color-picker" aria-label="Custom color" data-i18n-aria="studio.customColor" />
               </div>
             </section>
 
@@ -336,7 +336,7 @@
               <button type="button" class="artwork-preset" id="apply-client-artwork">
                 <span class="artwork-preset__thumb" aria-hidden="true"></span>
                 <span><strong data-i18n="studio.applyArtworkTitle"></strong><small data-i18n="studio.applyArtworkBody"></small></span>
-                <b>APPLY</b>
+                <b data-i18n="studio.applyArtworkAction">APPLY</b>
               </button>
               <p class="field-hint" data-i18n="studio.logoHint"></p>
               <button type="button" class="text-button" id="clear-logo" data-i18n="studio.removeLogo" hidden></button>
@@ -348,7 +348,7 @@
                 <label for="saved-design-select" data-i18n="studio.savedDesigns"></label>
               </div>
               <div class="saved-design-row">
-                <select id="saved-design-select" class="select-control" aria-label="Saved designs"></select>
+                <select id="saved-design-select" class="select-control" aria-label="Saved designs" data-i18n-aria="studio.savedDesigns"></select>
                 <button type="button" id="load-design" class="button button--line button--small" data-i18n="studio.loadDesign"></button>
                 <button type="button" id="delete-design" class="button button--line button--small" data-i18n="studio.deleteDesign"></button>
               </div>
@@ -663,7 +663,9 @@
         savedDate && !Number.isNaN(savedDate.getTime())
           ? savedDate.toLocaleDateString(window.VeloceI18n.getLanguage())
           : "";
-      return [productName, saved.text || t("studio.add"), dateLabel].filter(Boolean).join(" · ");
+      return [productName, saved.text || t("studio.untitledDesign"), dateLabel]
+        .filter(Boolean)
+        .join(" · ");
     }
 
     function renderSavedDesigns(selectedId = "") {

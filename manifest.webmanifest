@@ -1,12 +1,12 @@
 {
   "name": "VELOCE Custom Cycling",
   "short_name": "VELOCE",
-  "description": "Design race-tuned custom cycling apparel in 3D.",
+  "description": "Small-batch custom cycling jerseys for road, gravel and city riding.",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f1e8",
-  "theme_color": "#0d1117",
+  "theme_color": "#f5f3ee",
   "lang": "en",
   "icons": [
     {

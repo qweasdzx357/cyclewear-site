@@ -1,4 +1,4 @@
-const CACHE_NAME = "veloce-shell-v20261227";
+const CACHE_NAME = "veloce-shell-v20261265";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,9 @@ const CORE_ASSETS = [
   "./assets/images/client/amber-angle.png",
   "./assets/images/client/amber-front.png",
   "./assets/images/client/amber-back.png",
+  "./assets/images/client/dune-front.png",
+  "./assets/images/client/ivory-front.png",
+  "./assets/images/client/sage-front.png",
   "./assets/images/client/colorway-pattern-board.jpg",
   "./assets/images/client/artwork-allez-kom.png",
   "./assets/images/products/apex-studio.png",

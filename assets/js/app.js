@@ -125,16 +125,16 @@
   function productCard(product) {
     const localized = localizeProduct(product);
     const studioAssets = {
-      "apex-race": "assets/images/products/apex-studio.png?v=20261309",
-      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261309",
-      "night-tempo": "assets/images/products/tempo-studio.png?v=20261309",
+      "apex-race": "assets/images/products/apex-studio.png?v=20261257",
+      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261257",
+      "night-tempo": "assets/images/products/tempo-studio.png?v=20261257",
     };
     const colorFields = ["base", "panel", "sleeve", "collar", "accent"]
       .map((key) => `<i style="--chip:${product.design[key]}"></i>`)
       .join("");
     const visual = `<img class="product-photo product-photo--studio" src="${studioAssets[product.id]}" alt="" loading="lazy" decoding="async" />`;
     return `
-      <article class="product-card reveal">
+      <article class="product-card product-card--${esc(product.id)} reveal">
         <a class="product-visual" href="#/product/${esc(product.id)}" aria-label="${esc(localized.name)}">
           <span class="product-badge">${esc(localized.badge)}</span>
           <span class="product-index">0${data.products.indexOf(product) + 1}</span>
@@ -146,7 +146,7 @@
         </a>
         <div class="product-card-body">
           <div>
-            <p class="product-collection">${esc(localized.collection)}</p>
+            <p class="product-collection">${esc(localized.collection)}<span class="product-fit"> / ${esc(localized.fit)}</span></p>
             <h3><a href="#/product/${esc(product.id)}">${esc(localized.name)}</a></h3>
           </div>
           <strong class="product-price">${money(product.price)}</strong>
@@ -165,7 +165,7 @@
   }
 
   function renderChrome() {
-    announcement.innerHTML = `<div class="announcement-track"><span>${esc(t("announcement"))}</span><span>VELOCE / CUSTOM CYCLING SYSTEMS</span><span>${esc(t("announcement"))}</span></div>`;
+    announcement.innerHTML = `<div class="announcement-track"><span>${esc(t("announcement"))}</span></div>`;
     const totals = store.cartTotals();
     const langOptions = Object.entries(i18n.languages)
       .map(
@@ -270,6 +270,7 @@
   function renderDrawer() {
     const cart = store.getCart();
     const totals = store.cartTotals();
+    drawer.classList.toggle("is-empty", cart.length === 0);
     drawer.innerHTML = `
       <div class="drawer-head">
         <div><span class="eyebrow">KIT BAG / ${String(totals.count).padStart(2, "0")}</span><h2 data-i18n="nav.cart"></h2></div>
@@ -294,13 +295,17 @@
                     </article>`;
                 })
                 .join("")
-            : `<div class="drawer-empty"><p data-i18n="common.cartEmpty"></p><a href="#/shop" class="button button--line button--small" data-close-cart></a></div>`
+            : `<div class="drawer-empty"><p data-i18n="common.cartEmpty"></p><a href="#/shop" class="button button--line button--small" data-close-cart data-i18n="common.continue"></a></div>`
         }
       </div>
-      <div class="drawer-foot">
+      ${
+        cart.length
+          ? `<div class="drawer-foot">
         <div class="drawer-total"><span data-i18n="common.total"></span><strong>${money(totals.total)}</strong></div>
         <a href="#/cart" class="button button--primary button--full" data-close-cart data-i18n="common.viewCart"></a>
-      </div>`;
+      </div>`
+          : ""
+      }`;
     i18n.apply(drawer);
   }
 
@@ -437,10 +442,10 @@
           <div class="page-shell construction-layout">
             <div class="construction-stage reveal">
               <div class="construction-image-stack">
-                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
+                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
               </div>
               <div class="construction-stage-top">
                 <span data-i18n="home.detailStageLabel"></span>
@@ -516,7 +521,7 @@
             <div class="studio-promo-jersey">
               <img
                 class="studio-promo-render"
-                src="assets/images/products/atelier-studio.png?v=20261309"
+                src="assets/images/products/atelier-studio.png?v=20261257"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -704,7 +709,7 @@
             <div class="studio-promo-jersey">
               <img
                 class="studio-promo-render"
-                src="assets/images/products/atelier-studio.png?v=20261309"
+                src="assets/images/products/atelier-studio.png?v=20261257"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -771,10 +776,10 @@
           <div class="page-shell construction-layout">
             <div class="construction-stage reveal">
               <div class="construction-image-stack">
-                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
+                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
               </div>
               <div class="construction-stage-top">
                 <span data-i18n="home.detailStageLabel"></span>
@@ -891,9 +896,9 @@
    */
   function homeTemplateEdition027() {
     const productAssets = {
-      "apex-race": "assets/images/client/amber-angle.png?v=20261309",
-      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261309",
-      "night-tempo": "assets/images/products/tempo-studio.png?v=20261309",
+      "apex-race": "assets/images/client/amber-angle.png?v=20261257",
+      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261257",
+      "night-tempo": "assets/images/products/tempo-studio.png?v=20261257",
     };
     const productLooks = data.products
       .map((product, index) => {
@@ -1024,7 +1029,7 @@
             </div>
             <div class="v3-lab-disc" aria-hidden="true"></div>
             <div class="studio-promo-jersey v3-lab-model">
-              <img class="studio-promo-render" src="assets/images/products/atelier-studio.png?v=20261309" alt="" loading="lazy" decoding="async" />
+              <img class="studio-promo-render" src="assets/images/products/atelier-studio.png?v=20261257" alt="" loading="lazy" decoding="async" />
               <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
             </div>
             <div class="v3-lab-rail v3-lab-rail--right">
@@ -1070,10 +1075,10 @@
           <div class="v3-details-grid">
             <div class="construction-stage v3-details-stage">
               <div class="construction-image-stack">
-                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261309" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
+                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
               </div>
               <div class="construction-stage-top">
                 <span data-i18n="home.detailStageLabel"></span>
@@ -1182,87 +1187,86 @@
   }
 
   /*
-   * Reference-led storefront study: MAAP.
-   * The sequence follows the reference homepage: centred wordmark and sparse
-   * navigation, full-bleed campaign cover, floating product rail, editorial
-   * statement, black ticker, live campaign panel, product stories and a final
-   * dispatch block. All brand names, copy, imagery and interactive widgets are
-   * VELOCE's own.
+   * Reference-led storefront study: Pas Normal Studios.
+   * The page uses the calm, product-first rhythm of a modern European cycling
+   * label: compact chrome, restrained type, quiet product rails and generous
+   * editorial spacing. All brand names, copy, imagery and interactive widgets
+   * are VELOCE's own.
    */
   function homeTemplateV2() {
     const productAssets = {
-      "apex-race": "assets/images/products/apex-studio.png?v=20261309",
-      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261309",
-      "night-tempo": "assets/images/products/tempo-studio.png?v=20261309",
+      "apex-race": "assets/images/products/apex-studio.png?v=20261257",
+      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261257",
+      "night-tempo": "assets/images/products/tempo-studio.png?v=20261257",
     };
     const railItems = [
       {
-        label: "ROAD / RACE",
-        note: "Apex",
+        label: "home.railApex",
+        note: "home.railApexNote",
         href: "#/product/apex-race",
         image: productAssets["apex-race"],
         tone: "sand",
         contain: true,
       },
       {
-        label: "GRAVEL / ALL-ROAD",
-        note: "Ridge",
+        label: "home.railRidge",
+        note: "home.railRidgeNote",
         href: "#/product/ridge-gravel",
         image: productAssets["ridge-gravel"],
         tone: "sage",
         contain: true,
       },
       {
-        label: "NIGHT / TEMPO",
-        note: "After dark",
+        label: "home.railTempo",
+        note: "home.railTempoNote",
         href: "#/product/night-tempo",
         image: productAssets["night-tempo"],
         tone: "ink",
         contain: true,
       },
       {
-        label: "CUSTOM / 3D",
-        note: "Live studio",
+        label: "home.railAtelier",
+        note: "home.railAtelierNote",
         href: "#/studio",
-        image: "assets/images/products/atelier-studio.png?v=20261309",
+        image: "assets/images/products/atelier-studio.png?v=20261257",
         tone: "violet",
         contain: true,
       },
       {
-        label: "AMBER / CLIENT ART",
-        note: "Signature",
+        label: "home.railAmber",
+        note: "home.railAmberNote",
         href: "#/product/apex-race",
         image: productAssets["apex-race"],
         tone: "amber",
         contain: true,
       },
       {
-        label: "FABRIC / MICRO-MESH",
-        note: "Raglan",
+        label: "home.railMesh",
+        note: "home.railMeshNote",
         href: "#/about",
-        image: "assets/images/details/raglan-mesh.jpg?v=20261309",
+        image: "assets/images/details/raglan-mesh.jpg?v=20261257",
         tone: "stone",
         contain: false,
       },
       {
-        label: "ZIP / COLLAR",
-        note: "Construction",
+        label: "home.railCollar",
+        note: "home.railCollarNote",
         href: "#/about",
-        image: "assets/images/details/collar-zip.jpg?v=20261309",
+        image: "assets/images/details/collar-zip.jpg?v=20261257",
         tone: "clay",
         contain: false,
       },
       {
-        label: "STORAGE / 3 POCKETS",
-        note: "Utility",
+        label: "home.railPocket",
+        note: "home.railPocketNote",
         href: "#/about",
-        image: "assets/images/details/pocket-system.jpg?v=20261309",
+        image: "assets/images/details/pocket-system.jpg?v=20261257",
         tone: "moss",
         contain: false,
       },
       {
-        label: "GRAPHIC / RIDER ART",
-        note: "Allez",
+        label: "home.railArtwork",
+        note: "home.railArtworkNote",
         href: "#/product/apex-race",
         image: "assets/images/client/artwork-allez-kom.png",
         tone: "acid",
@@ -1275,8 +1279,8 @@
             <span class="ref-rail-image ref-tone--${item.tone} ${item.contain ? "is-contain" : "is-cover"}">
               <img src="${item.image}" alt="" loading="lazy" decoding="async" />
             </span>
-            <span class="ref-rail-label"><b>${item.label}</b><i>${icon("arrow")}</i></span>
-            <small>${item.note}</small>
+            <span class="ref-rail-label"><b data-i18n="${item.label}"></b><i>${icon("arrow")}</i></span>
+            <small data-i18n="${item.note}"></small>
           </a>`,
       )
       .join("");
@@ -1305,11 +1309,11 @@
           <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
           <figure class="ref-hero-figure" aria-hidden="true">
-            <img src="assets/images/products/apex-studio.png?v=20261309" alt="" fetchpriority="high" decoding="async" />
+            <img src="assets/images/products/about-studio.png?v=20261257" alt="" fetchpriority="high" decoding="async" />
           </figure>
           <div class="ref-hero-topline">
             <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
-            <span>ISSUE 01 — SS / 2027</span>
+            <span>SPRING / SUMMER 2027</span>
           </div>
           <div class="ref-hero-copy">
             <p class="ref-kicker" data-i18n="home.kicker"></p>
@@ -1318,10 +1322,11 @@
               <em data-i18n="home.title2"></em>
             </h1>
             <p class="ref-hero-lede" data-i18n="home.subtitle"></p>
+            <p class="ref-hero-promise" data-i18n="home.heroNote"></p>
           </div>
           <div class="ref-hero-actions">
-            <a class="ref-pill" href="#/shop"><span data-i18n="common.shopNow"></span>${icon("arrow")}</a>
-            <a class="ref-pill" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+            <a class="ref-pill ref-pill--hero-studio" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+            <a class="ref-pill ref-pill--hero-shop" href="#/shop"><span data-i18n="common.shopNow"></span>${icon("arrow")}</a>
           </div>
           <div class="ref-hero-foot">
             <span>01 / LIVE CAMPAIGN</span>
@@ -1330,11 +1335,35 @@
           </div>
         </section>
 
+        <section class="ref-value-band">
+          <article>
+            <span>01</span>
+            <div>
+              <h2 data-i18n="home.feature1Title"></h2>
+              <p data-i18n="home.feature1Body"></p>
+            </div>
+          </article>
+          <article>
+            <span>02</span>
+            <div>
+              <h2 data-i18n="home.feature2Title"></h2>
+              <p data-i18n="home.feature2Body"></p>
+            </div>
+          </article>
+          <article>
+            <span>03</span>
+            <div>
+              <h2 data-i18n="home.feature3Title"></h2>
+              <p data-i18n="home.feature3Body"></p>
+            </div>
+          </article>
+        </section>
+
         <section class="ref-rail-section" aria-labelledby="ref-rail-title">
           <header class="ref-section-head">
             <div>
               <p class="ref-overline">THE CURRENT EDIT / 09 STORIES</p>
-              <h2 id="ref-rail-title">Built for every ride.</h2>
+              <h2 id="ref-rail-title" data-i18n="home.railTitle">Built for every ride.</h2>
             </div>
             <div class="ref-rail-controls" aria-label="Carousel controls">
               <button type="button" data-ref-rail-direction="-1" aria-label="Previous items">←</button>
@@ -1364,11 +1393,11 @@
             <span>VELOCE / CUSTOM 3D</span><i>✦</i>
             <span>ROAD — GRAVEL — NIGHT</span><i>✦</i>
             <span>DESIGNED BY THE RIDER</span><i>✦</i>
-            <span>BUILT FOR THE PUSH</span><i>✦</i>
+            <span>MADE IN SMALL BATCHES</span><i>✦</i>
             <span>VELOCE / CUSTOM 3D</span><i>✦</i>
             <span>ROAD — GRAVEL — NIGHT</span><i>✦</i>
             <span>DESIGNED BY THE RIDER</span><i>✦</i>
-            <span>BUILT FOR THE PUSH</span><i>✦</i>
+            <span>MADE IN SMALL BATCHES</span><i>✦</i>
           </div>
         </section>
 
@@ -1381,7 +1410,7 @@
           </header>
           <div class="ref-live-stage">
             <div class="studio-promo-jersey ref-live-jersey">
-              <img class="studio-promo-render" src="assets/images/products/atelier-studio.png?v=20261309" alt="" loading="lazy" decoding="async" />
+              <img class="studio-promo-render" src="assets/images/products/atelier-studio.png?v=20261257" alt="" loading="lazy" decoding="async" />
               <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
             </div>
             <span class="studio-promo-tag ref-live-tag">LIVE 3D · DRAG TO ROTATE</span>
@@ -1407,11 +1436,12 @@
         <section class="ref-products" aria-labelledby="ref-products-title">
           <header class="ref-section-head ref-section-head--wide">
             <div>
-              <p class="ref-overline">THE STARTING GRID / FOUNDATION SERIES</p>
+              <p class="ref-overline" data-i18n="home.bestKicker"></p>
               <h2 id="ref-products-title" data-i18n="home.bestTitle"></h2>
             </div>
             <p data-i18n="home.bestSubtitle"></p>
           </header>
+          <p class="ref-products-swipe-hint" data-i18n="home.scrollHint"></p>
           <div class="ref-product-grid">${productCards}</div>
           <footer class="ref-products-foot">
             <span>ROAD / GRAVEL / AFTER DARK</span>
@@ -1419,12 +1449,37 @@
           </footer>
         </section>
 
+        <section class="ref-craft" aria-labelledby="ref-craft-title">
+          <div class="ref-craft-gallery" aria-hidden="true">
+            <figure class="ref-craft-shot ref-craft-shot--main">
+              <img src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" loading="lazy" decoding="async" />
+            </figure>
+            <figure class="ref-craft-shot">
+              <img src="assets/images/details/collar-zip.jpg?v=20261257" alt="" loading="lazy" decoding="async" />
+            </figure>
+            <figure class="ref-craft-shot">
+              <img src="assets/images/details/pocket-system.jpg?v=20261257" alt="" loading="lazy" decoding="async" />
+            </figure>
+          </div>
+          <div class="ref-craft-copy">
+            <p class="ref-craft-kicker" data-i18n="home.craftKicker"></p>
+            <h2 id="ref-craft-title"><span data-i18n="home.craftTitle1"></span><span data-i18n="home.craftTitle2"></span></h2>
+            <p class="ref-craft-body" data-i18n="home.craftBody"></p>
+            <dl class="ref-craft-facts">
+              <div><dt data-i18n="home.craftSpec1Label"></dt><dd data-i18n="home.craftSpec1Value"></dd></div>
+              <div><dt data-i18n="home.craftSpec2Label"></dt><dd data-i18n="home.craftSpec2Value"></dd></div>
+              <div><dt data-i18n="home.craftSpec3Label"></dt><dd data-i18n="home.craftSpec3Value"></dd></div>
+            </dl>
+            <a class="ref-craft-link" href="#/about"><span data-i18n="home.craftCta"></span>${icon("arrow")}</a>
+          </div>
+        </section>
+
         <section class="ref-campaign-story" aria-labelledby="ref-story-title">
           <div class="ref-story-mosaic" aria-hidden="true">
-            <figure><img src="assets/images/details/collar-zip.jpg?v=20261309" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/raglan-mesh.jpg?v=20261309" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/pocket-system.jpg?v=20261309" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/hem-gripper.jpg?v=20261309" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/collar-zip.jpg?v=20261257" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/pocket-system.jpg?v=20261257" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/hem-gripper.jpg?v=20261257" alt="" loading="lazy" /></figure>
           </div>
           <div class="ref-story-shade" aria-hidden="true"></div>
           <div class="ref-story-copy">
@@ -1447,7 +1502,7 @@
             <form class="newsletter-form ref-newsletter-form" id="newsletter-form">
               <label class="sr-only" for="newsletter-email" data-i18n="home.emailPlaceholder"></label>
               <input id="newsletter-email" type="email" required data-i18n-placeholder="home.emailPlaceholder" />
-              <button type="submit"><span data-i18n="home.subscribe"></span>${icon("arrow")}</button>
+              <button type="submit" aria-label="Subscribe" data-i18n-aria="home.subscribe"><span data-i18n="home.subscribe"></span>${icon("arrow")}</button>
             </form>
           </div>
         </section>
@@ -1473,8 +1528,9 @@
         <div class="shop-toolbar reveal">
           <div class="filter-pills" id="shop-filters">
             <button type="button" data-category="All" data-i18n="shop.all"></button>
-            <button type="button" data-category="Road">Road</button>
-            <button type="button" data-category="Gravel">Gravel</button>
+            <button type="button" data-category="Road" data-i18n="shop.road"></button>
+            <button type="button" data-category="Gravel" data-i18n="shop.gravel"></button>
+            <button type="button" data-category="City" data-i18n="shop.city"></button>
           </div>
           <label class="sort-wrap">
             <span data-i18n="shop.sort"></span>
@@ -1485,16 +1541,17 @@
             </select>
           </label>
         </div>
-        <div class="product-grid" id="shop-grid"></div>
+        <div class="product-grid" id="shop-grid" aria-live="polite"></div>
       </section>`;
   }
 
   function renderShopGrid() {
     const grid = document.getElementById("shop-grid");
     if (!grid) return;
-    let list = data.products.filter(
-      (product) => shopState.category === "All" || product.category === shopState.category,
-    );
+    let list = data.products.filter((product) => {
+      const categories = Array.isArray(product.categories) ? product.categories : [product.category];
+      return shopState.category === "All" || categories.includes(shopState.category);
+    });
     if (shopState.sort === "price-low") list = [...list].sort((a, b) => a.price - b.price);
     if (shopState.sort === "price-high") list = [...list].sort((a, b) => b.price - a.price);
     grid.innerHTML = list.length
@@ -1502,7 +1559,9 @@
       : `<div class="empty-state"><h2 data-i18n="shop.empty"></h2></div>`;
     i18n.apply(grid);
     document.querySelectorAll("#shop-filters button").forEach((button) => {
-      button.classList.toggle("is-active", button.dataset.category === shopState.category);
+      const isActive = button.dataset.category === shopState.category;
+      button.classList.toggle("is-active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
     });
     const sort = document.getElementById("shop-sort");
     if (sort) sort.value = shopState.sort;
@@ -1512,9 +1571,9 @@
   function productTemplate(product) {
     const localized = localizeProduct(product);
     const studioAssets = {
-      "apex-race": "assets/images/products/apex-studio.png?v=20261309",
-      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261309",
-      "night-tempo": "assets/images/products/tempo-studio.png?v=20261309",
+      "apex-race": "assets/images/products/apex-studio.png?v=20261257",
+      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261257",
+      "night-tempo": "assets/images/products/tempo-studio.png?v=20261257",
     };
     const galleryItems =
       product.id === "apex-race"
@@ -1527,13 +1586,13 @@
             },
             {
               view: "client-front",
-              src: "assets/images/client/amber-front.png?v=20261309",
+              src: "assets/images/client/amber-front.png?v=20261257",
               labelKey: "product.galleryFront",
               alt: `${localized.name} front concept artwork`,
             },
             {
               view: "client-back",
-              src: "assets/images/client/amber-back.png?v=20261309",
+              src: "assets/images/client/amber-back.png?v=20261257",
               labelKey: "product.galleryBack",
               alt: `${localized.name} rear pocket concept artwork`,
             },
@@ -1563,7 +1622,7 @@
           </div>`
         : "";
     return `
-      <section class="page-shell product-page">
+      <section class="page-shell product-page product-page--${esc(product.id)}">
         <div class="breadcrumb reveal">
           <a href="#/shop">${esc(t("nav.shop"))}</a><span>/</span><span>${esc(localized.collection)}</span>
         </div>
@@ -1594,7 +1653,7 @@
               <div class="size-buttons" id="product-sizes">${product.sizes.map((size, index) => `<button type="button" class="${index === 2 ? "is-active" : ""}" data-size="${size}">${size}</button>`).join("")}</div>
             </div>
             <div class="product-buy-row">
-              <div class="qty-stepper" aria-label="Quantity">
+              <div class="qty-stepper" aria-label="Quantity" data-i18n-aria="common.quantity">
                 <button type="button" id="product-minus">−</button>
                 <span id="product-qty">1</span>
                 <button type="button" id="product-plus">+</button>
@@ -1688,8 +1747,7 @@
               </div>
               <fieldset class="payment-options">
                 <legend data-i18n="cart.payment"></legend>
-                <label><input type="radio" name="payment" value="Stripe sandbox" checked /><span>${esc(t("cart.card"))}</span><b>VISA / MC</b></label>
-                <label><input type="radio" name="payment" value="PayPal sandbox" /><span>${esc(t("cart.paypal"))}</span><b>PayPal</b></label>
+                <label><input type="radio" name="payment" value="Xianyu escrow" checked /><span>${esc(t("cart.card"))}</span><b>Xianyu</b></label>
               </fieldset>
               <button type="submit" class="button button--primary button--full"><span data-i18n="cart.place"></span>${icon("arrow")}</button>
               <p class="form-note" data-i18n="cart.demoNotice"></p>
@@ -1713,7 +1771,7 @@
       <section class="page-shell confirmation-page">
         <div class="confirmation-card reveal">
           <div class="confirmation-check">${icon("check")}</div>
-          <p class="eyebrow">ORDER / ${esc(order?.id || "DEMO")}</p>
+          <p class="eyebrow">ORDER / ${esc(order?.id || "REQUEST")}</p>
           <h1 class="display-title" data-i18n="cart.successTitle"></h1>
           <p class="lede" data-i18n="cart.successBody"></p>
           ${
@@ -1726,8 +1784,8 @@
               : ""
           }
           <div class="button-row">
-            <a href="#/admin" class="button button--primary" data-i18n="cart.admin"></a>
-            <a href="#/shop" class="button button--ghost" data-i18n="common.continue"></a>
+            <a href="#/shop" class="button button--primary" data-i18n="common.continue"></a>
+            <a href="#/support" class="button button--ghost" data-i18n="legal.support"></a>
           </div>
         </div>
       </section>`;
@@ -1748,7 +1806,7 @@
             <div class="about-art-card">
               <img
                 class="about-art-render"
-                src="assets/images/products/about-studio.png?v=20261309"
+                src="assets/images/products/about-studio.png?v=20261257"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -1772,8 +1830,23 @@
           </div>
           <div class="page-shell about-story-grid">
             <figure class="about-story-visual reveal">
-              <div class="about-story-image">
-                <img src="assets/images/client/amber-angle.png?v=20261309" alt="" data-i18n-alt="aboutImageAlt" loading="lazy" decoding="async" />
+              <div class="about-story-image about-colorway-grid" role="group" aria-label="VELOCE jersey colorways: Amber, Dune, Ivory and Sage">
+                <div class="about-colorway-card">
+                  <img src="assets/images/client/amber-front.png?v=20261265" alt="" loading="lazy" decoding="async" />
+                  <span class="about-colorway-label"><b>01</b><span>AMBER</span></span>
+                </div>
+                <div class="about-colorway-card">
+                  <img src="assets/images/client/dune-front.png?v=20261265" alt="" loading="lazy" decoding="async" />
+                  <span class="about-colorway-label"><b>02</b><span>DUNE</span></span>
+                </div>
+                <div class="about-colorway-card">
+                  <img src="assets/images/client/ivory-front.png?v=20261265" alt="" loading="lazy" decoding="async" />
+                  <span class="about-colorway-label"><b>03</b><span>IVORY</span></span>
+                </div>
+                <div class="about-colorway-card">
+                  <img src="assets/images/client/sage-front.png?v=20261265" alt="" loading="lazy" decoding="async" />
+                  <span class="about-colorway-label"><b>04</b><span>SAGE</span></span>
+                </div>
               </div>
               <figcaption><span>VELOCE / DEVELOPMENT NOTE 01</span><span>RIDER-LED · SMALL BATCH · DIGITAL FIRST</span></figcaption>
             </figure>
@@ -1794,6 +1867,26 @@
                 <p data-i18n="about.chapter3Body"></p>
               </article>
             </div>
+          </div>
+          <div class="page-shell about-source">
+            <div class="about-source-copy reveal">
+              <p class="eyebrow" data-i18n="home.clientKicker"></p>
+              <h2 data-i18n="home.clientTitle"></h2>
+              <p data-i18n="home.clientBody"></p>
+            </div>
+            <figure class="about-source-board reveal">
+              <img
+                src="assets/images/client/colorway-pattern-board.jpg?v=20261265"
+                alt=""
+                data-i18n-alt="home.clientBoardAlt"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <span data-i18n="home.clientSourceLabel"></span>
+                <span data-i18n="home.paletteCaptionAll"></span>
+              </figcaption>
+            </figure>
           </div>
         </section>
       </section>`;
@@ -1818,8 +1911,8 @@
           </form>
           <aside class="support-side reveal">
             <div class="support-contact-card support-contact-card--acid">
-              <span data-i18n="support.emailLabel"></span>
-              <strong>${esc(data.brand.demoEmail)}</strong>
+              <span data-i18n="support.channelLabel"></span>
+              <strong data-i18n="support.channelValue"></strong>
             </div>
             <div class="support-contact-card">
               <span data-i18n="support.hoursLabel"></span>
@@ -1904,7 +1997,7 @@
       "/shop": ["meta.shopTitle", "meta.shopDesc"],
       "/studio": ["meta.studioTitle", "meta.studioDesc"],
       "/cart": ["meta.cartTitle", "meta.cartDesc"],
-      "/order-confirmed": ["meta.cartTitle", "meta.cartDesc"],
+      "/order-confirmed": ["meta.orderTitle", "meta.orderDesc"],
       "/about": ["meta.aboutTitle", "meta.aboutDesc"],
       "/support": ["meta.supportTitle", "meta.supportDesc"],
       "/admin": ["meta.adminTitle", "meta.adminDesc"],
@@ -1949,7 +2042,9 @@
       window.removeEventListener("resize", refRailResizeHandler);
       refRailResizeHandler = null;
     }
-    document.body.classList.toggle("is-reference-home", path === "/");
+    // Keep the same quiet storefront chrome on every route. The home-only
+    // campaign layout is scoped separately by .home-maap.
+    document.body.classList.add("is-reference-home");
     const localState = preservedState && preservedState.path === path ? preservedState : null;
     let html = "";
     let product = null;
