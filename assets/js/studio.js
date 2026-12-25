@@ -441,6 +441,44 @@
               <p class="ai-service-status" id="ai-service-status" role="status"></p>
               <div class="ai-concepts" id="ai-concepts" hidden></div>
             </section>
+
+            <section class="control-block control-block--team" id="team-builder">
+              <div class="team-heading">
+                <span class="ai-kicker">VELOCE TEAM / BATCH</span>
+                <h3 data-i18n="team.title"></h3>
+                <p data-i18n="team.hint"></p>
+              </div>
+              <label class="field team-name-field">
+                <span data-i18n="team.nameLabel"></span>
+                <input id="team-name" type="text" maxlength="60" data-i18n-placeholder="team.namePlaceholder" />
+              </label>
+              <div class="team-entry-grid">
+                <input id="team-player" type="text" maxlength="40" data-i18n-placeholder="team.playerPlaceholder" />
+                <input id="team-number" type="text" maxlength="3" data-i18n-placeholder="team.numberPlaceholder" />
+                <select id="team-size" class="compact-select" aria-label="Rider size" data-i18n-aria="common.size">
+                  <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option>
+                </select>
+                <input id="team-qty" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Quantity" data-i18n-aria="common.quantity" />
+                <button type="button" class="button button--dark button--small" id="team-add" data-i18n="team.addPlayer"></button>
+              </div>
+              <details class="team-bulk">
+                <summary data-i18n="team.bulkTitle"></summary>
+                <textarea id="team-bulk-text" rows="4" data-i18n-placeholder="team.bulkPlaceholder"></textarea>
+                <button type="button" class="button button--line button--small" id="team-import" data-i18n="team.import"></button>
+              </details>
+              <p class="team-feedback" id="team-feedback" role="status"></p>
+              <div class="team-roster" id="team-roster"></div>
+              <div class="team-quote" id="team-quote"></div>
+              <label class="team-rush">
+                <input id="team-rush" type="checkbox" />
+                <span data-i18n="team.rushLabel"></span>
+              </label>
+              <button type="button" class="button button--primary button--full team-add-order" id="team-add-cart" disabled>
+                <span data-i18n="team.addOrder"></span>
+                <strong id="team-total"></strong>
+              </button>
+              <p class="team-provisional" data-i18n="team.provisional"></p>
+            </section>
             </div>
 
             <div class="studio-controls-footer">
@@ -579,6 +617,19 @@
     let activeLayoutTarget = "logo";
     const layoutDragToggle = $("#layout-drag-toggle");
     let layoutDragMode = false;
+    const teamNameInput = $("#team-name");
+    const teamPlayerInput = $("#team-player");
+    const teamNumberInput = $("#team-number");
+    const teamSizeSelect = $("#team-size");
+    const teamQtyInput = $("#team-qty");
+    const teamBulkText = $("#team-bulk-text");
+    const teamFeedback = $("#team-feedback");
+    const teamRosterEl = $("#team-roster");
+    const teamQuoteEl = $("#team-quote");
+    const teamRushInput = $("#team-rush");
+    const teamAddCartButton = $("#team-add-cart");
+    const teamTotalEl = $("#team-total");
+    let teamRoster = [];
     state.design.fit = state.design.fit || defaultFitForProduct(state.productId);
     state.design.fabric = state.design.fabric || defaultFabricForProduct(state.productId);
 
@@ -789,6 +840,162 @@
       syncPreview();
     }
 
+    function teamMoney(value, quote) {
+      const locale = quote?.locale || "en-US";
+      const currency = quote?.currency || "USD";
+      try {
+        return new Intl.NumberFormat(locale, { style: "currency", currency }).format(Number(value) || 0);
+      } catch (_error) {
+        return `$${(Number(value) || 0).toFixed(2)}`;
+      }
+    }
+
+    function currentTeamQuote() {
+      return window.VeloceTeamQuote.quote(teamRoster, {
+        fit: currentFit(),
+        fabric: currentFabric(),
+        rush: Boolean(teamRushInput?.checked),
+      });
+    }
+
+    function setTeamFeedback(message, stateName = "") {
+      if (!teamFeedback) return;
+      teamFeedback.textContent = message;
+      teamFeedback.dataset.state = stateName;
+    }
+
+    function renderTeamBuilder() {
+      if (!window.VeloceTeamQuote || !teamRosterEl || !teamQuoteEl) return;
+      const result = currentTeamQuote();
+      teamRosterEl.innerHTML = result.entries.length
+        ? `
+          <div class="team-roster-summary"><span>${esc(t("team.rosterCount").replace("{count}", String(result.entries.length)))}</span><strong>${result.totalQty} ${esc(t("team.pieces"))}</strong></div>
+          <div class="team-roster-list">
+            ${result.entries
+              .map(
+                (entry, index) => `
+                  <div class="team-rider">
+                    <span class="team-rider-number">${esc(entry.number ? `#${entry.number}` : "—")}</span>
+                    <strong>${esc(entry.name)}</strong>
+                    <span class="team-rider-size">${esc(entry.size)} × ${entry.qty}</span>
+                    <button type="button" data-team-remove="${index}" aria-label="${esc(t("common.remove"))}">×</button>
+                  </div>`,
+              )
+              .join("")}
+          </div>`
+        : `<p class="team-empty">${esc(t("team.empty"))}</p>`;
+      const countChips = Object.entries(result.counts)
+        .filter(([, count]) => count > 0)
+        .map(([size, count]) => `<span><b>${esc(size)}</b>${count}</span>`)
+        .join("");
+      teamQuoteEl.innerHTML = `
+        ${countChips ? `<div class="team-size-counts">${countChips}</div>` : ""}
+        <div class="team-quote-row"><span>${esc(t("team.subtotal"))}</span><strong>${teamMoney(result.subtotal, result)}</strong></div>
+        ${
+          result.discountAmount > 0
+            ? `<div class="team-quote-row team-quote-row--saving"><span>${esc(t("team.discount").replace("{rate}", String(Math.round(result.discountRate * 100))))}</span><strong>−${teamMoney(result.discountAmount, result)}</strong></div>`
+            : ""
+        }
+        ${
+          result.rushAmount > 0
+            ? `<div class="team-quote-row"><span>${esc(t("team.rushLine"))}</span><strong>+${teamMoney(result.rushAmount, result)}</strong></div>`
+            : ""
+        }
+        <div class="team-quote-row team-quote-total"><span>${esc(t("team.estimatedTotal"))}</span><strong>${teamMoney(result.total, result)}</strong></div>
+        ${
+          result.nextTier
+            ? `<p class="team-next-tier">${esc(t("team.nextTier").replace("{count}", String(Number(result.nextTier.minQuantity) - result.totalQty)).replace("{rate}", String(Math.round(Number(result.nextTier.discount) * 100))))}</p>`
+            : ""
+        }`;
+      if (teamAddCartButton) teamAddCartButton.disabled = result.totalQty === 0;
+      if (teamTotalEl) teamTotalEl.textContent = result.totalQty ? teamMoney(result.total, result) : "";
+    }
+
+    function addTeamPlayer() {
+      if (!window.VeloceTeamQuote || !teamPlayerInput) return;
+      const entry = window.VeloceTeamQuote.normalizeEntry({
+        name: teamPlayerInput.value,
+        number: teamNumberInput.value,
+        size: teamSizeSelect.value,
+        qty: teamQtyInput.value,
+      });
+      if (!entry) {
+        setTeamFeedback(t("team.invalidEntry"), "error");
+        return;
+      }
+      if (teamRoster.length >= currentTeamQuote().maxEntries) {
+        setTeamFeedback(t("team.rosterFull"), "error");
+        return;
+      }
+      teamRoster.push(entry);
+      teamPlayerInput.value = "";
+      teamNumberInput.value = "";
+      teamQtyInput.value = "1";
+      setTeamFeedback(t("team.playerAdded").replace("{name}", entry.name), "success");
+      renderTeamBuilder();
+    }
+
+    function importTeamRoster() {
+      if (!window.VeloceTeamQuote || !teamBulkText) return;
+      const parsed = window.VeloceTeamQuote.parseRoster(teamBulkText.value);
+      const capacity = Math.max(0, currentTeamQuote().maxEntries - teamRoster.length);
+      const accepted = parsed.items.slice(0, capacity);
+      teamRoster.push(...accepted);
+      if (accepted.length) teamBulkText.value = "";
+      const skipped = parsed.errors.length + Math.max(0, parsed.items.length - accepted.length);
+      setTeamFeedback(
+        t("team.imported").replace("{count}", String(accepted.length)).replace("{skipped}", String(skipped)),
+        accepted.length ? "success" : "error",
+      );
+      renderTeamBuilder();
+    }
+
+    function addTeamToCart() {
+      const result = currentTeamQuote();
+      if (!result.totalQty) {
+        setTeamFeedback(t("team.empty"), "error");
+        return;
+      }
+      try {
+        const saved = saveDesign();
+        const product = data.products.find((item) => item.id === state.productId) || data.products[0];
+        const localized = data.localizeProduct(product, window.VeloceI18n.getLanguage());
+        const teamLabel = teamNameInput.value.trim().slice(0, 60) || t("team.defaultName");
+        store.addCartItem({
+          type: "custom",
+          productId: state.productId,
+          designId: saved.id,
+          name: `${localized.name} — ${teamLabel}`,
+          price: result.total / result.totalQty,
+          size: "TEAM",
+          design: Object.assign({}, state.design),
+          qty: result.totalQty,
+          team: {
+            name: teamLabel,
+            roster: result.entries,
+            quote: {
+              totalQty: result.totalQty,
+              counts: result.counts,
+              fit: result.fit,
+              fabric: result.fabric,
+              rush: result.rush,
+              subtotal: result.subtotal,
+              discountRate: result.discountRate,
+              discountAmount: result.discountAmount,
+              rushAmount: result.rushAmount,
+              total: result.total,
+              provisional: result.provisional,
+            },
+          },
+        });
+      } catch (_error) {
+        setTeamFeedback(t("toast.storageFull"), "error");
+        return;
+      }
+      window.VeloceApp.toast(t("team.added"));
+      window.VeloceApp.openCart();
+    }
+
     function syncPreview() {
       if (state.rendererDesignDirty) {
         if (state.renderer) {
@@ -928,6 +1135,7 @@
         sizeSelect.value = saved.size;
       }
       syncPreview();
+      renderTeamBuilder();
       window.VeloceApp.toast(t("studio.loaded"));
     }
 
@@ -945,6 +1153,16 @@
     }
 
     function onRootClick(event) {
+      const removeTeamRider = event.target.closest("[data-team-remove]");
+      if (removeTeamRider) {
+        const index = Number(removeTeamRider.dataset.teamRemove);
+        if (Number.isInteger(index) && index >= 0 && index < teamRoster.length) {
+          teamRoster.splice(index, 1);
+          setTeamFeedback("", "");
+          renderTeamBuilder();
+        }
+        return;
+      }
       const applyConcept = event.target.closest("[data-ai-concept]");
       if (applyConcept) {
         const concept = aiConceptResults[Number(applyConcept.dataset.aiConcept)];
@@ -955,6 +1173,7 @@
         state.designId = "";
         state.rendererDesignDirty = true;
         syncPreview();
+        renderTeamBuilder();
         window.VeloceApp.toast(`${concept.name} · ${t("studio.generated")}`);
         return;
       }
@@ -987,6 +1206,7 @@
         state.design.fit = fitOption.dataset.fitOption;
         state.rendererDesignDirty = true;
         syncPreview();
+        renderTeamBuilder();
         return;
       }
       const fabricOption = event.target.closest("[data-fabric-option]");
@@ -994,6 +1214,7 @@
         state.design.fabric = fabricOption.dataset.fabricOption;
         state.rendererDesignDirty = true;
         syncPreview();
+        renderTeamBuilder();
         return;
       }
       const colorwayButton = event.target.closest("[data-colorway]");
@@ -1015,6 +1236,7 @@
         state.rotationX = -3;
         state.zoom = 1;
         syncPreview();
+        renderTeamBuilder();
         window.VeloceApp.toast(`CLIENT COLORWAY · ${colorway.name}`);
         return;
       }
@@ -1073,6 +1295,7 @@
       state.rotationX = -3;
       state.zoom = 1;
       syncPreview();
+      renderTeamBuilder();
     }
 
     function onColorInput() {
@@ -1470,6 +1693,18 @@
       state.rendererDesignDirty = true;
       syncPreview();
     });
+    $("#team-add").addEventListener("click", addTeamPlayer);
+    $("#team-import").addEventListener("click", importTeamRoster);
+    teamRushInput.addEventListener("change", renderTeamBuilder);
+    teamAddCartButton.addEventListener("click", addTeamToCart);
+    [teamPlayerInput, teamNumberInput, teamQtyInput].forEach((input) => {
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addTeamPlayer();
+        }
+      });
+    });
     Object.entries(layoutInputs).forEach(([key, input]) => {
       input.addEventListener("input", () => setLayoutValue(key, input.value));
     });
@@ -1502,6 +1737,7 @@
     };
 
     syncPreview();
+    renderTeamBuilder();
     renderSavedDesigns(state.designId || "");
     refreshAiHealth();
     if (!draft && product.id === "apex-race" && !state.design.logo) {

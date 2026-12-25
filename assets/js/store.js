@@ -1,5 +1,6 @@
 (function () {
   const MAX_ITEM_QTY = 20;
+  const MAX_TEAM_QTY = 5000;
   const KEYS = {
     cart: "veloce_cart_v1",
     orders: "veloce_orders_v1",
@@ -37,10 +38,10 @@
     return value;
   }
 
-  function clampQty(value) {
+  function clampQty(value, max = MAX_ITEM_QTY) {
     const quantity = Number(value);
     if (!Number.isFinite(quantity)) return 1;
-    return Math.min(MAX_ITEM_QTY, Math.max(1, Math.floor(quantity)));
+    return Math.min(max, Math.max(1, Math.floor(quantity)));
   }
 
   function cartItemKey(item) {
@@ -54,7 +55,7 @@
   function normalizeCartItem(item, index) {
     if (!item || typeof item !== "object") return null;
     const normalized = Object.assign({}, item);
-    normalized.qty = clampQty(normalized.qty);
+    normalized.qty = clampQty(normalized.qty, normalized.team ? MAX_TEAM_QTY : MAX_ITEM_QTY);
     normalized.price = Number.isFinite(Number(normalized.price)) ? Number(normalized.price) : 0;
     normalized.key =
       normalized.type === "custom" && normalized.designId
@@ -69,7 +70,8 @@
 
   function addCartItem(item) {
     const cart = getCart();
-    const incomingQty = clampQty(item.qty || 1);
+    const quantityMax = item.team ? MAX_TEAM_QTY : MAX_ITEM_QTY;
+    const incomingQty = clampQty(item.qty || 1, quantityMax);
     const key = cartItemKey(item);
     if (item.type === "custom" && item.designId && item.design) {
       cart
@@ -83,9 +85,12 @@
     }
     const existing = cart.find((entry) => entry.key === key);
     if (existing) {
-      existing.qty = clampQty(existing.qty + incomingQty);
+      existing.qty = clampQty(existing.qty + incomingQty, existing.team ? MAX_TEAM_QTY : MAX_ITEM_QTY);
       if (item.type === "custom") {
         existing.size = item.size || "M";
+      }
+      if (item.team) {
+        existing.team = JSON.parse(JSON.stringify(item.team));
       }
     } else {
       cart.push(
@@ -104,7 +109,7 @@
     const entry = cart.find((item) => item.key === key);
     if (!entry) return cart;
     const change = Number.isFinite(Number(delta)) ? Number(delta) : 0;
-    entry.qty = clampQty(entry.qty + change);
+    entry.qty = clampQty(entry.qty + change, entry.team ? MAX_TEAM_QTY : MAX_ITEM_QTY);
     return write(KEYS.cart, cart);
   }
 

@@ -145,6 +145,20 @@
                   ? `<p class="backend-vector-links"><a href="${esc(apiBase + item.vectors.front)}" target="_blank" rel="noopener" download>${esc(t("admin.vectorFront"))}</a><a href="${esc(apiBase + item.vectors.back)}" target="_blank" rel="noopener" download>${esc(t("admin.vectorBack"))}</a></p>`
                   : ""
               }
+              ${
+                item.team?.roster?.length
+                  ? `<div class="admin-team-roster">
+                      <strong>${esc(item.team.name || t("team.defaultName"))}</strong>
+                      <span>${esc(t("team.rosterCount").replace("{count}", String(item.team.roster.length)))} · ${esc(String(item.team.quote?.totalQty || item.qty))} ${esc(t("team.pieces"))}</span>
+                      <ul>${item.team.roster
+                        .map(
+                          (rider) =>
+                            `<li><b>${esc(rider.number ? `#${rider.number}` : "—")}</b> ${esc(rider.name)} <span>${esc(rider.size)} × ${esc(String(rider.qty))}</span></li>`,
+                        )
+                        .join("")}</ul>
+                    </div>`
+                  : ""
+              }
             </div>
           </div>`;
       })
