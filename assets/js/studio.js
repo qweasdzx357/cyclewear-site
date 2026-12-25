@@ -1417,8 +1417,23 @@
       aiStatus.dataset.state = stateName;
     }
 
+    function withoutClientArtwork(design) {
+      return Object.assign({}, design && typeof design === "object" ? design : {}, {
+        logo: "",
+        clientArtwork: false,
+        logoView: "front",
+        logoX: 0,
+        logoY: 0,
+        logoScale: 1,
+        logoRotation: 0,
+      });
+    }
+
     function renderAiConcepts(concepts, simulated) {
-      aiConceptResults = Array.isArray(concepts) ? concepts : [];
+      aiConceptResults = (Array.isArray(concepts) ? concepts : []).map((concept) => {
+        if (!concept || typeof concept !== "object") return concept;
+        return Object.assign({}, concept, { design: withoutClientArtwork(concept.design) });
+      });
       if (!aiConcepts) return;
       if (!aiConceptResults.length) {
         aiConcepts.hidden = true;
@@ -1452,7 +1467,7 @@
           name: palette.name,
           rationale: prompt ? t("studio.aiFallbackBody") : t("studio.aiFallbackBodyEmpty"),
           design: {
-            ...state.design,
+            ...withoutClientArtwork(state.design),
             base: palette.base,
             panel: palette.panel,
             sleeve: palette.sleeve,
@@ -1494,7 +1509,8 @@
           count: 3,
           productId: state.productId,
           size: sizeSelect.value,
-          currentDesign: state.design,
+          currentDesign: withoutClientArtwork(state.design),
+          excludeClientArtwork: true,
         });
       }
       if (result.ok && result.job?.concepts?.length) {
