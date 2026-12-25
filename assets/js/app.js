@@ -18,6 +18,38 @@
   let homeAtelier = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
+  const studioAssetVersion = "20261280";
+  const studioScripts = [
+    "assets/js/vendor/three.min.js",
+    "assets/js/studio-3d.js",
+    "assets/js/studio-3d-pro.js",
+    "assets/js/studio.js",
+  ];
+  let studioAssetsPromise = null;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = `${src}?v=${studioAssetVersion}`;
+      script.async = false;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`Unable to load ${src}`));
+      document.body.appendChild(script);
+    });
+  }
+
+  function ensureStudioAssets() {
+    if (window.VeloceStudio) return Promise.resolve();
+    if (!studioAssetsPromise) {
+      studioAssetsPromise = studioScripts
+        .reduce((promise, src) => promise.then(() => loadScript(src)), Promise.resolve())
+        .catch((error) => {
+          studioAssetsPromise = null;
+          throw error;
+        });
+    }
+    return studioAssetsPromise;
+  }
 
   function t(key) {
     return i18n.t(key);
@@ -96,7 +128,10 @@
       path,
       forms: captureFormState(app),
       productState,
-      studioDraft: path === "/studio" ? window.VeloceStudio.exportDraft() : null,
+      studioDraft:
+        path === "/studio" && window.VeloceStudio?.exportDraft
+          ? window.VeloceStudio.exportDraft()
+          : null,
     };
   }
 
@@ -125,9 +160,9 @@
   function productCard(product) {
     const localized = localizeProduct(product);
     const studioAssets = {
-      "apex-race": "assets/images/products/apex-studio.png?v=20261257",
-      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261257",
-      "night-tempo": "assets/images/products/tempo-studio.png?v=20261257",
+      "apex-race": "assets/images/products/apex-studio.webp?v=20261280",
+      "ridge-gravel": "assets/images/products/ridge-studio.webp?v=20261280",
+      "night-tempo": "assets/images/products/tempo-studio.webp?v=20261280",
     };
     const colorFields = ["base", "panel", "sleeve", "collar", "accent"]
       .map((key) => `<i style="--chip:${product.design[key]}"></i>`)
@@ -381,7 +416,7 @@
             <img
               id="hero-look-image"
               class="hero-client-image"
-              src="assets/images/client/amber-angle.png"
+              src="assets/images/client/amber-angle.webp?v=20261280"
               alt=""
               data-i18n-alt="home.heroLabelAngle"
               fetchpriority="high"
@@ -445,10 +480,10 @@
           <div class="page-shell construction-layout">
             <div class="construction-stage reveal">
               <div class="construction-image-stack">
-                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
+                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
               </div>
               <div class="construction-stage-top">
                 <span data-i18n="home.detailStageLabel"></span>
@@ -508,7 +543,7 @@
           <figure class="client-board-art reveal">
             <img
               id="client-board-image"
-              src="assets/images/client/colorway-pattern-board.jpg"
+              src="assets/images/client/colorway-pattern-board.webp?v=20261280"
               alt=""
               data-i18n-alt="home.clientBoardAlt"
               loading="lazy"
@@ -524,7 +559,7 @@
             <div class="studio-promo-jersey">
               <img
                 class="studio-promo-render"
-                src="assets/images/products/atelier-studio.png?v=20261257"
+                src="assets/images/products/atelier-studio.webp?v=20261280"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -648,7 +683,7 @@
             <img
               id="hero-look-image"
               class="hero-client-image"
-              src="assets/images/client/amber-angle.png"
+              src="assets/images/client/amber-angle.webp?v=20261280"
               alt=""
               data-i18n-alt="home.heroLabelAngle"
               fetchpriority="high"
@@ -712,7 +747,7 @@
             <div class="studio-promo-jersey">
               <img
                 class="studio-promo-render"
-                src="assets/images/products/atelier-studio.png?v=20261257"
+                src="assets/images/products/atelier-studio.webp?v=20261280"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -779,10 +814,10 @@
           <div class="page-shell construction-layout">
             <div class="construction-stage reveal">
               <div class="construction-image-stack">
-                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
+                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
               </div>
               <div class="construction-stage-top">
                 <span data-i18n="home.detailStageLabel"></span>
@@ -842,7 +877,7 @@
           <figure class="client-board-art reveal">
             <img
               id="client-board-image"
-              src="assets/images/client/colorway-pattern-board.jpg"
+              src="assets/images/client/colorway-pattern-board.webp?v=20261280"
               alt=""
               data-i18n-alt="home.clientBoardAlt"
               loading="lazy"
@@ -899,9 +934,9 @@
    */
   function homeTemplateEdition027() {
     const productAssets = {
-      "apex-race": "assets/images/client/amber-angle.png?v=20261257",
-      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261257",
-      "night-tempo": "assets/images/products/tempo-studio.png?v=20261257",
+      "apex-race": "assets/images/client/amber-angle.webp?v=20261280",
+      "ridge-gravel": "assets/images/products/ridge-studio.webp?v=20261280",
+      "night-tempo": "assets/images/products/tempo-studio.webp?v=20261280",
     };
     const productLooks = data.products
       .map((product, index) => {
@@ -973,7 +1008,7 @@
             <img
               id="hero-look-image"
               class="hero-client-image v3-hero-image"
-              src="assets/images/client/amber-angle.png"
+              src="assets/images/client/amber-angle.webp?v=20261280"
               alt=""
               data-i18n-alt="home.heroLabelAngle"
               fetchpriority="high"
@@ -1032,7 +1067,7 @@
             </div>
             <div class="v3-lab-disc" aria-hidden="true"></div>
             <div class="studio-promo-jersey v3-lab-model">
-              <img class="studio-promo-render" src="assets/images/products/atelier-studio.png?v=20261257" alt="" loading="lazy" decoding="async" />
+              <img class="studio-promo-render" src="assets/images/products/atelier-studio.webp?v=20261280" alt="" loading="lazy" decoding="async" />
               <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
             </div>
             <div class="v3-lab-rail v3-lab-rail--right">
@@ -1078,10 +1113,10 @@
           <div class="v3-details-grid">
             <div class="construction-stage v3-details-stage">
               <div class="construction-image-stack">
-                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
-                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.jpg?v=20261257" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
+                <img class="construction-image is-active" data-construction-image="collar" src="assets/images/details/collar-zip.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltCollar" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="raglan" src="assets/images/details/raglan-mesh.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltRaglan" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="pocket" src="assets/images/details/pocket-system.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltPocket" loading="lazy" decoding="async" />
+                <img class="construction-image" data-construction-image="hem" src="assets/images/details/hem-gripper.webp?v=20261280" alt="" data-i18n-alt="home.constructionAltHem" loading="lazy" decoding="async" />
               </div>
               <div class="construction-stage-top">
                 <span data-i18n="home.detailStageLabel"></span>
@@ -1136,7 +1171,7 @@
             <figure class="client-board-art v3-archive-art">
               <img
                 id="client-board-image"
-                src="assets/images/client/colorway-pattern-board.jpg"
+                src="assets/images/client/colorway-pattern-board.webp?v=20261280"
                 alt=""
                 data-i18n-alt="home.clientBoardAlt"
                 loading="lazy"
@@ -1198,9 +1233,9 @@
    */
   function homeTemplateV2() {
     const productAssets = {
-      "apex-race": "assets/images/products/apex-studio.png?v=20261257",
-      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261257",
-      "night-tempo": "assets/images/products/tempo-studio.png?v=20261257",
+      "apex-race": "assets/images/products/apex-studio.webp?v=20261280",
+      "ridge-gravel": "assets/images/products/ridge-studio.webp?v=20261280",
+      "night-tempo": "assets/images/products/tempo-studio.webp?v=20261280",
     };
     const railItems = [
       {
@@ -1231,7 +1266,7 @@
         label: "home.railAtelier",
         note: "home.railAtelierNote",
         href: "#/studio",
-        image: "assets/images/products/atelier-studio.png?v=20261257",
+        image: "assets/images/products/atelier-studio.webp?v=20261280",
         tone: "violet",
         contain: true,
       },
@@ -1247,7 +1282,7 @@
         label: "home.railMesh",
         note: "home.railMeshNote",
         href: "#/about",
-        image: "assets/images/details/raglan-mesh.jpg?v=20261257",
+        image: "assets/images/details/raglan-mesh.webp?v=20261280",
         tone: "stone",
         contain: false,
       },
@@ -1255,7 +1290,7 @@
         label: "home.railCollar",
         note: "home.railCollarNote",
         href: "#/about",
-        image: "assets/images/details/collar-zip.jpg?v=20261257",
+        image: "assets/images/details/collar-zip.webp?v=20261280",
         tone: "clay",
         contain: false,
       },
@@ -1263,7 +1298,7 @@
         label: "home.railPocket",
         note: "home.railPocketNote",
         href: "#/about",
-        image: "assets/images/details/pocket-system.jpg?v=20261257",
+        image: "assets/images/details/pocket-system.webp?v=20261280",
         tone: "moss",
         contain: false,
       },
@@ -1271,7 +1306,7 @@
         label: "home.railArtwork",
         note: "home.railArtworkNote",
         href: "#/product/apex-race",
-        image: "assets/images/client/artwork-allez-kom.png",
+        image: "assets/images/client/artwork-allez-kom.webp?v=20261280",
         tone: "acid",
         contain: true,
       },
@@ -1312,7 +1347,7 @@
           <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
           <figure class="ref-hero-figure" aria-hidden="true">
-            <img src="assets/images/products/about-studio.png?v=20261257" alt="" fetchpriority="high" decoding="async" />
+            <img src="assets/images/products/about-studio.webp?v=20261280" alt="" fetchpriority="high" decoding="async" />
           </figure>
           <div class="ref-hero-topline">
             <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
@@ -1413,7 +1448,7 @@
           </header>
           <div class="ref-live-stage">
             <div class="studio-promo-jersey ref-live-jersey">
-              <img class="studio-promo-render" src="assets/images/products/atelier-studio.png?v=20261257" alt="" loading="lazy" decoding="async" />
+              <img class="studio-promo-render" src="assets/images/products/atelier-studio.webp?v=20261280" alt="" loading="lazy" decoding="async" />
               <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
             </div>
             <span class="studio-promo-tag ref-live-tag">LIVE 3D · DRAG TO ROTATE</span>
@@ -1455,13 +1490,13 @@
         <section class="ref-craft" aria-labelledby="ref-craft-title">
           <div class="ref-craft-gallery" aria-hidden="true">
             <figure class="ref-craft-shot ref-craft-shot--main">
-              <img src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" loading="lazy" decoding="async" />
+              <img src="assets/images/details/raglan-mesh.webp?v=20261280" alt="" loading="lazy" decoding="async" />
             </figure>
             <figure class="ref-craft-shot">
-              <img src="assets/images/details/collar-zip.jpg?v=20261257" alt="" loading="lazy" decoding="async" />
+              <img src="assets/images/details/collar-zip.webp?v=20261280" alt="" loading="lazy" decoding="async" />
             </figure>
             <figure class="ref-craft-shot">
-              <img src="assets/images/details/pocket-system.jpg?v=20261257" alt="" loading="lazy" decoding="async" />
+              <img src="assets/images/details/pocket-system.webp?v=20261280" alt="" loading="lazy" decoding="async" />
             </figure>
           </div>
           <div class="ref-craft-copy">
@@ -1479,10 +1514,10 @@
 
         <section class="ref-campaign-story" aria-labelledby="ref-story-title">
           <div class="ref-story-mosaic" aria-hidden="true">
-            <figure><img src="assets/images/details/collar-zip.jpg?v=20261257" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/raglan-mesh.jpg?v=20261257" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/pocket-system.jpg?v=20261257" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/hem-gripper.jpg?v=20261257" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/collar-zip.webp?v=20261280" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/raglan-mesh.webp?v=20261280" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/pocket-system.webp?v=20261280" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/hem-gripper.webp?v=20261280" alt="" loading="lazy" /></figure>
           </div>
           <div class="ref-story-shade" aria-hidden="true"></div>
           <div class="ref-story-copy">
@@ -1574,9 +1609,9 @@
   function productTemplate(product) {
     const localized = localizeProduct(product);
     const studioAssets = {
-      "apex-race": "assets/images/products/apex-studio.png?v=20261257",
-      "ridge-gravel": "assets/images/products/ridge-studio.png?v=20261257",
-      "night-tempo": "assets/images/products/tempo-studio.png?v=20261257",
+      "apex-race": "assets/images/products/apex-studio.webp?v=20261280",
+      "ridge-gravel": "assets/images/products/ridge-studio.webp?v=20261280",
+      "night-tempo": "assets/images/products/tempo-studio.webp?v=20261280",
     };
     const galleryItems =
       product.id === "apex-race"
@@ -1589,13 +1624,13 @@
             },
             {
               view: "client-front",
-              src: "assets/images/client/amber-front.png?v=20261257",
+              src: "assets/images/client/amber-front.webp?v=20261280",
               labelKey: "product.galleryFront",
               alt: `${localized.name} front concept artwork`,
             },
             {
               view: "client-back",
-              src: "assets/images/client/amber-back.png?v=20261257",
+              src: "assets/images/client/amber-back.webp?v=20261280",
               labelKey: "product.galleryBack",
               alt: `${localized.name} rear pocket concept artwork`,
             },
@@ -1683,7 +1718,13 @@
   }
 
   function studioRouteTemplate() {
-    return `<div id="studio-root"></div>`;
+    return `
+      <div id="studio-root">
+        <section class="studio-boot page-shell" role="status" aria-live="polite">
+          <span class="studio-boot__mark" aria-hidden="true"></span>
+          <p data-i18n="studio.loading"></p>
+        </section>
+      </div>`;
   }
 
   function cartTemplate() {
@@ -1809,7 +1850,7 @@
             <div class="about-art-card">
               <img
                 class="about-art-render"
-                src="assets/images/products/about-studio.png?v=20261257"
+                src="assets/images/products/about-studio.webp?v=20261280"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -1835,19 +1876,19 @@
             <figure class="about-story-visual reveal">
               <div class="about-story-image about-colorway-grid" role="group" aria-label="VELOCE jersey colorways: Amber, Dune, Ivory and Sage">
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/amber-front.png?v=20261271" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/amber-front.webp?v=20261280" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>01</b><span>AMBER</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/dune-front.png?v=20261271" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/dune-front.webp?v=20261280" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>02</b><span>DUNE</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/ivory-front.png?v=20261271" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/ivory-front.webp?v=20261280" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>03</b><span>IVORY</span></span>
                 </div>
                 <div class="about-colorway-card">
-                  <img src="assets/images/client/sage-front.png?v=20261271" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/images/client/sage-front.webp?v=20261280" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>04</b><span>SAGE</span></span>
                 </div>
               </div>
@@ -1879,7 +1920,7 @@
             </div>
             <figure class="about-source-board reveal">
               <img
-                src="assets/images/client/colorway-pattern-board.jpg?v=20261271"
+                src="assets/images/client/colorway-pattern-board.webp?v=20261280"
                 alt=""
                 data-i18n-alt="home.clientBoardAlt"
                 loading="lazy"
@@ -2038,7 +2079,7 @@
 
   function renderRoute(preservedState) {
     destroyHomeAtelier();
-    window.VeloceStudio.unmount();
+    window.VeloceStudio?.unmount();
     const route = parseRoute();
     const path = route.path.replace(/\/+$/, "") || "/";
     if (refRailResizeHandler) {
@@ -2084,7 +2125,18 @@
     updatePageMeta(path, product, legalPage);
     closeMenu();
     window.scrollTo({ top: 0, behavior: "auto" });
-    attachRoute(path, route, app, localState);
+    if (path === "/studio" && !window.VeloceStudio) {
+      ensureStudioAssets()
+        .then(() => {
+          if (normalizedPath() === "/studio") renderRoute();
+        })
+        .catch(() => {
+          const boot = app.querySelector(".studio-boot");
+          if (boot) boot.innerHTML = `<p>${esc(t("studio.loadError"))}</p>`;
+        });
+    } else {
+      attachRoute(path, route, app, localState);
+    }
     observeReveals();
   }
 
@@ -2150,17 +2202,17 @@
     if (!switcher || !image) return;
     const views = {
       angle: {
-        src: "assets/images/client/amber-angle.png",
+        src: "assets/images/client/amber-angle.webp?v=20261280",
         labelKey: "home.heroLabelAngle",
         name: "AMBER · ANGLE",
       },
       front: {
-        src: "assets/images/client/amber-front.png",
+        src: "assets/images/client/amber-front.webp?v=20261280",
         labelKey: "home.heroLabelFront",
         name: "AMBER · FRONT",
       },
       back: {
-        src: "assets/images/client/amber-back.png",
+        src: "assets/images/client/amber-back.webp?v=20261280",
         labelKey: "home.heroLabelBack",
         name: "AMBER · BACK",
       },

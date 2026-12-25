@@ -8952,6 +8952,37 @@ body.is-reference-home .studio-page .studio-size-chips button.is-active {
  * configuration panel scrolls. Pin a compact 3D preview below the site header
  * so colour, artwork and text changes can be inspected immediately.
  */
+.studio-boot {
+  min-height: 70vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  color: #62695f;
+  text-align: center;
+}
+
+.studio-boot__mark {
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(27, 45, 37, 0.16);
+  border-top-color: #1b2d25;
+  border-radius: 50%;
+  animation: studio-boot-spin 0.8s linear infinite;
+}
+
+@keyframes studio-boot-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-boot__mark {
+    animation-duration: 1.8s;
+  }
+}
+
 @media (max-width: 860px) {
   html:has(.studio-page) {
     scroll-padding-top: calc(65px + clamp(205px, 32svh, 275px) + 64px);

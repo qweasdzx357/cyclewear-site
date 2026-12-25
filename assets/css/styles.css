@@ -2612,7 +2612,7 @@ html[lang="zh-CN"] .studio-promo-copy .display-title {
   height: 42px;
   border-radius: 8px;
   background:
-    url("../images/client/artwork-allez-kom.png") center / cover no-repeat,
+    url("../images/client/artwork-allez-kom-thumb.webp?v=20261280") center / cover no-repeat,
     #ffffff;
   box-shadow: inset 0 0 0 1px rgba(13, 17, 24, 0.08);
 }

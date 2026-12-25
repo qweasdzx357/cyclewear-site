@@ -154,7 +154,7 @@
   }
 
   async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-allez-kom.png");
+    const image = await loadImage("assets/images/client/artwork-allez-kom.webp?v=20261280");
     const maxEdge = 560;
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -1879,9 +1879,6 @@
     renderTeamBuilder();
     renderSavedDesigns(state.designId || "");
     refreshAiHealth();
-    if (!draft && product.id === "apex-race" && !state.design.logo) {
-      applyClientArtwork(false);
-    }
   }
 
   function unmount() {
