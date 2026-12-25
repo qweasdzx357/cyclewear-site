@@ -87,6 +87,8 @@
     "textY",
     "textScale",
     "textRotation",
+    "fit",
+    "fabric",
   ];
 
   let active = null;
@@ -281,6 +283,24 @@
                 <label for="studio-base-product" data-i18n="studio.panels"></label>
               </div>
               <select id="studio-base-product" class="select-control">${productOptions}</select>
+              <div class="studio-option-row">
+                <div class="studio-option-field">
+                  <span data-i18n="studio.fitLabel"></span>
+                  <div class="option-segment" data-option-group="fit">
+                    <button type="button" data-fit-option="race" data-i18n="studio.fitRace"></button>
+                    <button type="button" data-fit-option="club" data-i18n="studio.fitClub"></button>
+                    <button type="button" data-fit-option="relaxed" data-i18n="studio.fitRelaxed"></button>
+                  </div>
+                </div>
+                <div class="studio-option-field">
+                  <span data-i18n="studio.fabricLabel"></span>
+                  <div class="option-segment option-segment--fabric" data-option-group="fabric">
+                    <button type="button" data-fabric-option="aero_mesh" data-i18n="studio.fabricAero"></button>
+                    <button type="button" data-fabric-option="matte_knit" data-i18n="studio.fabricMatte"></button>
+                    <button type="button" data-fabric-option="soft_rib" data-i18n="studio.fabricRib"></button>
+                  </div>
+                </div>
+              </div>
               <div class="colorway-heading">
                 <span data-i18n="studio.colorwaysKicker"></span>
                 <small data-i18n="studio.colorwayHint"></small>
@@ -367,6 +387,10 @@
                     <button type="button" data-layout-view="both" data-i18n="studio.layoutBoth"></button>
                   </div>
                 </div>
+                <button type="button" class="layout-drag-toggle" id="layout-drag-toggle" aria-pressed="false">
+                  <span aria-hidden="true">✥</span>
+                  <span data-i18n="studio.layoutDrag"></span>
+                </button>
                 <label class="layout-range">
                   <span data-i18n="studio.layoutX"></span>
                   <input id="layout-x" type="range" min="-100" max="100" step="5" value="0" />
@@ -553,6 +577,10 @@
       rotation: $("#layout-rotation-output"),
     };
     let activeLayoutTarget = "logo";
+    const layoutDragToggle = $("#layout-drag-toggle");
+    let layoutDragMode = false;
+    state.design.fit = state.design.fit || defaultFitForProduct(state.productId);
+    state.design.fabric = state.design.fabric || defaultFabricForProduct(state.productId);
 
     state.renderer =
       window.VeloceJersey3D && window.VeloceJersey3D.isSupported()
@@ -652,6 +680,26 @@
       }
     }
 
+    function defaultFitForProduct(productId) {
+      return productId === "ridge-gravel" ? "relaxed" : productId === "night-tempo" ? "club" : "race";
+    }
+
+    function defaultFabricForProduct(productId) {
+      return productId === "ridge-gravel" ? "matte_knit" : productId === "night-tempo" ? "soft_rib" : "aero_mesh";
+    }
+
+    function currentFit() {
+      return ["race", "club", "relaxed"].includes(state.design.fit)
+        ? state.design.fit
+        : defaultFitForProduct(state.productId);
+    }
+
+    function currentFabric() {
+      return ["aero_mesh", "matte_knit", "soft_rib"].includes(state.design.fabric)
+        ? state.design.fabric
+        : defaultFabricForProduct(state.productId);
+    }
+
     function layoutDefaults(target) {
       return {
         view: target === "logo" ? (state.design.clientArtwork ? "both" : "front") : "both",
@@ -696,6 +744,22 @@
       root.querySelectorAll("[data-layout-view]").forEach((button) => {
         button.classList.toggle("is-active", button.dataset.layoutView === values.view);
       });
+      root.querySelectorAll("[data-fit-option]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.fitOption === currentFit());
+      });
+      root.querySelectorAll("[data-fabric-option]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.fabricOption === currentFabric());
+      });
+      const hasLayoutTarget = activeLayoutTarget === "logo" ? Boolean(state.design.logo) : Boolean(state.design.text);
+      if (!hasLayoutTarget && layoutDragMode) {
+        layoutDragMode = false;
+        canvas.classList.remove("is-layout-dragging");
+      }
+      if (layoutDragToggle) {
+        layoutDragToggle.disabled = !hasLayoutTarget;
+        layoutDragToggle.classList.toggle("is-active", layoutDragMode);
+        layoutDragToggle.setAttribute("aria-pressed", String(layoutDragMode));
+      }
     }
 
     function setLayoutValue(key, rawValue) {
@@ -728,13 +792,12 @@
     function syncPreview() {
       if (state.rendererDesignDirty) {
         if (state.renderer) {
-          const fit =
-            state.productId === "ridge-gravel"
-              ? "relaxed"
-              : state.productId === "night-tempo"
-                ? "club"
-                : "race";
-          state.renderer.setDesign({ ...state.design, size: sizeSelect.value || "M", fit });
+          state.renderer.setDesign({
+            ...state.design,
+            size: sizeSelect.value || "M",
+            fit: currentFit(),
+            fabric: currentFabric(),
+          });
         } else {
           fallbackArt.innerHTML = data.jerseySvg(state.design, {
             view: "front",
@@ -910,6 +973,29 @@
         resetActiveLayout();
         return;
       }
+      if (event.target.closest("#layout-drag-toggle")) {
+        if (!layoutDragToggle.disabled) {
+          layoutDragMode = !layoutDragMode;
+          canvas.classList.toggle("is-layout-dragging", layoutDragMode);
+          syncLayoutControls();
+          if (layoutDragMode) window.VeloceApp.toast(t("studio.layoutDragOn"));
+        }
+        return;
+      }
+      const fitOption = event.target.closest("[data-fit-option]");
+      if (fitOption) {
+        state.design.fit = fitOption.dataset.fitOption;
+        state.rendererDesignDirty = true;
+        syncPreview();
+        return;
+      }
+      const fabricOption = event.target.closest("[data-fabric-option]");
+      if (fabricOption) {
+        state.design.fabric = fabricOption.dataset.fabricOption;
+        state.rendererDesignDirty = true;
+        syncPreview();
+        return;
+      }
       const colorwayButton = event.target.closest("[data-colorway]");
       if (colorwayButton) {
         const colorway = clientColorways[colorwayButton.dataset.colorway];
@@ -918,6 +1004,8 @@
           logo: "",
           clientArtwork: false,
           view: "front",
+          fit: "race",
+          fabric: "aero_mesh",
         });
         state.productId = "apex-race";
         state.designId = "";
@@ -975,7 +1063,10 @@
       const selected = data.products.find((item) => item.id === baseSelect.value);
       if (!selected) return;
       state.productId = selected.id;
-      state.design = Object.assign({}, selected.design);
+      state.design = Object.assign({}, selected.design, {
+        fit: defaultFitForProduct(selected.id),
+        fabric: defaultFabricForProduct(selected.id),
+      });
       state.designId = "";
       state.rendererDesignDirty = true;
       state.rotationY = 26;
@@ -1279,6 +1370,20 @@
     function onPointerDown(event) {
       if (!state.renderer || event.target.closest(".studio-float-tools")) return;
       stopInertia();
+      if (layoutDragMode) {
+        const prefix = activeLayoutTarget === "logo" ? "logo" : "text";
+        state.drag = {
+          mode: "layout",
+          prefix,
+          startX: event.clientX,
+          startY: event.clientY,
+          originX: Number(state.design[`${prefix}X`]) || 0,
+          originY: Number(state.design[`${prefix}Y`]) || 0,
+        };
+        canvas.setPointerCapture?.(event.pointerId);
+        canvas.classList.add("is-dragging");
+        return;
+      }
       const now = performance.now();
       state.drag = {
         x: event.clientX,
@@ -1295,6 +1400,17 @@
 
     function onPointerMove(event) {
       if (!state.drag) return;
+      if (state.drag.mode === "layout") {
+        const width = Math.max(180, canvas.clientWidth || 320);
+        const prefix = state.drag.prefix;
+        const nextX = state.drag.originX + ((event.clientX - state.drag.startX) / width) * 2.4;
+        const nextY = state.drag.originY + ((event.clientY - state.drag.startY) / width) * 2.25;
+        state.design[`${prefix}X`] = Math.max(-1, Math.min(1, nextX));
+        state.design[`${prefix}Y`] = Math.max(-1, Math.min(1, nextY));
+        state.rendererDesignDirty = true;
+        syncPreview();
+        return;
+      }
       const deltaX = event.clientX - state.drag.x;
       const deltaY = event.clientY - state.drag.y;
       const now = performance.now();
@@ -1315,10 +1431,12 @@
 
     function onPointerUp(event) {
       const wasDragging = Boolean(state.drag);
+      const wasLayoutDrag = state.drag?.mode === "layout";
       const recentlyMoving =
         state.drag && performance.now() - state.drag.lastTime < 90;
       state.drag = null;
       canvas.classList.remove("is-dragging");
+      if (wasLayoutDrag) return;
       if (wasDragging && recentlyMoving && event.type !== "pointercancel") startInertia();
     }
 
@@ -1439,6 +1557,26 @@
         const rows = [
           [t("sheet.product"), itemMeta.product || t("sheet.customJersey")],
           [t("sheet.size"), itemMeta.size || "M"],
+          [
+            t("studio.fitLabel"),
+            t(
+              design.fit === "relaxed"
+                ? "studio.fitRelaxed"
+                : design.fit === "club"
+                  ? "studio.fitClub"
+                  : "studio.fitRace",
+            ),
+          ],
+          [
+            t("studio.fabricLabel"),
+            t(
+              design.fabric === "matte_knit"
+                ? "studio.fabricMatte"
+                : design.fabric === "soft_rib"
+                  ? "studio.fabricRib"
+                  : "studio.fabricAero",
+            ),
+          ],
           [t("sheet.pattern"), design.pattern],
           [t("sheet.base"), design.base],
           [t("sheet.panel"), design.panel],

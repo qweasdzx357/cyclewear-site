@@ -29,6 +29,11 @@
     club: { x: 1.025, y: 1.005, z: 1.018 },
     relaxed: { x: 1.06, y: 1.012, z: 1.042 },
   };
+  const FABRIC_FINISHES = {
+    aero_mesh: { roughness: 0.70, sheen: 0.32, bodyBump: 0.072, sleeveBump: 0.078, sideBump: 0.052 },
+    matte_knit: { roughness: 0.91, sheen: 0.12, bodyBump: 0.038, sleeveBump: 0.044, sideBump: 0.028 },
+    soft_rib: { roughness: 0.82, sheen: 0.22, bodyBump: 0.050, sleeveBump: 0.058, sideBump: 0.040 },
+  };
 
   function gradeScale(design) {
     const size = SIZE_GRADES[design.size] || SIZE_GRADES.M;
@@ -127,6 +132,7 @@
       textRotation: safeNumber(input.textRotation, -30, 30, 0),
       size: Object.prototype.hasOwnProperty.call(SIZE_GRADES, input.size) ? input.size : "M",
       fit: Object.prototype.hasOwnProperty.call(FIT_GRADES, input.fit) ? input.fit : "race",
+      fabric: Object.prototype.hasOwnProperty.call(FABRIC_FINISHES, input.fabric) ? input.fabric : "aero_mesh",
     };
   }
 
@@ -1762,6 +1768,18 @@
       if (torsoMaterial.userData.sleeveColor) {
         torsoMaterial.userData.sleeveColor.value.copy(sleeve);
       }
+      const fabric = FABRIC_FINISHES[design.fabric] || FABRIC_FINISHES.aero_mesh;
+      torsoMaterial.roughness = fabric.roughness;
+      torsoMaterial.sheen = fabric.sheen;
+      torsoMaterial.bumpScale = fabric.bodyBump;
+      sleeveMaterial.roughness = fabric.roughness - 0.02;
+      sleeveMaterial.sheen = fabric.sheen + 0.04;
+      sleeveMaterial.bumpScale = fabric.sleeveBump;
+      sidePanelMaterial.roughness = fabric.roughness + 0.03;
+      sidePanelMaterial.bumpScale = fabric.sideBump;
+      collarMaterial.roughness = Math.min(0.94, fabric.roughness + 0.02);
+      hemMaterial.roughness = fabric.roughness + 0.01;
+      hemMaterial.bumpScale = fabric.bodyBump * 0.74;
     }
 
     function redrawTexture() {
