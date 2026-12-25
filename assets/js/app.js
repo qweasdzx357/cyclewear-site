@@ -1325,6 +1325,9 @@
     const productCards = data.products
       .map((product, index) => {
         const localized = localizeProduct(product);
+        const swatches = ["base", "panel", "sleeve", "collar", "accent"]
+          .map((key) => `<i style="--swatch:${product.design[key]}"></i>`)
+          .join("");
         return `
           <article class="ref-product-card ref-product-card--${index + 1}">
             <a class="ref-product-media" href="#/product/${esc(product.id)}" aria-label="${esc(localized.name)}">
@@ -1335,6 +1338,7 @@
             <div class="ref-product-copy">
               <p>${esc(localized.collection)} / ${esc(localized.fit)}</p>
               <h3><a href="#/product/${esc(product.id)}">${esc(localized.name)}</a></h3>
+              <div class="ref-product-swatches" aria-label="${esc(t("product.colorBuild"))}">${swatches}</div>
               <div><span>${esc(localized.summary)}</span><strong>${money(product.price)}</strong></div>
             </div>
           </article>`;

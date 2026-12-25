@@ -9105,3 +9105,143 @@ body.is-reference-home .studio-page .studio-size-chips button.is-active {
     aspect-ratio: 1 / 1;
   }
 }
+
+/* Homepage conversion polish ----------------------------------------------
+ * A branded campaign cover on mobile, clearer product affordances and compact
+ * announcement text make the storefront feel finished without adding heavy
+ * assets or changing the quiet product-led direction.
+ */
+.home-maap .ref-hero-figure {
+  isolation: isolate;
+}
+
+.home-maap .ref-hero-figure::after {
+  position: absolute;
+  z-index: 3;
+  top: 26px;
+  left: 28px;
+  display: block;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(7, 25, 18, 0.3);
+  color: rgba(255, 255, 255, 0.88);
+  content: "AMBER SIGNATURE / 01";
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.15em;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+}
+
+.home-maap .ref-product-swatches {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.home-maap .ref-product-swatches i {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(21, 22, 19, 0.14);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+@media (max-width: 860px) {
+  body.is-reference-home .announcement-track span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home-maap .ref-hero-figure {
+    padding: 10px 12px 34px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #183c2e 0%, #274d3d 58%, #1c352b 100%);
+  }
+
+  .home-maap .ref-hero-figure::before {
+    position: absolute;
+    z-index: 0;
+    display: block;
+    inset: auto -14px -34px auto;
+    content: "01";
+    color: rgba(255, 255, 255, 0.07);
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+    font-size: 170px;
+    font-weight: 700;
+    letter-spacing: -0.08em;
+    line-height: 0.78;
+  }
+
+  .home-maap .ref-hero-figure::after {
+    top: 16px;
+    left: 16px;
+  }
+
+  .home-maap .ref-hero-figure img {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.26));
+    transform: scale(0.99);
+  }
+
+  .home-maap .ref-products-swipe-hint {
+    justify-content: flex-start;
+  }
+
+  .home-maap .ref-products-swipe-hint::after {
+    margin-left: auto;
+    content: "→";
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .home-maap .ref-product-cta {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: grid;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #171915;
+    font-size: 0;
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 8px 18px rgba(12, 20, 15, 0.16);
+  }
+
+  .home-maap .ref-product-cta svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .home-maap .ref-product-card {
+    scroll-snap-stop: always;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-maap .ref-hero-figure {
+    height: min(82vw, 320px);
+  }
+
+  .home-maap .ref-hero h1 {
+    font-size: clamp(42px, 13vw, 54px);
+  }
+
+  .home-maap .ref-hero-lede {
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .home-maap .ref-hero-actions {
+    margin-top: 16px;
+  }
+}
