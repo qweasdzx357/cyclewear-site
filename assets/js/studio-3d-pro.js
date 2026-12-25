@@ -9,14 +9,13 @@
   const TORSO_HEIGHT = TOP_Y - BOTTOM_Y;
   const SLEEVE_END_T = 0.962;
   const RAGLAN_END_T = 0.345;
-  // The first tailored loft used a 1.96-unit torso height against a 0.84-unit
-  // chest. That is roughly 50% too tall for a worn race jersey and made every
-  // angle read like a long display panel rather than a garment. Keep the
-  // carefully-built topology and correct the silhouette proportions at the
-  // model root: broader shoulders, shorter body, and a touch more chest depth.
-  const MODEL_SCALE_X = 1.08;
-  const MODEL_SCALE_Y = 0.72;
-  const MODEL_SCALE_Z = 1.06;
+  // Match the supplied race-fit product photography more closely: retain the
+  // tailored topology, but use a longer torso, narrower chest and a shallower
+  // body depth so the garment reads as an athletic jersey instead of a broad,
+  // boxy torso from every angle.
+  const MODEL_SCALE_X = 0.92;
+  const MODEL_SCALE_Y = 0.90;
+  const MODEL_SCALE_Z = 0.92;
   const SIZE_GRADES = {
     XS: { x: 0.935, y: 0.955, z: 0.94 },
     S: { x: 0.968, y: 0.98, z: 0.97 },
