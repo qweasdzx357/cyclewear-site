@@ -8947,3 +8947,68 @@ body.is-reference-home .studio-page .studio-size-chips button.is-active {
   }
 }
 
+/* Mobile studio workspace ------------------------------------------------
+ * Standard custom-product builders keep the product visible while the
+ * configuration panel scrolls. Pin a compact 3D preview below the site header
+ * so colour, artwork and text changes can be inspected immediately.
+ */
+@media (max-width: 860px) {
+  html:has(.studio-page) {
+    scroll-padding-top: calc(65px + clamp(205px, 32svh, 275px) + 64px);
+  }
+
+  body.is-reference-home .studio-page .studio-stage-card {
+    position: sticky;
+    top: 65px;
+    z-index: 20;
+    width: 100%;
+    box-shadow: 0 14px 30px rgba(10, 22, 16, 0.2);
+  }
+
+  body.is-reference-home .studio-page .studio-stage-top {
+    min-height: 42px;
+    padding: 5px 8px;
+  }
+
+  body.is-reference-home .studio-page .segmented--stage button {
+    min-height: 30px;
+    padding: 5px 4px;
+  }
+
+  body.is-reference-home .studio-page .studio-canvas {
+    height: clamp(205px, 32svh, 275px);
+    min-height: 205px;
+  }
+
+  body.is-reference-home .studio-page .studio-stage-bottom {
+    padding: 6px 8px;
+  }
+
+  body.is-reference-home .studio-page .studio-stage-bottom .range-wrap {
+    display: none;
+  }
+
+  body.is-reference-home .studio-page .studio-size-select-wrap > span {
+    display: none;
+  }
+
+  body.is-reference-home .studio-page .studio-size-chips button {
+    min-width: 0;
+    height: 27px;
+  }
+
+  body.is-reference-home .studio-page .studio-float-tools {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  body.is-reference-home .studio-page .studio-float-tools .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  body.is-reference-home .studio-page .control-block {
+    scroll-margin-top: calc(65px + clamp(205px, 32svh, 275px) + 62px);
+  }
+}
+
