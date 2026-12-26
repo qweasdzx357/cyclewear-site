@@ -16,10 +16,9 @@
   let backdropFrame = null;
   let lastOrderId = null;
   let revealObserver = null;
-  let homeAtelier = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261318";
+  const studioAssetVersion = "20261319";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1386,12 +1385,8 @@
           <div class="ref-hero-grid" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
-          <figure class="ref-hero-figure ref-hero-figure--live" aria-label="Live 3D cycling jersey, drag to rotate">
-            <div class="studio-promo-jersey ref-hero-jersey">
-              <img class="studio-promo-render" src="assets/images/products/atelier-studio.webp?v=20261280" alt="" fetchpriority="high" decoding="async" />
-              <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
-            </div>
-            <span class="studio-promo-tag ref-hero-live-tag">LIVE 3D · DRAG TO ROTATE</span>
+          <figure class="ref-hero-figure" aria-hidden="true">
+            <img src="assets/images/products/about-studio.webp?v=20261319" alt="" fetchpriority="high" decoding="async" />
           </figure>
           <div class="ref-hero-topline">
             <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
@@ -2093,7 +2088,6 @@
   }
 
   function renderRoute(preservedState) {
-    destroyHomeAtelier();
     window.VeloceStudio?.unmount();
     const route = parseRoute();
     const path = route.path.replace(/\/+$/, "") || "/";
@@ -2153,16 +2147,6 @@
           const boot = app.querySelector(".studio-boot");
           if (boot) boot.innerHTML = `<p>${esc(t("studio.loadError"))}</p>`;
         });
-    } else if (path === "/" && !window.VeloceJersey3D) {
-      attachRoute(path, route, app, localState);
-      ensureStudioAssets()
-        .then(() => {
-          if (normalizedPath() === "/") renderRoute();
-        })
-        .catch(() => {
-          const tag = app.querySelector(".ref-hero-live-tag");
-          if (tag) tag.textContent = "ATELIER RENDER · OPEN STUDIO";
-        });
     } else {
       attachRoute(path, route, app, localState);
     }
@@ -2187,7 +2171,6 @@
   }
 
   function attachHome(root) {
-    attachHomeAtelier(root);
     attachHeroShowcase(root);
     attachConstructionFile(root);
     attachPaletteBoard(root);
@@ -2341,102 +2324,6 @@
         if (caption) caption.textContent = t(view.captionKey);
       });
     });
-  }
-
-  function destroyHomeAtelier() {
-    if (!homeAtelier) return;
-    const session = homeAtelier;
-    homeAtelier = null;
-    session.active = false;
-    if (session.frame) window.cancelAnimationFrame(session.frame);
-    if (session.observer) session.observer.disconnect();
-    if (session.renderer) session.renderer.destroy();
-  }
-
-  function attachHomeAtelier(root) {
-    destroyHomeAtelier();
-    const canvas = root.querySelector("#home-atelier-canvas");
-    const stage = root.querySelector(".studio-promo-jersey");
-    const tag = root.querySelector(".studio-promo-tag");
-    if (!canvas || !stage) return;
-    if (!window.VeloceJersey3D) {
-      if (tag) tag.textContent = "LIVE 3D · LOADING";
-      return;
-    }
-    const supported =
-      typeof window.VeloceJersey3D.create === "function" &&
-      typeof window.VeloceJersey3D.isSupported === "function" &&
-      window.VeloceJersey3D.isSupported();
-    if (!supported) {
-      if (tag) tag.textContent = "ATELIER RENDER · OPEN STUDIO";
-      return;
-    }
-    const renderer = window.VeloceJersey3D.create(canvas);
-    if (!renderer) {
-      if (tag) tag.textContent = "ATELIER RENDER · OPEN STUDIO";
-      return;
-    }
-    const design = Object.assign({}, data.products[0].design, data.palettes[1], {
-      text: "VELOCE",
-      number: "07",
-      logo: "",
-      clientArtwork: false,
-    });
-    renderer.setDesign(design);
-    if (typeof renderer.setStaging === "function") renderer.setStaging(false);
-    let yaw = 18;
-    let pitch = -3;
-    const zoom = 1.2;
-    let dragging = false;
-    let drag = null;
-    const session = { renderer, frame: 0, observer: null, active: true };
-    homeAtelier = session;
-    renderer.setPose(yaw, pitch, zoom);
-    stage.classList.add("is-live");
-    if (tag) tag.textContent = "LIVE 3D · DRAG TO ROTATE";
-
-    function applyPose() {
-      renderer.setPose(yaw, pitch, zoom);
-    }
-
-    function onPointerDown(event) {
-      if (event.button !== undefined && event.button !== 0) return;
-      dragging = true;
-      drag = { x: event.clientX, y: event.clientY, yaw, pitch };
-      stage.classList.add("is-dragging");
-      try {
-        canvas.setPointerCapture(event.pointerId);
-      } catch (_error) {
-        // Pointer capture is an enhancement; drag still works without it.
-      }
-      event.preventDefault();
-    }
-
-    function onPointerMove(event) {
-      if (!dragging || !drag) return;
-      const dx = event.clientX - drag.x;
-      const dy = event.clientY - drag.y;
-      yaw = drag.yaw + dx * 0.55;
-      pitch = Math.max(-18, Math.min(18, drag.pitch + dy * 0.22));
-      applyPose();
-    }
-
-    function onPointerUp(event) {
-      if (!dragging) return;
-      dragging = false;
-      drag = null;
-      stage.classList.remove("is-dragging");
-      try {
-        canvas.releasePointerCapture(event.pointerId);
-      } catch (_error) {
-        // Ignore browsers that release capture automatically.
-      }
-    }
-
-    canvas.addEventListener("pointerdown", onPointerDown);
-    canvas.addEventListener("pointermove", onPointerMove);
-    canvas.addEventListener("pointerup", onPointerUp);
-    canvas.addEventListener("pointercancel", onPointerUp);
   }
 
   function attachShop(root) {
