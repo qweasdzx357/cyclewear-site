@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261326";
+  const studioAssetVersion = "20261327";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1385,8 +1385,20 @@
           <div class="ref-hero-grid" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
-          <figure class="ref-hero-figure" aria-hidden="true">
-            <img src="assets/images/products/about-studio.webp?v=20261326" alt="" fetchpriority="high" decoding="async" />
+          <figure class="ref-hero-figure ref-hero-figure--campaign" aria-hidden="true">
+            <img
+              class="ref-hero-campaign-photo"
+              src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261327"
+              srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261327 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261327 1800w"
+              sizes="(max-width: 860px) 100vw, 61vw"
+              width="1800"
+              height="1200"
+              alt=""
+              fetchpriority="high"
+              decoding="async"
+            />
+            <span class="ref-hero-campaign-shade"></span>
+            <span class="ref-hero-campaign-caption"><small>FIELD TEST / 01</small><strong>RIDE BEYOND THE LINE</strong></span>
           </figure>
           <div class="ref-hero-topline">
             <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
@@ -1497,10 +1509,10 @@
 
         <section class="ref-ride-gallery" aria-hidden="true">
           <figure class="ref-ride-gallery__main">
-            <img src="assets/images/lifestyle/rider-descent-720.webp?v=20261326" srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261326 720w, assets/images/lifestyle/rider-descent.webp?v=20261326 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/rider-descent-720.webp?v=20261327" srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261327 720w, assets/images/lifestyle/rider-descent.webp?v=20261327 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
           </figure>
           <figure class="ref-ride-gallery__secondary">
-            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261326" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261326 720w, assets/images/lifestyle/rider-peloton.webp?v=20261326 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261327" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261327 720w, assets/images/lifestyle/rider-peloton.webp?v=20261327 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
           </figure>
         </section>
 
