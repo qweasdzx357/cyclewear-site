@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261323";
+  const studioAssetVersion = "20261324";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1386,7 +1386,7 @@
           <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
           <figure class="ref-hero-figure" aria-hidden="true">
-            <img src="assets/images/products/about-studio.webp?v=20261323" alt="" fetchpriority="high" decoding="async" />
+            <img src="assets/images/products/about-studio.webp?v=20261324" alt="" fetchpriority="high" decoding="async" />
           </figure>
           <div class="ref-hero-topline">
             <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
@@ -1521,21 +1521,11 @@
         </section>
 
         <section class="ref-campaign-story" aria-labelledby="ref-story-title">
-          <div class="ref-story-mosaic">
-            <figure class="ref-story-photo ref-story-photo--road">
-              <img src="assets/images/lifestyle/rider-mt-hamilton-720.webp?v=20261323" srcset="assets/images/lifestyle/rider-mt-hamilton-720.webp?v=20261323 720w, assets/images/lifestyle/rider-mt-hamilton.webp?v=20261323 1400w" sizes="(max-width: 860px) 50vw, 28vw" width="1400" height="638" alt="" loading="lazy" decoding="async" />
-            </figure>
+          <div class="ref-story-mosaic" aria-hidden="true">
             <figure><img src="assets/images/details/collar-zip.webp?v=20261280" alt="" loading="lazy" /></figure>
+            <figure><img src="assets/images/details/raglan-mesh.webp?v=20261280" alt="" loading="lazy" /></figure>
             <figure><img src="assets/images/details/pocket-system.webp?v=20261280" alt="" loading="lazy" /></figure>
-            <figure class="ref-story-photo ref-story-photo--gravel">
-              <img src="assets/images/lifestyle/rider-gravel-720.webp?v=20261323" srcset="assets/images/lifestyle/rider-gravel-720.webp?v=20261323 720w, assets/images/lifestyle/rider-gravel.webp?v=20261323 1400w" sizes="(max-width: 860px) 50vw, 28vw" width="1400" height="788" alt="" loading="lazy" decoding="async" />
-            </figure>
-            <div class="ref-story-photo-credit">
-              <span>Photos</span>
-              <a href="https://commons.wikimedia.org/wiki/File:Mt_hamilton_road_cyclist.jpg" target="_blank" rel="noopener noreferrer">Sweetnsourbkr / PD</a>
-              <span aria-hidden="true">·</span>
-              <a href="https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D0%BB%D0%BE%D1%81%D0%B8%D0%BF%D0%B5%D0%B4%D0%B8%D1%81%D1%82_%D0%BD%D0%B0_%D0%B3%D1%80%D0%B0%D0%B2%D1%96%D0%B9%D0%BD%D0%BE%D0%BC%D1%83_%D0%B2%D0%B5%D0%BB%D0%BE%D1%81%D0%B8%D0%BF%D0%B5%D0%B4%D1%96.jpg" target="_blank" rel="license noopener noreferrer">Ivshyn / CC BY 4.0</a>
-            </div>
+            <figure><img src="assets/images/details/hem-gripper.webp?v=20261280" alt="" loading="lazy" /></figure>
           </div>
           <div class="ref-story-shade" aria-hidden="true"></div>
           <div class="ref-story-copy">
