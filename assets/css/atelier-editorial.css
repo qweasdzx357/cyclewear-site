@@ -2169,32 +2169,82 @@ body.is-reference-home .studio-page .button--acid {
   }
 }
 
-/* Client-supplied campaign photography -----------------------------------
- * The portrait crops sit on the existing diagonal detail grid so the section
- * gains human scale without changing the storefront structure or copy.
+
+/* Standalone rider gallery ------------------------------------------------
+ * A quiet two-frame field-note break between the product catalogue and the
+ * construction story. It remains separate from the four-frame detail mosaic.
  */
-.home-maap .ref-story-mosaic figure.ref-story-rider img {
+.home-maap .ref-ride-gallery {
+  display: grid;
+  width: min(1480px, calc(100% - 48px));
+  height: clamp(480px, 44vw, 650px);
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.72fr);
+  gap: 8px;
+  margin: 0 auto 28px;
+  overflow: hidden;
+  background: #0d2118;
+  box-shadow: var(--ref-shadow-deep);
+}
+
+.home-maap .ref-ride-gallery figure {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #0d2118;
+}
+
+.home-maap .ref-ride-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   filter: saturate(0.84) contrast(1.04) brightness(0.94);
-  object-position: center;
   transform: scale(1.01);
-  transition: filter 240ms ease, transform 520ms ease;
 }
 
-.home-maap .ref-story-mosaic figure.ref-story-rider--descent img {
-  object-position: 52% 48%;
+.home-maap .ref-ride-gallery__main img {
+  object-position: 50% 48%;
 }
 
-.home-maap .ref-story-mosaic figure.ref-story-rider--peloton img {
-  object-position: 52% 48%;
+.home-maap .ref-ride-gallery__secondary img {
+  object-position: 52% 46%;
 }
 
-.home-maap .ref-story-mosaic figure.ref-story-rider:hover img {
-  filter: saturate(0.94) contrast(1.04) brightness(0.98);
-  transform: scale(1.035);
+.home-maap .ref-ride-gallery figure::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgba(7, 22, 16, 0.18));
+  content: "";
+  pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .home-maap .ref-story-mosaic figure.ref-story-rider img {
-    transition: none;
+@media (max-width: 1080px) {
+  .home-maap .ref-ride-gallery {
+    width: calc(100% - 36px);
+    height: clamp(440px, 58vw, 590px);
+  }
+}
+
+@media (max-width: 860px) {
+  .home-maap .ref-ride-gallery {
+    width: calc(100% - 24px);
+    height: clamp(390px, 68vw, 520px);
+    grid-template-columns: minmax(0, 1.35fr) minmax(210px, 0.65fr);
+    margin-bottom: 18px;
+  }
+}
+
+@media (max-width: 620px) {
+  .home-maap .ref-ride-gallery {
+    width: calc(100% - 24px);
+    height: auto;
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .home-maap .ref-ride-gallery figure {
+    aspect-ratio: 4 / 3;
   }
 }
