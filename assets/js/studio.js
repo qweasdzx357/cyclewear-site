@@ -154,7 +154,7 @@
   }
 
   async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261311");
+    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261312");
     const maxEdge = 560;
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -225,10 +225,6 @@
                 <button type="button" data-view="side" data-i18n="studio.side"></button>
                 <button type="button" data-view="back" data-i18n="studio.back"></button>
               </div>
-              <div class="studio-mode-switch" role="group" aria-label="Preview mode">
-                <button type="button" data-preview-mode="photo">PHOTO REF <span>01</span></button>
-                <button type="button" class="is-active" data-preview-mode="3d">LIVE 3D <span>02</span></button>
-              </div>
               <span class="drag-hint" data-i18n="studio.rotate"></span>
             </div>
             <div class="studio-canvas" id="studio-canvas">
@@ -245,22 +241,6 @@
                 <div class="jersey-fallback__art" id="jersey-fallback-art"></div>
               </div>
               <div class="studio-webgl-error" id="studio-webgl-error" role="status" hidden></div>
-              <div class="studio-lookbook" id="studio-lookbook" aria-label="Product photo preview">
-                <div class="studio-lookbook__aura" aria-hidden="true"></div>
-                <div class="studio-lookbook__orbit" aria-hidden="true"></div>
-                <figure class="studio-lookbook__figure" id="studio-lookbook-figure">
-                  <img class="studio-lookbook__image" data-lookbook-view="front" src="assets/images/client/amber-front.webp?v=20261311" alt="Apex 竞赛骑行服正面商品图" decoding="async" />
-                  <img class="studio-lookbook__image is-active" data-lookbook-view="angle" src="assets/images/client/amber-angle.webp?v=20261311" alt="Apex 竞赛骑行服 3/4 商品图" decoding="async" />
-                  <img class="studio-lookbook__image" data-lookbook-view="back" src="assets/images/client/amber-back.webp?v=20261311" alt="Apex 竞赛骑行服背面商品图" decoding="async" />
-                </figure>
-                <div class="studio-lookbook__shadow" aria-hidden="true"></div>
-                <div class="studio-lookbook__caption">
-                  <span>APEX RACE / AMBER</span>
-                  <strong>商品级外观预览</strong>
-                  <small>拖动切换角度，修改设计自动进入实时 3D</small>
-                </div>
-                <div class="studio-lookbook__index">PHOTOREAL / 03</div>
-              </div>
               <div class="studio-stage-meta" aria-hidden="true">
                 <span>360° INSPECTION</span>
                 <span>4-WAY STRETCH</span>
@@ -555,6 +535,8 @@
       previewMode: "3d",
       introFrame: 0,
       introPlayed: false,
+      autoRotateFrame: 0,
+      autoRotateLast: 0,
     };
     let draftSize = "";
     let draftLayoutTarget = "logo";
@@ -1257,6 +1239,10 @@
     }
 
     function onRootClick(event) {
+      if (event.target.closest(".studio-layout, .studio-stage-card")) {
+        stopIntro();
+        stopAutoRotate();
+      }
       const studioSize = event.target.closest("[data-studio-size]");
       if (studioSize) {
         sizeSelect.value = studioSize.dataset.studioSize;
@@ -1747,6 +1733,33 @@
       }
     }
 
+    function stopAutoRotate() {
+      if (state.autoRotateFrame) {
+        window.cancelAnimationFrame(state.autoRotateFrame);
+        state.autoRotateFrame = 0;
+      }
+      state.autoRotateLast = 0;
+    }
+
+    function startAutoRotate() {
+      if (state.autoRotateFrame || !state.renderer || state.previewMode !== "3d") return;
+      state.autoRotateLast = performance.now();
+      const tick = (now) => {
+        if (state.previewMode !== "3d") {
+          state.autoRotateFrame = 0;
+          return;
+        }
+        const elapsed = Math.min(80, Math.max(0, now - state.autoRotateLast));
+        if (elapsed >= 34) {
+          state.rotationY += elapsed * 0.006;
+          state.autoRotateLast = now;
+          syncPreview();
+        }
+        state.autoRotateFrame = window.requestAnimationFrame(tick);
+      };
+      state.autoRotateFrame = window.requestAnimationFrame(tick);
+    }
+
     function playIntro() {
       if (
         !state.renderer ||
@@ -1754,6 +1767,7 @@
         state.previewMode !== "3d" ||
         window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
       ) {
+        startAutoRotate();
         return;
       }
       state.introPlayed = true;
@@ -1772,6 +1786,7 @@
         state.introFrame = 0;
         state.rotationY = startRotation;
         syncPreview();
+        startAutoRotate();
       };
       state.introFrame = window.requestAnimationFrame(tick);
     }
@@ -1815,6 +1830,7 @@
     function onPointerDown(event) {
       if (!state.renderer || event.target.closest(".studio-float-tools")) return;
       stopIntro();
+      stopAutoRotate();
       stopInertia();
       if (layoutDragMode) {
         const prefix = activeLayoutTarget === "logo" ? "logo" : "text";
@@ -1891,6 +1907,7 @@
 
     function onRange() {
       stopIntro();
+      stopAutoRotate();
       stopInertia();
       updateRotation(Number(range.value));
     }
@@ -1899,6 +1916,7 @@
     previewModeButtons.forEach((button) => {
       button.addEventListener("click", () => {
         stopIntro();
+        stopAutoRotate();
         state.previewMode = button.dataset.previewMode === "3d" ? "3d" : "photo";
         syncPreview();
       });
@@ -1949,7 +1967,7 @@
     $("#export-svg").addEventListener("click", downloadSvg);
     $("#production-sheet").addEventListener("click", openSheet);
     canvas.addEventListener("pointerdown", onPointerDown, { passive: false });
-    lookbook.addEventListener("pointerdown", (event) => {
+    lookbook?.addEventListener("pointerdown", (event) => {
       if (state.previewMode !== "photo" || event.target.closest(".studio-float-tools")) return;
       onPointerDown(event);
     }, { passive: false });
@@ -1998,6 +2016,7 @@
       destroy() {
         disposed = true;
         stopIntro();
+        stopAutoRotate();
         stopInertia();
         if (state.renderer) {
           state.renderer.destroy();
