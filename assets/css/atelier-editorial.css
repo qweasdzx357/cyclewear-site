@@ -130,6 +130,7 @@ body.is-reference-home .bag-button b {
 
 /* Homepage opening -------------------------------------------------------- */
 .home-maap .ref-hero {
+  --ref-hero-split: 39.5%;
   position: relative;
   display: grid;
   width: min(1480px, calc(100% - 48px));
@@ -143,10 +144,10 @@ body.is-reference-home .bag-button b {
   margin: 22px auto 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid rgba(15, 37, 28, 0.26);
+  border: 1px solid rgba(15, 37, 28, 0.3);
   background:
-    radial-gradient(circle at 76% 36%, rgba(199, 162, 95, 0.07), transparent 28rem),
-    linear-gradient(145deg, #1b4535 0%, var(--ref-forest) 46%, #102a20 100%);
+    radial-gradient(circle at 22% 24%, rgba(199, 162, 95, 0.13), transparent 23rem),
+    linear-gradient(145deg, #1d4938 0%, var(--ref-forest) 51%, #102a20 100%);
   color: var(--ref-cream);
   box-shadow: var(--ref-shadow-deep);
   isolation: isolate;
@@ -159,9 +160,9 @@ body.is-reference-home .bag-button b {
   bottom: 0;
   left: 0;
   display: block;
-  width: 47%;
+  width: 42%;
   background:
-    radial-gradient(circle at 20% 24%, rgba(199, 162, 95, 0.16), transparent 18rem),
+    radial-gradient(circle at 20% 24%, rgba(199, 162, 95, 0.22), transparent 18rem),
     radial-gradient(circle at 72% 82%, rgba(255, 255, 255, 0.045), transparent 19rem),
     linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 56%);
   content: "";
@@ -192,10 +193,10 @@ body.is-reference-home .bag-button b {
   bottom: 0;
   left: 0;
   display: block;
-  width: 44%;
-  background-image: linear-gradient(90deg, rgba(247, 244, 234, 0.055) 1px, transparent 1px);
+  width: 39.5%;
+  background-image: linear-gradient(90deg, rgba(247, 244, 234, 0.07) 1px, transparent 1px);
   background-size: calc(100% / 6) 100%;
-  opacity: 0.42;
+  opacity: 0.48;
   mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.38) 72%, transparent 100%);
   pointer-events: none;
 }
@@ -215,13 +216,17 @@ body.is-reference-home .bag-button b {
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(24px, 3.2vw, 48px);
-  border-bottom: 1px solid rgba(247, 244, 234, 0.14);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.018), transparent 42%);
-  color: rgba(247, 244, 234, 0.62);
+  border-bottom: 1px solid rgba(19, 25, 21, 0.11);
+  background: linear-gradient(90deg, rgba(8, 28, 19, 0.22) 0 var(--ref-hero-split), rgba(248, 244, 235, 0.94) var(--ref-hero-split) 100%);
+  color: rgba(247, 244, 234, 0.72);
   font-size: 8px;
   font-weight: 650;
   letter-spacing: 0.18em;
   line-height: 1;
+}
+
+.home-maap .ref-hero-topline span:last-child {
+  color: rgba(22, 58, 43, 0.63);
 }
 
 .home-maap .ref-hero-copy {
@@ -393,12 +398,12 @@ body.is-reference-home .bag-button b {
   opacity: 1;
   transform: none;
   background:
-    radial-gradient(circle at 50% 43%, rgba(255, 255, 255, 0.105), transparent 31%),
-    radial-gradient(circle at 52% 54%, rgba(199, 162, 95, 0.075), transparent 46%),
-    linear-gradient(155deg, #1c4736 0%, #17392c 52%, #10291f 100%);
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.92), transparent 34%),
+    radial-gradient(circle at 54% 63%, rgba(190, 143, 62, 0.09), transparent 43%),
+    linear-gradient(150deg, #f6f1e7 0%, #eee6d8 54%, #e6dac8 100%);
   box-shadow:
-    inset 1px 0 0 rgba(247, 244, 234, 0.08),
-    inset 0 0 110px rgba(2, 16, 9, 0.2);
+    inset 1px 0 0 rgba(16, 41, 29, 0.14),
+    inset 0 0 110px rgba(81, 61, 31, 0.045);
 }
 
 .home-maap .ref-hero-figure::before,
@@ -407,10 +412,10 @@ body.is-reference-home .bag-button b {
   z-index: 3;
   left: clamp(22px, 3vw, 42px);
   display: block;
-  border: 1px solid rgba(247, 244, 234, 0.22);
-  background: rgba(10, 30, 21, 0.46);
-  color: rgba(247, 244, 234, 0.84);
-  box-shadow: 0 10px 30px rgba(3, 15, 9, 0.12);
+  border: 1px solid rgba(16, 48, 34, 0.2);
+  background: rgba(251, 248, 240, 0.76);
+  color: rgba(16, 48, 34, 0.78);
+  box-shadow: 0 10px 28px rgba(71, 52, 24, 0.08);
   font-size: 8px;
   font-weight: 640;
   letter-spacing: 0.16em;
@@ -440,7 +445,7 @@ body.is-reference-home .bag-button b {
   padding: clamp(30px, 4.3vw, 62px) clamp(20px, 3.3vw, 48px) clamp(24px, 3vw, 42px);
   object-fit: contain;
   object-position: 50% 50%;
-  filter: drop-shadow(0 34px 34px rgba(0, 0, 0, 0.25)) saturate(0.97) contrast(1.035);
+  filter: drop-shadow(0 34px 30px rgba(96, 65, 22, 0.19)) saturate(0.98) contrast(1.035);
   opacity: 1;
   transform: scale(0.994);
   transition: transform 1.2s cubic-bezier(0.2, 0.64, 0.25, 1), filter 600ms ease;
@@ -449,8 +454,8 @@ body.is-reference-home .bag-button b {
 
 @media (hover: hover) {
   .home-maap .ref-hero-figure:hover img {
-    filter: drop-shadow(0 34px 34px rgba(0, 0, 0, 0.25)) saturate(1) contrast(1.035);
-    transform: scale(1.015);
+    filter: drop-shadow(0 40px 35px rgba(96, 65, 22, 0.23)) saturate(1.02) contrast(1.04);
+    transform: scale(1.018);
   }
 }
 
@@ -463,13 +468,13 @@ body.is-reference-home .bag-button b {
   display: grid;
   width: min(1320px, calc(100% - 64px));
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0 auto;
+  margin: 18px auto 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid rgba(19, 25, 21, 0.1);
-  border-top: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
-  box-shadow: 0 16px 45px rgba(19, 25, 21, 0.035);
+  border: 1px solid rgba(19, 25, 21, 0.11);
+  border-top: 2px solid var(--ref-amber);
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.96), rgba(247, 243, 234, 0.9));
+  box-shadow: 0 18px 48px rgba(19, 25, 21, 0.055);
   backdrop-filter: blur(12px) saturate(1.04);
 }
 
@@ -477,10 +482,10 @@ body.is-reference-home .bag-button b {
   position: relative;
   display: grid;
   min-width: 0;
-  min-height: 134px;
-  grid-template-columns: 34px minmax(0, 1fr);
-  gap: 16px;
-  padding: 31px 30px 30px 0;
+  min-height: 142px;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 17px;
+  padding: 34px 32px 32px 0;
   border-bottom: 1px solid rgba(19, 25, 21, 0.105);
   transition: background 220ms ease, padding 220ms ease;
 }
@@ -512,19 +517,25 @@ body.is-reference-home .bag-button b {
 }
 
 .home-maap .ref-value-band article > span {
-  padding-top: 2px;
-  color: var(--ref-amber);
-  font-size: 9px;
-  font-weight: 720;
-  letter-spacing: 0.14em;
+  display: inline-grid;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(199, 162, 95, 0.58);
+  border-radius: 50%;
+  color: #9a7539;
+  font-size: 8px;
+  font-weight: 740;
+  letter-spacing: 0.08em;
 }
 
 .home-maap .ref-value-band h2 {
   margin: 0;
   color: var(--ref-ink);
-  font-size: 15px;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
   line-height: 1.25;
 }
 
@@ -532,7 +543,7 @@ body.is-reference-home .bag-button b {
   margin-top: 7px;
   color: var(--ref-muted);
   font-size: 11.5px;
-  line-height: 1.65;
+  line-height: 1.68;
 }
 
 /* Real-time 3D campaign --------------------------------------------------- */
@@ -783,10 +794,32 @@ body.is-reference-home .bag-button b {
 /* Product catalogue ------------------------------------------------------- */
 .home-maap .ref-products {
   position: relative;
-  padding: 78px 0 86px;
+  padding: 82px 0 90px;
+  overflow: hidden;
   background:
-    radial-gradient(circle at 50% -8%, rgba(199, 162, 95, 0.075), transparent 28rem),
-    linear-gradient(180deg, #f8f5ee 0%, var(--ref-paper) 42%, #f2eee7 100%);
+    radial-gradient(circle at 50% -8%, rgba(199, 162, 95, 0.115), transparent 29rem),
+    radial-gradient(circle at 4% 54%, rgba(22, 58, 43, 0.035), transparent 21rem),
+    linear-gradient(180deg, #f8f5ee 0%, var(--ref-paper) 42%, #f1ece3 100%);
+}
+
+.home-maap .ref-products::before {
+  position: absolute;
+  top: 28px;
+  right: max(22px, calc((100vw - 1320px) / 2 - 30px));
+  color: transparent;
+  content: "02";
+  font-size: clamp(105px, 12vw, 184px);
+  font-weight: 720;
+  letter-spacing: -0.11em;
+  line-height: 1;
+  opacity: 0.22;
+  pointer-events: none;
+  -webkit-text-stroke: 1px rgba(22, 58, 43, 0.13);
+}
+
+.home-maap .ref-products > * {
+  position: relative;
+  z-index: 1;
 }
 
 .home-maap .ref-section-head--wide {
@@ -808,9 +841,9 @@ body.is-reference-home .bag-button b {
 .home-maap .ref-products h2 {
   margin: 0;
   color: var(--ref-ink);
-  font-size: clamp(34px, 3.5vw, 48px);
-  font-weight: 560;
-  letter-spacing: -0.052em;
+  font-size: clamp(40px, 4.2vw, 58px);
+  font-weight: 570;
+  letter-spacing: -0.06em;
   line-height: 1.08;
   text-transform: none;
 }
@@ -831,17 +864,37 @@ body.is-reference-home .bag-button b {
 .home-maap .ref-product-card {
   position: relative;
   min-width: 0;
-  padding: 7px 7px 0;
-  border: 1px solid rgba(19, 25, 21, 0.09);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(251, 248, 240, 0.38));
-  box-shadow: 0 1px 1px rgba(19, 25, 21, 0.025), 0 16px 38px rgba(19, 25, 21, 0.035);
+  padding: 8px 8px 0;
+  overflow: hidden;
+  border: 1px solid rgba(19, 25, 21, 0.12);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fffdf8, #f8f3e9);
+  box-shadow: 0 2px 2px rgba(19, 25, 21, 0.025), 0 18px 42px rgba(19, 25, 21, 0.06);
   transition: transform 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.home-maap .ref-product-card::after {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ref-amber), rgba(199, 162, 95, 0.24));
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @media (hover: hover) {
   .home-maap .ref-product-card:hover {
-    border-color: rgba(19, 25, 21, 0.14);
-    box-shadow: 0 1px 1px rgba(19, 25, 21, 0.035), 0 24px 54px rgba(19, 25, 21, 0.085);
+    border-color: rgba(19, 25, 21, 0.17);
+    box-shadow: 0 2px 2px rgba(19, 25, 21, 0.035), 0 28px 60px rgba(19, 25, 21, 0.11);
+  }
+
+  .home-maap .ref-product-card:hover::after {
+    transform: scaleX(1);
   }
 }
 
@@ -849,29 +902,29 @@ body.is-reference-home .bag-button b {
   position: relative;
   overflow: hidden;
   aspect-ratio: 4 / 5;
-  border: 1px solid rgba(21, 26, 22, 0.055);
+  border: 1px solid rgba(21, 26, 22, 0.065);
   background:
-    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.85), transparent 48%),
-    linear-gradient(155deg, #efebe3, #e5dfd4);
-  box-shadow: inset 0 0 70px rgba(33, 42, 34, 0.025);
+    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.9), transparent 46%),
+    linear-gradient(155deg, #f0e5cf, #ddcba9);
+  box-shadow: inset 0 0 70px rgba(74, 53, 23, 0.03);
 }
 
 .home-maap .ref-product-card--2 .ref-product-media {
   background:
-    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.82), transparent 49%),
-    linear-gradient(155deg, #e9eee8, #dce4db);
+    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.88), transparent 47%),
+    linear-gradient(155deg, #e2e9df, #cbd8cb);
 }
 
 .home-maap .ref-product-card--3 .ref-product-media {
   background:
-    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.78), transparent 49%),
-    linear-gradient(155deg, #ebebef, #dfdfe6);
+    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.86), transparent 47%),
+    linear-gradient(155deg, #e7e5ee, #d2d1df);
 }
 
 .home-maap .ref-product-media img {
-  width: 91%;
-  height: 91%;
-  filter: drop-shadow(0 24px 24px rgba(28, 34, 28, 0.08));
+  width: 92%;
+  height: 92%;
+  filter: drop-shadow(0 27px 25px rgba(28, 34, 28, 0.105));
   transition: transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 400ms ease;
 }
 
@@ -910,7 +963,7 @@ body.is-reference-home .bag-button b {
 }
 
 .home-maap .ref-product-copy {
-  padding: 16px 9px 22px;
+  padding: 17px 10px 22px;
   border-bottom: 0;
 }
 
@@ -925,9 +978,9 @@ body.is-reference-home .bag-button b {
 .home-maap .ref-product-copy h3 {
   margin-top: 7px;
   color: var(--ref-ink);
-  font-size: 18px;
-  font-weight: 570;
-  letter-spacing: -0.03em;
+  font-size: 19px;
+  font-weight: 590;
+  letter-spacing: -0.035em;
 }
 
 .home-maap .ref-product-copy strong {
@@ -943,9 +996,9 @@ body.is-reference-home .bag-button b {
 
 .home-maap .ref-products-foot {
   width: min(1320px, calc(100% - 64px));
-  margin-top: 0;
-  padding-top: 18px;
-  border: 0;
+  margin-top: 18px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(19, 25, 21, 0.12);
   color: #7f837c;
   font-size: 8px;
   font-weight: 650;
@@ -972,12 +1025,12 @@ body.is-reference-home .bag-button b {
   margin: 0 auto 28px;
   padding: clamp(58px, 7vw, 92px) clamp(32px, 5vw, 74px);
   overflow: hidden;
-  border: 1px solid rgba(29, 43, 33, 0.075);
+  border: 1px solid rgba(29, 43, 33, 0.1);
   background:
-    radial-gradient(circle at 92% 12%, rgba(199, 162, 95, 0.105), transparent 25rem),
-    linear-gradient(120deg, rgba(255, 255, 255, 0.34), transparent 47%),
-    linear-gradient(155deg, #ece6db, var(--ref-paper-deep));
-  box-shadow: var(--ref-shadow-soft);
+    radial-gradient(circle at 92% 12%, rgba(199, 162, 95, 0.16), transparent 25rem),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.42), transparent 47%),
+    linear-gradient(155deg, #ede7dc, #ded4c5);
+  box-shadow: 0 1px 1px rgba(18, 27, 21, 0.035), 0 26px 64px rgba(18, 27, 21, 0.075);
 }
 
 .home-maap .ref-craft::before {
@@ -993,7 +1046,7 @@ body.is-reference-home .bag-button b {
   min-height: clamp(500px, 43vw, 610px);
   grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.8fr);
   gap: 9px;
-  filter: drop-shadow(0 20px 26px rgba(35, 41, 34, 0.075));
+  filter: drop-shadow(0 24px 28px rgba(35, 41, 34, 0.11));
 }
 
 .home-maap .ref-craft-shot {
@@ -1111,10 +1164,11 @@ body.is-reference-home .bag-button b {
   margin: 0 auto 28px;
   padding: 42px 46px 38px;
   overflow: hidden;
-  border: 1px solid rgba(247, 244, 234, 0.1);
+  border: 1px solid rgba(247, 244, 234, 0.12);
+  border-top: 3px solid var(--ref-amber);
   background:
-    radial-gradient(circle at 82% 20%, rgba(199, 162, 95, 0.16), transparent 20rem),
-    linear-gradient(145deg, #1b4535, var(--ref-forest) 52%, #10291f);
+    radial-gradient(circle at 82% 20%, rgba(199, 162, 95, 0.21), transparent 20rem),
+    linear-gradient(145deg, #1d4938, var(--ref-forest) 52%, #10291f);
   color: var(--ref-cream);
   box-shadow: var(--ref-shadow-deep);
 }
@@ -1205,10 +1259,10 @@ body.is-reference-home .bag-button b {
 body.is-reference-home .site-footer {
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(247, 244, 234, 0.08);
+  border-top: 2px solid rgba(199, 162, 95, 0.82);
   background:
-    radial-gradient(circle at 15% 0%, rgba(199, 162, 95, 0.08), transparent 28rem),
-    linear-gradient(145deg, #10251b, #0b1d15 70%);
+    radial-gradient(circle at 15% 0%, rgba(199, 162, 95, 0.1), transparent 28rem),
+    linear-gradient(145deg, #11281d, #091b13 70%);
   color: var(--ref-cream);
 }
 
@@ -1691,6 +1745,8 @@ body.is-reference-home .studio-page .button--acid {
     grid-column: 1;
     grid-row: 1;
     padding-inline: 16px;
+    border-bottom-color: rgba(247, 244, 234, 0.11);
+    background: rgba(8, 28, 19, 0.2);
     font-size: 6.5px;
     letter-spacing: 0.13em;
   }
@@ -1706,7 +1762,10 @@ body.is-reference-home .studio-page .button--acid {
     grid-column: 1;
     grid-row: 2;
     padding: 0;
-    background: #183a2d;
+    background:
+      radial-gradient(circle at 50% 42%, #fffdf7, transparent 51%),
+      linear-gradient(150deg, #f2ecdf, #e4d8c5);
+    box-shadow: inset 0 -1px 0 rgba(16, 41, 29, 0.1), inset 0 0 80px rgba(81, 61, 31, 0.035);
   }
 
   .home-maap .ref-hero-figure::before {
@@ -1911,7 +1970,7 @@ body.is-reference-home .studio-page .button--acid {
   .home-maap .ref-craft {
     grid-template-columns: 1fr;
     gap: 32px;
-    padding: 34px 22px 38px;
+    padding: 36px 22px 40px;
   }
 
   .home-maap .ref-craft-gallery {
