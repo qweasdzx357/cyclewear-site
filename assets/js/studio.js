@@ -154,7 +154,7 @@
   }
 
   async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261306");
+    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261307");
     const maxEdge = 560;
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -213,7 +213,7 @@
         </div>
 
         <div class="studio-layout">
-          <section class="studio-stage-card reveal" aria-labelledby="studio-preview-title">
+          <section class="studio-stage-card reveal is-lookbook" aria-labelledby="studio-preview-title">
             <div class="studio-stage-top">
               <div class="studio-stage-title">
                 <span class="studio-atelier-mark"><i></i> VELOCE ATELIER</span>
@@ -224,6 +224,10 @@
                 <button type="button" data-view="angle">3/4</button>
                 <button type="button" data-view="side" data-i18n="studio.side"></button>
                 <button type="button" data-view="back" data-i18n="studio.back"></button>
+              </div>
+              <div class="studio-mode-switch" role="group" aria-label="Preview mode">
+                <button type="button" class="is-active" data-preview-mode="photo">PHOTO <span>01</span></button>
+                <button type="button" data-preview-mode="3d">LIVE 3D <span>02</span></button>
               </div>
               <span class="drag-hint" data-i18n="studio.rotate"></span>
             </div>
@@ -240,6 +244,22 @@
                 <div class="jersey-fallback__art" id="jersey-fallback-art"></div>
               </div>
               <div class="studio-webgl-error" id="studio-webgl-error" role="status" hidden></div>
+              <div class="studio-lookbook" id="studio-lookbook" aria-label="Product photo preview">
+                <div class="studio-lookbook__aura" aria-hidden="true"></div>
+                <div class="studio-lookbook__orbit" aria-hidden="true"></div>
+                <figure class="studio-lookbook__figure" id="studio-lookbook-figure">
+                  <img class="studio-lookbook__image" data-lookbook-view="front" src="assets/images/client/amber-front.webp?v=20261307" alt="Apex 竞赛骑行服正面商品图" decoding="async" />
+                  <img class="studio-lookbook__image is-active" data-lookbook-view="angle" src="assets/images/client/amber-angle.webp?v=20261307" alt="Apex 竞赛骑行服 3/4 商品图" decoding="async" />
+                  <img class="studio-lookbook__image" data-lookbook-view="back" src="assets/images/client/amber-back.webp?v=20261307" alt="Apex 竞赛骑行服背面商品图" decoding="async" />
+                </figure>
+                <div class="studio-lookbook__shadow" aria-hidden="true"></div>
+                <div class="studio-lookbook__caption">
+                  <span>APEX RACE / AMBER</span>
+                  <strong>商品级外观预览</strong>
+                  <small>拖动切换角度，修改设计自动进入实时 3D</small>
+                </div>
+                <div class="studio-lookbook__index">PHOTOREAL / 03</div>
+              </div>
               <div class="studio-stage-meta" aria-hidden="true">
                 <span>360° INSPECTION</span>
                 <span>4-WAY STRETCH</span>
@@ -531,6 +551,7 @@
       velocityY: 0,
       renderer: null,
       rendererDesignDirty: true,
+      previewMode: product.id === "apex-race" ? "photo" : "3d",
     };
     let draftSize = "";
     let draftLayoutTarget = "logo";
@@ -615,6 +636,9 @@
     const webglError = $("#studio-webgl-error");
     const rendererBadge = $("#studio-renderer-badge");
     const stageSub = $(".studio-stage-sub");
+    const lookbook = $("#studio-lookbook");
+    const lookbookViews = [...root.querySelectorAll("[data-lookbook-view]")];
+    const previewModeButtons = [...root.querySelectorAll("[data-preview-mode]")];
     const range = $("#rotation-range");
     const baseSelect = $("#studio-base-product");
     const panelColor = $("#panel-color");
@@ -721,19 +745,45 @@
 
     function syncStageState() {
       const hasRenderer = Boolean(state.renderer);
+      const photoMode = state.previewMode === "photo";
+      const canNavigate = hasRenderer || photoMode;
+      stageCard.classList.toggle("is-lookbook", photoMode);
       root.querySelectorAll("[data-view]").forEach((button) => {
-        button.disabled = !hasRenderer;
+        button.disabled = !canNavigate;
       });
       root.querySelectorAll("[data-rotate], [data-zoom], [data-reset-view]").forEach((button) => {
-        button.disabled = !hasRenderer;
+        button.disabled = !canNavigate;
       });
-      range.disabled = !hasRenderer;
-      if (hasRenderer) {
+      range.disabled = !canNavigate;
+      previewModeButtons.forEach((button) => {
+        const active = button.dataset.previewMode === state.previewMode;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      if (photoMode) {
+        rendererBadge.innerHTML = "<i></i> PHOTOREAL · APEX / AMBER";
+        stageSub.textContent = "商品照片预览 · 修改版型与配色时切换实时 3D";
+      } else if (hasRenderer) {
         rendererBadge.innerHTML = "<i></i> LIVE 3D · TAILORED KNIT";
         stageSub.textContent = t("studio.realtime");
       } else {
         stageSub.textContent = "2D FALLBACK · WEBGL UNAVAILABLE";
       }
+    }
+
+    function syncLookbook() {
+      if (!lookbook) return;
+      const normalized = normalizedRotation();
+      let activeView = "angle";
+      if (normalized < 14 || normalized > 346) activeView = "front";
+      else if (normalized > 138 && normalized < 222) activeView = "back";
+      lookbookViews.forEach((image) => {
+        image.classList.toggle("is-active", image.dataset.lookbookView === activeView);
+      });
+      const shortest = normalized > 180 ? normalized - 360 : normalized;
+      lookbook.style.setProperty("--look-shift", `${Math.max(-16, Math.min(16, shortest * 0.16))}px`);
+      lookbook.style.setProperty("--look-tilt", `${Math.max(-6, Math.min(6, -shortest * 0.035))}deg`);
+      lookbook.style.setProperty("--look-zoom", String(0.94 + state.zoom * 0.14));
     }
 
     function syncViewButtons() {
@@ -1063,6 +1113,7 @@
       range.value = String(normalizedRotation());
       syncViewButtons();
       syncStageState();
+      syncLookbook();
       textInput.value = state.design.text || "";
       textColor.value = state.design.textColor || "#ffffff";
       numberInput.value = state.design.number || "";
@@ -1176,6 +1227,7 @@
       });
       state.designId = saved.id;
       state.rendererDesignDirty = true;
+      state.previewMode = "3d";
       state.rotationY = 0;
       state.rotationX = -2;
       state.zoom = 0.78;
@@ -1803,6 +1855,42 @@
     }
 
     root.addEventListener("click", onRootClick);
+    previewModeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        state.previewMode = button.dataset.previewMode === "3d" ? "3d" : "photo";
+        syncPreview();
+      });
+    });
+    const editPreviewTargets = [
+      "#studio-base-product",
+      "#colorway-grid",
+      "#panel-tabs",
+      "#color-swatches",
+      "#panel-color",
+      "#pattern-grid",
+      "#studio-text",
+      "#studio-text-color",
+      "#studio-number",
+      "#studio-logo",
+      "#apply-client-artwork",
+      "#clear-logo",
+      "[data-fit-option]",
+      "[data-fabric-option]",
+      "[data-studio-size]",
+      "#ai-concepts",
+      ".layout-editor",
+    ].join(",");
+    ["pointerdown", "input", "change", "click"].forEach((eventName) => {
+      $(".studio-controls").addEventListener(
+        eventName,
+        (event) => {
+          if (state.previewMode !== "photo" || !event.target.closest(editPreviewTargets)) return;
+          state.previewMode = "3d";
+          syncPreview();
+        },
+        { passive: eventName === "pointerdown" },
+      );
+    });
     baseSelect.addEventListener("change", onBaseChange);
     panelColor.addEventListener("input", onColorInput);
     textInput.addEventListener("input", onTextInput);
@@ -1819,6 +1907,10 @@
     $("#export-svg").addEventListener("click", downloadSvg);
     $("#production-sheet").addEventListener("click", openSheet);
     canvas.addEventListener("pointerdown", onPointerDown, { passive: false });
+    lookbook.addEventListener("pointerdown", (event) => {
+      if (state.previewMode !== "photo" || event.target.closest(".studio-float-tools")) return;
+      onPointerDown(event);
+    }, { passive: false });
     window.addEventListener("pointermove", onPointerMove, { passive: false });
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);

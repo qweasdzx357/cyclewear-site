@@ -1972,7 +1972,8 @@ html[lang="zh-CN"] .studio-promo-copy .display-title {
   transform:
     translate3d(var(--look-shift), 0, 0)
     perspective(980px)
-    rotateY(var(--look-tilt));
+    rotateY(var(--look-tilt))
+    scale(var(--look-zoom, 1));
   transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform;
 }
