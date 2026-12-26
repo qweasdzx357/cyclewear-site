@@ -9,6 +9,7 @@
   const drawer = document.getElementById("cart-drawer");
   const backdrop = document.getElementById("drawer-backdrop");
   const toastEl = document.getElementById("toast");
+  const backToTop = document.getElementById("back-to-top");
   const announcement = document.getElementById("announcement-bar");
   let toastTimer = null;
   let backdropTimer = null;
@@ -18,7 +19,7 @@
   let homeAtelier = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261313";
+  const studioAssetVersion = "20261314";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -135,6 +136,40 @@
     };
   }
 
+  function attachImageStates(root) {
+    root.querySelectorAll("img").forEach((image) => {
+      if (image.dataset.imageState) return;
+      const finish = (state) => {
+        image.dataset.imageState = state;
+        image.classList.toggle("is-image-loaded", state === "loaded");
+        image.classList.toggle("is-image-error", state === "error");
+      };
+      image.addEventListener("load", () => finish("loaded"), { once: true });
+      image.addEventListener("error", () => finish("error"), { once: true });
+      if (image.complete) finish(image.naturalWidth > 0 ? "loaded" : "error");
+      else finish("loading");
+    });
+  }
+
+  function currentNavigationPath(path) {
+    if (path.startsWith("/product/") || path === "/cart" || path === "/order-confirmed") return "/shop";
+    return path;
+  }
+
+  function updateActiveNavigation(path) {
+    const activePath = currentNavigationPath(path);
+    document.querySelectorAll(".primary-nav a[href^='#/'], .footer-links a[href^='#/']").forEach((link) => {
+      const target = link.getAttribute("href").replace(/^#/, "").split("?")[0].replace(/\/+$/, "") || "/";
+      if (target === activePath) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function syncBackToTop() {
+    if (!backToTop) return;
+    backToTop.classList.toggle("is-visible", window.scrollY > Math.max(680, window.innerHeight * 0.9));
+  }
+
   function icon(name) {
     if (name === "bag") {
       return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>`;
@@ -157,7 +192,7 @@
     return "";
   }
 
-  function productCard(product) {
+  function productCard(product, index = 0) {
     const localized = localizeProduct(product);
     const studioAssets = {
       "apex-race": "assets/images/products/apex-studio.webp?v=20261280",
@@ -167,7 +202,7 @@
     const colorFields = ["base", "panel", "sleeve", "collar", "accent"]
       .map((key) => `<i style="--chip:${product.design[key]}"></i>`)
       .join("");
-    const visual = `<img class="product-photo product-photo--studio" src="${studioAssets[product.id]}" alt="" loading="lazy" decoding="async" />`;
+    const visual = `<img class="product-photo product-photo--studio" src="${studioAssets[product.id]}" alt="" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}" decoding="async" />`;
     return `
       <article class="product-card product-card--${esc(product.id)} reveal">
         <a class="product-visual" href="#/product/${esc(product.id)}" aria-label="${esc(localized.name)}">
@@ -201,6 +236,7 @@
 
   function renderChrome() {
     announcement.innerHTML = `<div class="announcement-track"><span>${esc(t("announcement"))}</span></div>`;
+    if (backToTop) i18n.apply(backToTop);
     const totals = store.cartTotals();
     const langOptions = Object.entries(i18n.languages)
       .map(
@@ -1600,6 +1636,7 @@
       ? list.map(productCard).join("")
       : `<div class="empty-state"><h2 data-i18n="shop.empty"></h2></div>`;
     i18n.apply(grid);
+    attachImageStates(grid);
     document.querySelectorAll("#shop-filters button").forEach((button) => {
       const isActive = button.dataset.category === shopState.category;
       button.classList.toggle("is-active", isActive);
@@ -1856,7 +1893,8 @@
                 class="about-art-render"
                 src="assets/images/products/about-studio.webp?v=20261280"
                 alt=""
-                loading="lazy"
+                loading="eager"
+                fetchpriority="high"
                 decoding="async"
               />
             </div>
@@ -2125,10 +2163,14 @@
     app.onclick = null;
     app.innerHTML = html;
     i18n.apply(app);
+    attachImageStates(app);
+    updateActiveNavigation(path);
+    document.body.dataset.route = path === "/" ? "home" : path.slice(1).split("/")[0];
     if (localState) restoreFormState(app, localState.forms);
     updatePageMeta(path, product, legalPage);
     closeMenu();
     window.scrollTo({ top: 0, behavior: "auto" });
+    syncBackToTop();
     if (path === "/studio" && !window.VeloceStudio) {
       ensureStudioAssets()
         .then(() => {
@@ -2674,7 +2716,10 @@
     }
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeCart();
+    if (event.key === "Escape") {
+      closeCart();
+      closeMenu();
+    }
   });
   document.addEventListener("veloce:store", () => {
     updateCartCount();
@@ -2686,7 +2731,15 @@
     renderRoute();
   });
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 860) closeMenu();
+    closeMenu();
+    syncBackToTop();
+  });
+  window.addEventListener("scroll", syncBackToTop, { passive: true });
+  backToTop?.addEventListener("click", () => {
+    const reduceMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    app.focus({ preventScroll: true });
   });
 
   if (

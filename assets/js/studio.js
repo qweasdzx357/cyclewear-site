@@ -154,7 +154,7 @@
   }
 
   async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261313");
+    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261314");
     const maxEdge = 560;
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -287,9 +287,18 @@
             </div>
           </section>
 
+          <nav class="studio-mobile-nav" aria-label="Customization sections" data-i18n-aria="studio.mobileNavAria">
+            <button type="button" class="is-active" data-studio-jump="design"><span>01</span><b data-i18n="studio.panels"></b></button>
+            <button type="button" data-studio-jump="pattern"><span>02</span><b data-i18n="studio.pattern"></b></button>
+            <button type="button" data-studio-jump="branding"><span>03</span><b data-i18n="studio.branding"></b></button>
+            <button type="button" data-studio-jump="saved"><span>04</span><b data-i18n="studio.savedDesigns"></b></button>
+            <button type="button" data-studio-jump="ai"><span>05</span><b data-i18n="studio.ai"></b></button>
+            <button type="button" data-studio-jump="team"><span>06</span><b data-i18n="team.title"></b></button>
+          </nav>
+
           <aside class="studio-controls reveal" aria-label="Customization controls" data-i18n-aria="studio.controlsAria">
             <div class="studio-controls-scroll">
-            <section class="control-block">
+            <section class="control-block" data-studio-block="design">
               <div class="control-heading">
                 <span class="step-dot">01</span>
                 <label for="studio-base-product" data-i18n="studio.panels"></label>
@@ -344,7 +353,7 @@
               </div>
             </section>
 
-            <section class="control-block">
+            <section class="control-block" data-studio-block="pattern">
               <div class="control-heading">
                 <span class="step-dot">02</span>
                 <span data-i18n="studio.pattern"></span>
@@ -352,7 +361,7 @@
               <div class="pattern-grid" id="pattern-grid">${patternButtons}</div>
             </section>
 
-            <section class="control-block">
+            <section class="control-block" data-studio-block="branding">
               <div class="control-heading">
                 <span class="step-dot">03</span>
                 <span data-i18n="studio.branding"></span>
@@ -427,7 +436,7 @@
               </div>
             </section>
 
-            <section class="control-block">
+            <section class="control-block" data-studio-block="saved">
               <div class="control-heading">
                 <span class="step-dot">04</span>
                 <label for="saved-design-select" data-i18n="studio.savedDesigns"></label>
@@ -439,7 +448,7 @@
               </div>
             </section>
 
-            <section class="control-block control-block--ai">
+            <section class="control-block control-block--ai" data-studio-block="ai">
               <div>
                 <span class="ai-kicker">VELOCE LAB / AI</span>
                 <h3 data-i18n="studio.ai"></h3>
@@ -454,7 +463,7 @@
               <div class="ai-concepts" id="ai-concepts" hidden></div>
             </section>
 
-            <section class="control-block control-block--team" id="team-builder">
+            <section class="control-block control-block--team" id="team-builder" data-studio-block="team">
               <div class="team-heading">
                 <span class="ai-kicker">VELOCE TEAM / BATCH</span>
                 <h3 data-i18n="team.title"></h3>
@@ -509,6 +518,84 @@
       </section>`;
   }
 
+  function setupStudioNavigator(root) {
+    const nav = root.querySelector(".studio-mobile-nav");
+    if (!nav) return () => {};
+    const buttons = [...nav.querySelectorAll("[data-studio-jump]")];
+    const targets = new Map(
+      [...root.querySelectorAll("[data-studio-block]")].map((target) => [
+        target.dataset.studioBlock,
+        target,
+      ]),
+    );
+    let frame = 0;
+    let activeKey = "";
+
+    function setActive(key) {
+      if (!key || key === activeKey) return;
+      activeKey = key;
+      buttons.forEach((button) => {
+        const active = button.dataset.studioJump === key;
+        button.classList.toggle("is-active", active);
+        if (active) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+      const activeButton = nav.querySelector(".is-active");
+      if (activeButton && nav.scrollWidth > nav.clientWidth) {
+        const left = activeButton.offsetLeft - (nav.clientWidth - activeButton.offsetWidth) / 2;
+        nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+      }
+    }
+
+    function syncActive() {
+      frame = 0;
+      const threshold = nav.getBoundingClientRect().bottom + 64;
+      let nextKey = "design";
+      targets.forEach((target, key) => {
+        if (target.getBoundingClientRect().top <= threshold) nextKey = key;
+      });
+      setActive(nextKey);
+    }
+
+    function onScroll() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(syncActive);
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.studioJump;
+        const target = targets.get(key);
+        if (!target) return;
+        setActive(key);
+        const reduceMotion =
+          window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const stage = root.querySelector(".studio-stage-card");
+        const header = document.querySelector(".site-header");
+        const offset =
+          (header?.getBoundingClientRect().height || 0) +
+          (stage?.getBoundingClientRect().height || 0) +
+          nav.getBoundingClientRect().height +
+          24;
+        const top = window.scrollY + target.getBoundingClientRect().top - offset;
+        window.scrollTo({
+          top: Math.max(0, top),
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+      });
+    });
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    setActive("design");
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }
+
   function mount(root, options) {
     unmount();
     const data = window.VeloceData;
@@ -540,6 +627,7 @@
     };
     let draftSize = "";
     let draftLayoutTarget = "logo";
+    let destroyStudioNavigator = () => {};
     if (draft) {
       const sourceDesign =
         draft.design && typeof draft.design === "object" ? draft.design : {};
@@ -2023,6 +2111,7 @@
           state.renderer = null;
         }
         root.removeEventListener("click", onRootClick);
+        destroyStudioNavigator();
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
         window.removeEventListener("pointercancel", onPointerUp);
@@ -2034,6 +2123,7 @@
     renderTeamBuilder();
     renderSavedDesigns(state.designId || "");
     refreshAiHealth();
+    destroyStudioNavigator = setupStudioNavigator(root);
   }
 
   function unmount() {

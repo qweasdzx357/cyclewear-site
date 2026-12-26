@@ -11,8 +11,17 @@
   }
 
   function staticallyHostedWithoutBackend() {
+    if (typeof config.apiBase === "string" && config.apiBase.trim()) return false;
     const host = window.location.hostname;
-    return !config.apiBase && (host.endsWith(".github.io") || host.endsWith(".pages.dev") || host.endsWith(".vercel.app"));
+    const localStaticPreview =
+      ["127.0.0.1", "localhost"].includes(host) && window.location.port !== "4180";
+    return (
+      localStaticPreview ||
+      window.location.protocol === "file:" ||
+      host.endsWith(".github.io") ||
+      host.endsWith(".pages.dev") ||
+      host.endsWith(".vercel.app")
+    );
   }
 
   async function request(path, options = {}) {
