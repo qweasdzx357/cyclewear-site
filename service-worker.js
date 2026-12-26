@@ -1,4 +1,4 @@
-const CACHE_NAME = "veloce-shell-v20261312";
+const CACHE_NAME = "veloce-shell-v20261313";
 const CORE_ASSETS = [
   "./",
   "./index.html",
