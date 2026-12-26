@@ -18,7 +18,7 @@
   let homeAtelier = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261307";
+  const studioAssetVersion = "20261310";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",

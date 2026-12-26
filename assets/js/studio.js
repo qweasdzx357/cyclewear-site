@@ -154,7 +154,7 @@
   }
 
   async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261307");
+    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261310");
     const maxEdge = 560;
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -213,7 +213,7 @@
         </div>
 
         <div class="studio-layout">
-          <section class="studio-stage-card reveal is-lookbook" aria-labelledby="studio-preview-title">
+          <section class="studio-stage-card reveal" aria-labelledby="studio-preview-title">
             <div class="studio-stage-top">
               <div class="studio-stage-title">
                 <span class="studio-atelier-mark"><i></i> VELOCE ATELIER</span>
@@ -226,8 +226,8 @@
                 <button type="button" data-view="back" data-i18n="studio.back"></button>
               </div>
               <div class="studio-mode-switch" role="group" aria-label="Preview mode">
-                <button type="button" class="is-active" data-preview-mode="photo">PHOTO <span>01</span></button>
-                <button type="button" data-preview-mode="3d">LIVE 3D <span>02</span></button>
+                <button type="button" data-preview-mode="photo">PHOTO REF <span>01</span></button>
+                <button type="button" class="is-active" data-preview-mode="3d">LIVE 3D <span>02</span></button>
               </div>
               <span class="drag-hint" data-i18n="studio.rotate"></span>
             </div>
@@ -248,9 +248,9 @@
                 <div class="studio-lookbook__aura" aria-hidden="true"></div>
                 <div class="studio-lookbook__orbit" aria-hidden="true"></div>
                 <figure class="studio-lookbook__figure" id="studio-lookbook-figure">
-                  <img class="studio-lookbook__image" data-lookbook-view="front" src="assets/images/client/amber-front.webp?v=20261307" alt="Apex 竞赛骑行服正面商品图" decoding="async" />
-                  <img class="studio-lookbook__image is-active" data-lookbook-view="angle" src="assets/images/client/amber-angle.webp?v=20261307" alt="Apex 竞赛骑行服 3/4 商品图" decoding="async" />
-                  <img class="studio-lookbook__image" data-lookbook-view="back" src="assets/images/client/amber-back.webp?v=20261307" alt="Apex 竞赛骑行服背面商品图" decoding="async" />
+                  <img class="studio-lookbook__image" data-lookbook-view="front" src="assets/images/client/amber-front.webp?v=20261310" alt="Apex 竞赛骑行服正面商品图" decoding="async" />
+                  <img class="studio-lookbook__image is-active" data-lookbook-view="angle" src="assets/images/client/amber-angle.webp?v=20261310" alt="Apex 竞赛骑行服 3/4 商品图" decoding="async" />
+                  <img class="studio-lookbook__image" data-lookbook-view="back" src="assets/images/client/amber-back.webp?v=20261310" alt="Apex 竞赛骑行服背面商品图" decoding="async" />
                 </figure>
                 <div class="studio-lookbook__shadow" aria-hidden="true"></div>
                 <div class="studio-lookbook__caption">
@@ -544,14 +544,14 @@
       activePanel: "base",
       rotationY: 26,
       rotationX: -3,
-      zoom: 0.78,
+      zoom: 1.06,
       drag: null,
       inertiaFrame: 0,
       velocityX: 0,
       velocityY: 0,
       renderer: null,
       rendererDesignDirty: true,
-      previewMode: product.id === "apex-race" ? "photo" : "3d",
+      previewMode: "3d",
     };
     let draftSize = "";
     let draftLayoutTarget = "logo";
@@ -762,7 +762,7 @@
       });
       if (photoMode) {
         rendererBadge.innerHTML = "<i></i> PHOTOREAL · APEX / AMBER";
-        stageSub.textContent = "商品照片预览 · 修改版型与配色时切换实时 3D";
+        stageSub.textContent = "商品照片参考 · 点击 LIVE 3D 查看可旋转模型";
       } else if (hasRenderer) {
         rendererBadge.innerHTML = "<i></i> LIVE 3D · TAILORED KNIT";
         stageSub.textContent = t("studio.realtime");
@@ -1230,7 +1230,7 @@
       state.previewMode = "3d";
       state.rotationY = 0;
       state.rotationX = -2;
-      state.zoom = 0.78;
+      state.zoom = 1.06;
       baseSelect.value = savedProduct.id;
       if (saved.size && Array.from(sizeSelect.options).some((option) => option.value === saved.size)) {
         sizeSelect.value = saved.size;
@@ -1380,7 +1380,7 @@
       if (event.target.closest("[data-reset-view]")) {
         state.rotationY = 0;
         state.rotationX = -2;
-        state.zoom = 0.78;
+        state.zoom = 1.06;
         setView("front");
       }
     }
@@ -1397,7 +1397,7 @@
       state.rendererDesignDirty = true;
       state.rotationY = 26;
       state.rotationX = -3;
-      state.zoom = 0.78;
+      state.zoom = 1.06;
       syncPreview();
       renderTeamBuilder();
     }
@@ -1469,7 +1469,7 @@
         state.designId = "";
         state.rotationY = showToast ? 0 : 26;
         state.rotationX = -3;
-        state.zoom = 0.78;
+        state.zoom = 1.06;
         state.rendererDesignDirty = true;
         syncPreview();
         if (showToast) window.VeloceApp.toast(t("studio.artworkApplied"));

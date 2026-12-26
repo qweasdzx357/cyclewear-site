@@ -250,8 +250,8 @@
     // around the upper arm. The previous outwardly bowed curve made short
     // puff sleeves; this quieter centre line reads as cut-and-sewn knit.
     const p0 = [side * 0.370, 0.720, -0.008];
-    const p1 = [side * 0.610, 0.500, -0.022];
-    const p2 = [side * 0.700, -0.085, -0.044];
+    const p1 = [side * 0.585, 0.495, -0.018];
+    const p2 = [side * 0.690, 0.100, -0.030];
     const center = quadratic(p0, p1, p2, t);
     const tangent = normalizeVector(quadraticDerivative(p0, p1, p2, t));
     const across = normalizeVector([side * -tangent[1], side * tangent[0], 0]);
@@ -265,10 +265,10 @@
 
   function sleeveRadius(t) {
     return profile(t, [
-      [-0.14, 0.078],
-      [-0.04, 0.094],
-      [0.04, 0.112],
-      [0.16, 0.125],
+      [-0.14, 0.102],
+      [-0.04, 0.128],
+      [0.04, 0.140],
+      [0.16, 0.137],
       [0.34, 0.128],
       [0.54, 0.122],
       [0.72, 0.115],
@@ -602,7 +602,7 @@
       y: 0.973 - 0.028 * cosine,
       // Match the structured zip collar in the product photography while
       // keeping the centre-front notch open for the slider.
-      height: 0.116 + 0.004 * cosine - 0.018 * frontDip,
+      height: 0.106 + 0.004 * cosine - 0.016 * frontDip,
     };
   }
 
@@ -617,8 +617,8 @@
         const phi = mix(COLLAR_GAP, TAU - COLLAR_GAP, u);
         const base = collarBase(phi);
         const roll = Math.sin(v * Math.PI);
-        const rx = mix(0.2150, 0.1950, v) + roll * 0.0018;
-        const rz = mix(0.1450, 0.1300, v) + roll * 0.0013;
+        const rx = mix(0.1760, 0.1590, v) + roll * 0.0018;
+        const rz = mix(0.1190, 0.1060, v) + roll * 0.0013;
         return [
           rx * Math.sin(phi),
           base.y + base.height * v - roll * 0.0007,
@@ -636,9 +636,9 @@
       const base = collarBase(phi);
       points.push(
         new THREE.Vector3(
-          0.1950 * Math.sin(phi),
+          0.1590 * Math.sin(phi),
           base.y + base.height + 0.0007,
-          0.1300 * Math.cos(phi),
+          0.1060 * Math.cos(phi),
         ),
       );
     }
@@ -655,8 +655,8 @@
       (v, u) => {
         const phi = mix(COLLAR_GAP, TAU - COLLAR_GAP, u);
         const base = collarBase(phi);
-        const rx = mix(0.1950, 0.2100, v);
-        const rz = mix(0.1300, 0.1420, v);
+        const rx = mix(0.1590, 0.1720, v);
+        const rz = mix(0.1060, 0.1160, v);
         return [
           rx * Math.sin(phi),
           base.y + base.height - v * (base.height + 0.015),
@@ -1113,7 +1113,7 @@
     clothGradient.addColorStop(0, "rgba(255,255,255,.060)");
     clothGradient.addColorStop(0.44, "rgba(255,255,255,0)");
     clothGradient.addColorStop(0.78, "rgba(0,0,0,.022)");
-    clothGradient.addColorStop(1, "rgba(0,0,0,.20)");
+    clothGradient.addColorStop(1, "rgba(0,0,0,.10)");
     context.fillStyle = clothGradient;
     context.fillRect(0, 0, W, H);
 
@@ -1135,10 +1135,10 @@
     }
 
     const sideShade = context.createLinearGradient(0, 0, W, 0);
-    sideShade.addColorStop(0, "rgba(0,0,0,.30)");
+    sideShade.addColorStop(0, "rgba(0,0,0,.16)");
     sideShade.addColorStop(0.10, "rgba(0,0,0,.018)");
     sideShade.addColorStop(0.90, "rgba(0,0,0,.018)");
-    sideShade.addColorStop(1, "rgba(0,0,0,.30)");
+    sideShade.addColorStop(1, "rgba(0,0,0,.16)");
     context.fillStyle = sideShade;
     context.fillRect(0, 0, W, H);
 
@@ -1301,7 +1301,7 @@
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.16;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -1557,7 +1557,7 @@
 
     // Inset dark planes give the collar and open hem the depth of a true
     // ghost-mannequin garment without placing a visible torso form inside.
-    const neckWell = new THREE.Mesh(new THREE.CircleGeometry(0.220, 64), openingMaterial);
+    const neckWell = new THREE.Mesh(new THREE.CircleGeometry(0.176, 64), openingMaterial);
     neckWell.rotation.x = -Math.PI / 2;
     neckWell.scale.y = 0.76;
     neckWell.position.set(0, TOP_Y - 0.045, 0);
@@ -1653,7 +1653,7 @@
       const base = collarBase(phi);
       collarJoin.push(
         surfaceLift(
-          [0.2150 * Math.sin(phi), base.y + 0.004, 0.1450 * Math.cos(phi)],
+          [0.1760 * Math.sin(phi), base.y + 0.004, 0.1190 * Math.cos(phi)],
           [Math.sin(phi), 0, Math.cos(phi)],
           0.0012,
         ),
@@ -1663,9 +1663,9 @@
 
     // Studio lighting: warm key, cool fill, hard rim and a generated HDR-style
     // softbox environment for natural cloth highlights.
-    const hemi = new THREE.HemisphereLight(0xf3f6ff, 0x181615, 0.19);
+    const hemi = new THREE.HemisphereLight(0xf3f6ff, 0x29231c, 0.72);
     scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xfff7e8, 2.62);
+    const key = new THREE.DirectionalLight(0xfff7e8, 1.72);
     key.position.set(-4.8, 4.4, 3.1);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -1678,15 +1678,15 @@
     key.shadow.bias = -0.00035;
     key.shadow.normalBias = 0.018;
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xb9d5ff, 0.21);
+    const fill = new THREE.DirectionalLight(0xd7e6ff, 0.42);
     fill.position.set(3.8, 1.1, 2.5);
     scene.add(fill);
-    const rim = new THREE.SpotLight(0xfff4e4, 27, 13, Math.PI * 0.23, 0.72, 1.4);
+    const rim = new THREE.SpotLight(0xfff4e4, 20, 13, Math.PI * 0.23, 0.72, 1.4);
     rim.position.set(-2.6, 1.8, -3.4);
     rim.target.position.set(0, 0.1, 0);
     scene.add(rim);
     scene.add(rim.target);
-    const top = new THREE.SpotLight(0xffffff, 4.6, 12, Math.PI * 0.24, 0.78, 1.5);
+    const top = new THREE.SpotLight(0xffffff, 3.4, 12, Math.PI * 0.24, 0.78, 1.5);
     top.position.set(0.5, 4.4, 0.7);
     top.target.position.set(0, 0.2, 0);
     scene.add(top);
@@ -1755,7 +1755,7 @@
     let logoToken = 0;
     let rotationY = 0;
     let rotationX = -2;
-    let zoom = 1.18;
+    let zoom = 1.06;
     let raf = 0;
     let destroyed = false;
     let contextLost = false;
@@ -1876,7 +1876,7 @@
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       const distance = camera.aspect < 0.82 ? 5.02 : camera.aspect < 1.25 ? 4.68 : 4.38;
-      camera.position.set(0, 0.36, distance);
+      camera.position.set(0, 0.56, distance);
       camera.lookAt(0, -0.030, 0);
       camera.updateProjectionMatrix();
       return camera.aspect;
