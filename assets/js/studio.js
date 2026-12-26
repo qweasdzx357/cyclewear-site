@@ -154,7 +154,7 @@
   }
 
   async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261317");
+    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261318");
     const maxEdge = 560;
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");

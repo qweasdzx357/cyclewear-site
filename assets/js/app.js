@@ -19,7 +19,7 @@
   let homeAtelier = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261317";
+  const studioAssetVersion = "20261318";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -2386,7 +2386,7 @@
     if (typeof renderer.setStaging === "function") renderer.setStaging(false);
     let yaw = 18;
     let pitch = -3;
-    const zoom = 1.08;
+    const zoom = 1.2;
     let dragging = false;
     let drag = null;
     const session = { renderer, frame: 0, observer: null, active: true };

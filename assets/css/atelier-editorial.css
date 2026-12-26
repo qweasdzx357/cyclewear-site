@@ -433,7 +433,7 @@ body.is-reference-home .bag-button b {
 .home-maap .ref-hero-jersey.studio-promo-jersey {
   position: absolute;
   z-index: 2;
-  inset: clamp(62px, 8.5vh, 92px) clamp(16px, 3.2vw, 46px) clamp(54px, 7vh, 78px);
+  inset: clamp(46px, 6.5vh, 68px) clamp(10px, 2.6vw, 36px) clamp(40px, 5vh, 54px);
   pointer-events: auto;
   transform: rotate(-2deg) scale(0.94);
   transform-origin: 50% 52%;
@@ -1707,8 +1707,8 @@ body.is-reference-home .studio-page .button--acid {
   }
 
   .home-maap .ref-hero-jersey.studio-promo-jersey {
-    inset: 47px 7px 34px;
-    transform: rotate(-1.4deg) scale(0.97);
+    inset: 40px 3px 25px;
+    transform: rotate(-1.4deg) scale(0.98);
   }
 
   .home-maap .ref-hero-jersey.studio-promo-jersey.is-dragging {
