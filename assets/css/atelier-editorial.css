@@ -7,20 +7,25 @@
  */
 
 body.is-reference-home {
-  --ref-paper: #f3f0e9;
-  --ref-paper-deep: #e7e1d5;
-  --ref-forest: #17382b;
-  --ref-forest-deep: #10251c;
-  --ref-ink: #151a16;
-  --ref-muted: #676c64;
-  --ref-line: rgba(21, 26, 22, 0.15);
-  --ref-amber: #c9a15c;
-  --ref-cream: #f7f4ea;
+  --ref-paper: #f4f1ea;
+  --ref-paper-deep: #e8e2d7;
+  --ref-forest: #163a2b;
+  --ref-forest-deep: #0d241a;
+  --ref-ink: #131915;
+  --ref-muted: #656b63;
+  --ref-line: rgba(19, 25, 21, 0.14);
+  --ref-amber: #c7a25f;
+  --ref-cream: #fbf8ef;
+  --ref-shadow-soft: 0 1px 1px rgba(18, 27, 21, 0.03), 0 18px 50px rgba(18, 27, 21, 0.055);
+  --ref-shadow-deep: 0 1px 1px rgba(11, 23, 17, 0.12), 0 30px 80px rgba(11, 23, 17, 0.16);
   background:
-    radial-gradient(circle at 8% 12%, rgba(201, 161, 92, 0.05), transparent 25rem),
-    var(--ref-paper);
+    radial-gradient(circle at 9% 7%, rgba(199, 162, 95, 0.075), transparent 28rem),
+    radial-gradient(circle at 92% 25%, rgba(22, 58, 43, 0.035), transparent 34rem),
+    linear-gradient(180deg, #f7f4ed 0%, var(--ref-paper) 42%, #f1ede5 100%);
   color: var(--ref-ink);
   font-family: "Avenir Next", "SF Pro Display", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
 }
 
 body.is-reference-home ::selection {
@@ -51,10 +56,10 @@ body.is-reference-home .announcement-track span {
 }
 
 body.is-reference-home .site-header {
-  border-bottom: 1px solid rgba(21, 26, 22, 0.11);
-  background: rgba(243, 240, 233, 0.94);
-  box-shadow: 0 8px 30px rgba(25, 31, 26, 0.025);
-  backdrop-filter: blur(18px) saturate(1.08);
+  border-bottom: 1px solid rgba(19, 25, 21, 0.095);
+  background: linear-gradient(180deg, rgba(249, 247, 241, 0.97), rgba(244, 241, 234, 0.91));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 14px 38px rgba(25, 31, 26, 0.045);
+  backdrop-filter: blur(20px) saturate(1.12);
 }
 
 body.is-reference-home .header-inner {
@@ -138,9 +143,12 @@ body.is-reference-home .bag-button b {
   margin: 22px auto 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid rgba(15, 37, 28, 0.18);
-  background: var(--ref-forest);
+  border: 1px solid rgba(15, 37, 28, 0.26);
+  background:
+    radial-gradient(circle at 76% 36%, rgba(199, 162, 95, 0.07), transparent 28rem),
+    linear-gradient(145deg, #1b4535 0%, var(--ref-forest) 46%, #102a20 100%);
   color: var(--ref-cream);
+  box-shadow: var(--ref-shadow-deep);
   isolation: isolate;
 }
 
@@ -151,10 +159,11 @@ body.is-reference-home .bag-button b {
   bottom: 0;
   left: 0;
   display: block;
-  width: 42%;
+  width: 47%;
   background:
-    radial-gradient(circle at 22% 26%, rgba(201, 161, 92, 0.13), transparent 17rem),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.025), transparent 52%);
+    radial-gradient(circle at 20% 24%, rgba(199, 162, 95, 0.16), transparent 18rem),
+    radial-gradient(circle at 72% 82%, rgba(255, 255, 255, 0.045), transparent 19rem),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 56%);
   content: "";
   pointer-events: none;
 }
@@ -171,9 +180,9 @@ body.is-reference-home .bag-button b {
   font-weight: 700;
   letter-spacing: -0.12em;
   line-height: 1;
-  opacity: 0.11;
+  opacity: 0.085;
   pointer-events: none;
-  -webkit-text-stroke: 1px rgba(247, 244, 234, 0.52);
+  -webkit-text-stroke: 1px rgba(247, 244, 234, 0.48);
 }
 
 .home-maap .ref-hero-grid {
@@ -186,7 +195,8 @@ body.is-reference-home .bag-button b {
   width: 44%;
   background-image: linear-gradient(90deg, rgba(247, 244, 234, 0.055) 1px, transparent 1px);
   background-size: calc(100% / 6) 100%;
-  opacity: 0.65;
+  opacity: 0.42;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.38) 72%, transparent 100%);
   pointer-events: none;
 }
 
@@ -205,8 +215,9 @@ body.is-reference-home .bag-button b {
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(24px, 3.2vw, 48px);
-  border-bottom: 1px solid rgba(247, 244, 234, 0.13);
-  color: rgba(247, 244, 234, 0.58);
+  border-bottom: 1px solid rgba(247, 244, 234, 0.14);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.018), transparent 42%);
+  color: rgba(247, 244, 234, 0.62);
   font-size: 8px;
   font-weight: 650;
   letter-spacing: 0.18em;
@@ -255,9 +266,10 @@ body.is-reference-home .bag-button b {
   color: var(--ref-cream);
   font-family: "Avenir Next", "SF Pro Display", "Helvetica Neue", "PingFang SC", sans-serif;
   font-size: clamp(48px, 5.1vw, 76px);
-  font-weight: 590;
-  letter-spacing: -0.065em;
-  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1.045;
+  text-shadow: 0 2px 24px rgba(5, 17, 11, 0.16);
   text-wrap: balance;
 }
 
@@ -280,8 +292,8 @@ body.is-reference-home .bag-button b {
 .home-maap .ref-hero-lede {
   max-width: 46ch;
   margin-top: 24px;
-  color: rgba(247, 244, 234, 0.68);
-  font-size: 13px;
+  color: rgba(247, 244, 234, 0.72);
+  font-size: 13.5px;
   font-weight: 430;
   letter-spacing: 0;
   line-height: 1.72;
@@ -294,7 +306,7 @@ body.is-reference-home .bag-button b {
   align-items: flex-start;
   gap: 9px;
   margin-top: 14px;
-  color: rgba(247, 244, 234, 0.48);
+  color: rgba(247, 244, 234, 0.52);
   font-size: 10px;
   font-weight: 470;
   letter-spacing: 0.025em;
@@ -335,15 +347,19 @@ body.is-reference-home .bag-button b {
 
 .home-maap .ref-hero-actions .ref-pill:first-child {
   padding: 0 23px;
-  border: 1px solid var(--ref-cream);
-  background: var(--ref-cream);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, #fffdf7, var(--ref-cream));
   color: var(--ref-forest-deep);
+  box-shadow: 0 8px 24px rgba(4, 16, 10, 0.16);
+  transition: border-color 220ms ease, background 220ms ease, box-shadow 220ms ease, transform 220ms ease;
 }
 
 .home-maap .ref-hero-actions .ref-pill:first-child:hover {
   border-color: var(--ref-amber);
   background: var(--ref-amber);
   color: var(--ref-forest-deep);
+  box-shadow: 0 10px 30px rgba(4, 16, 10, 0.22);
+  transform: translateY(-1px);
 }
 
 .home-maap .ref-hero-actions .ref-pill:last-child {
@@ -376,7 +392,13 @@ body.is-reference-home .bag-button b {
   overflow: hidden;
   opacity: 1;
   transform: none;
-  background: #183a2d;
+  background:
+    radial-gradient(circle at 50% 43%, rgba(255, 255, 255, 0.105), transparent 31%),
+    radial-gradient(circle at 52% 54%, rgba(199, 162, 95, 0.075), transparent 46%),
+    linear-gradient(155deg, #1c4736 0%, #17392c 52%, #10291f 100%);
+  box-shadow:
+    inset 1px 0 0 rgba(247, 244, 234, 0.08),
+    inset 0 0 110px rgba(2, 16, 9, 0.2);
 }
 
 .home-maap .ref-hero-figure::before,
@@ -386,8 +408,9 @@ body.is-reference-home .bag-button b {
   left: clamp(22px, 3vw, 42px);
   display: block;
   border: 1px solid rgba(247, 244, 234, 0.22);
-  background: rgba(16, 37, 28, 0.36);
-  color: rgba(247, 244, 234, 0.79);
+  background: rgba(10, 30, 21, 0.46);
+  color: rgba(247, 244, 234, 0.84);
+  box-shadow: 0 10px 30px rgba(3, 15, 9, 0.12);
   font-size: 8px;
   font-weight: 640;
   letter-spacing: 0.16em;
@@ -417,9 +440,9 @@ body.is-reference-home .bag-button b {
   padding: clamp(30px, 4.3vw, 62px) clamp(20px, 3.3vw, 48px) clamp(24px, 3vw, 42px);
   object-fit: contain;
   object-position: 50% 50%;
-  filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.22)) saturate(0.95) contrast(1.025);
+  filter: drop-shadow(0 34px 34px rgba(0, 0, 0, 0.25)) saturate(0.97) contrast(1.035);
   opacity: 1;
-  transform: scale(0.99);
+  transform: scale(0.994);
   transition: transform 1.2s cubic-bezier(0.2, 0.64, 0.25, 1), filter 600ms ease;
   mix-blend-mode: normal;
 }
@@ -442,8 +465,12 @@ body.is-reference-home .bag-button b {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 auto;
   padding: 0;
-  border: 0;
-  background: transparent;
+  overflow: hidden;
+  border: 1px solid rgba(19, 25, 21, 0.1);
+  border-top: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
+  box-shadow: 0 16px 45px rgba(19, 25, 21, 0.035);
+  backdrop-filter: blur(12px) saturate(1.04);
 }
 
 .home-maap .ref-value-band article {
@@ -454,7 +481,7 @@ body.is-reference-home .bag-button b {
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 16px;
   padding: 31px 30px 30px 0;
-  border-bottom: 1px solid var(--ref-line);
+  border-bottom: 1px solid rgba(19, 25, 21, 0.105);
   transition: background 220ms ease, padding 220ms ease;
 }
 
@@ -475,8 +502,12 @@ body.is-reference-home .bag-button b {
 }
 
 @media (hover: hover) {
+  .home-maap .ref-value-band article:hover {
+    background: rgba(255, 255, 255, 0.36);
+  }
+
   .home-maap .ref-value-band article:hover::before {
-    background: var(--ref-amber);
+    background: linear-gradient(90deg, var(--ref-amber), rgba(199, 162, 95, 0.18));
   }
 }
 
@@ -753,7 +784,9 @@ body.is-reference-home .bag-button b {
 .home-maap .ref-products {
   position: relative;
   padding: 78px 0 86px;
-  background: var(--ref-paper);
+  background:
+    radial-gradient(circle at 50% -8%, rgba(199, 162, 95, 0.075), transparent 28rem),
+    linear-gradient(180deg, #f8f5ee 0%, var(--ref-paper) 42%, #f2eee7 100%);
 }
 
 .home-maap .ref-section-head--wide {
@@ -796,29 +829,43 @@ body.is-reference-home .bag-button b {
 }
 
 .home-maap .ref-product-card {
+  position: relative;
   min-width: 0;
+  padding: 7px 7px 0;
+  border: 1px solid rgba(19, 25, 21, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(251, 248, 240, 0.38));
+  box-shadow: 0 1px 1px rgba(19, 25, 21, 0.025), 0 16px 38px rgba(19, 25, 21, 0.035);
+  transition: transform 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+@media (hover: hover) {
+  .home-maap .ref-product-card:hover {
+    border-color: rgba(19, 25, 21, 0.14);
+    box-shadow: 0 1px 1px rgba(19, 25, 21, 0.035), 0 24px 54px rgba(19, 25, 21, 0.085);
+  }
 }
 
 .home-maap .ref-product-media {
   position: relative;
   overflow: hidden;
   aspect-ratio: 4 / 5;
-  border: 1px solid rgba(21, 26, 22, 0.08);
+  border: 1px solid rgba(21, 26, 22, 0.055);
   background:
-    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.78), transparent 52%),
-    #e9e5dc;
+    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.85), transparent 48%),
+    linear-gradient(155deg, #efebe3, #e5dfd4);
+  box-shadow: inset 0 0 70px rgba(33, 42, 34, 0.025);
 }
 
 .home-maap .ref-product-card--2 .ref-product-media {
   background:
-    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.76), transparent 52%),
-    #e0e6de;
+    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.82), transparent 49%),
+    linear-gradient(155deg, #e9eee8, #dce4db);
 }
 
 .home-maap .ref-product-card--3 .ref-product-media {
   background:
-    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.7), transparent 52%),
-    #e3e3e8;
+    radial-gradient(circle at 50% 31%, rgba(255, 255, 255, 0.78), transparent 49%),
+    linear-gradient(155deg, #ebebef, #dfdfe6);
 }
 
 .home-maap .ref-product-media img {
@@ -863,8 +910,8 @@ body.is-reference-home .bag-button b {
 }
 
 .home-maap .ref-product-copy {
-  padding: 16px 1px 24px;
-  border-bottom: 1px solid var(--ref-line);
+  padding: 16px 9px 22px;
+  border-bottom: 0;
 }
 
 .home-maap .ref-product-copy > p {
@@ -921,17 +968,32 @@ body.is-reference-home .bag-button b {
   grid-template-columns: minmax(0, 1.28fr) minmax(340px, 0.72fr);
   gap: clamp(44px, 6vw, 94px);
   align-items: center;
+  position: relative;
   margin: 0 auto 28px;
   padding: clamp(58px, 7vw, 92px) clamp(32px, 5vw, 74px);
+  overflow: hidden;
+  border: 1px solid rgba(29, 43, 33, 0.075);
   background:
-    linear-gradient(120deg, rgba(255, 255, 255, 0.15), transparent 45%),
-    var(--ref-paper-deep);
+    radial-gradient(circle at 92% 12%, rgba(199, 162, 95, 0.105), transparent 25rem),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.34), transparent 47%),
+    linear-gradient(155deg, #ece6db, var(--ref-paper-deep));
+  box-shadow: var(--ref-shadow-soft);
+}
+
+.home-maap .ref-craft::before {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(25, 52, 38, 0.065);
+  content: "";
+  pointer-events: none;
 }
 
 .home-maap .ref-craft-gallery {
+  position: relative;
   min-height: clamp(500px, 43vw, 610px);
   grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.8fr);
   gap: 9px;
+  filter: drop-shadow(0 20px 26px rgba(35, 41, 34, 0.075));
 }
 
 .home-maap .ref-craft-shot {
@@ -940,7 +1002,15 @@ body.is-reference-home .bag-button b {
 }
 
 .home-maap .ref-craft-shot img {
-  filter: saturate(0.86) contrast(1.03);
+  filter: saturate(0.86) contrast(1.035);
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 500ms ease;
+}
+
+@media (hover: hover) {
+  .home-maap .ref-craft-shot:hover img {
+    filter: saturate(0.92) contrast(1.04);
+    transform: scale(1.018);
+  }
 }
 
 .home-maap .ref-craft-kicker {
@@ -1007,9 +1077,13 @@ body.is-reference-home .bag-button b {
 }
 
 .home-maap .ref-campaign-story {
+  position: relative;
   width: min(1480px, calc(100% - 48px));
   min-height: 690px;
   margin: 0 auto 28px;
+  overflow: hidden;
+  border: 1px solid rgba(247, 244, 234, 0.09);
+  box-shadow: var(--ref-shadow-deep);
 }
 
 .home-maap .ref-story-mosaic {
@@ -1017,7 +1091,7 @@ body.is-reference-home .bag-button b {
 }
 
 .home-maap .ref-story-shade {
-  background: linear-gradient(90deg, rgba(8, 21, 15, 0.9) 0%, rgba(8, 21, 15, 0.52) 48%, rgba(8, 21, 15, 0.08) 82%);
+  background: linear-gradient(90deg, rgba(8, 21, 15, 0.92) 0%, rgba(8, 21, 15, 0.56) 48%, rgba(8, 21, 15, 0.06) 82%);
 }
 
 .home-maap .ref-story-copy h2 {
@@ -1037,9 +1111,12 @@ body.is-reference-home .bag-button b {
   margin: 0 auto 28px;
   padding: 42px 46px 38px;
   overflow: hidden;
-  border: 0;
-  background: var(--ref-forest);
+  border: 1px solid rgba(247, 244, 234, 0.1);
+  background:
+    radial-gradient(circle at 82% 20%, rgba(199, 162, 95, 0.16), transparent 20rem),
+    linear-gradient(145deg, #1b4535, var(--ref-forest) 52%, #10291f);
   color: var(--ref-cream);
+  box-shadow: var(--ref-shadow-deep);
 }
 
 .home-maap .ref-newsletter::after {
@@ -1128,8 +1205,10 @@ body.is-reference-home .bag-button b {
 body.is-reference-home .site-footer {
   position: relative;
   overflow: hidden;
-  border-top: 0;
-  background: #0d1d16;
+  border-top: 1px solid rgba(247, 244, 234, 0.08);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(199, 162, 95, 0.08), transparent 28rem),
+    linear-gradient(145deg, #10251b, #0b1d15 70%);
   color: var(--ref-cream);
 }
 
@@ -1332,6 +1411,10 @@ body.is-reference-home .shop-page .product-grid {
 body.is-reference-home .shop-page .product-visual {
   overflow: hidden;
   border: 1px solid rgba(21, 26, 22, 0.07);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.76), transparent 52%),
+    var(--ref-paper-deep);
+  box-shadow: 0 14px 34px rgba(19, 25, 21, 0.05);
 }
 
 body.is-reference-home .shop-page .product-visual img {
@@ -1373,6 +1456,10 @@ body.is-reference-home .product-page .product-detail-grid {
 body.is-reference-home .product-page .product-detail-stage {
   overflow: hidden;
   border: 1px solid rgba(21, 26, 22, 0.08);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.78), transparent 52%),
+    var(--ref-paper-deep);
+  box-shadow: 0 18px 48px rgba(19, 25, 21, 0.07);
 }
 
 body.is-reference-home .product-page .product-detail-copy {
