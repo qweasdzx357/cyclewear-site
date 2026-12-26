@@ -19,7 +19,7 @@
   let homeAtelier = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261315";
+  const studioAssetVersion = "20261316";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1386,8 +1386,12 @@
           <div class="ref-hero-grid" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
-          <figure class="ref-hero-figure" aria-hidden="true">
-            <img src="assets/images/products/about-studio.webp?v=20261280" alt="" fetchpriority="high" decoding="async" />
+          <figure class="ref-hero-figure ref-hero-figure--live" aria-label="Live 3D cycling jersey, drag to rotate">
+            <div class="studio-promo-jersey ref-hero-jersey">
+              <img class="studio-promo-render" src="assets/images/products/atelier-studio.webp?v=20261280" alt="" fetchpriority="high" decoding="async" />
+              <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
+            </div>
+            <span class="studio-promo-tag ref-hero-live-tag">LIVE 3D · DRAG TO ROTATE</span>
           </figure>
           <div class="ref-hero-topline">
             <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
@@ -1479,37 +1483,6 @@
           </div>
         </section>
 
-        <section class="ref-live" id="ref-live-lab" aria-labelledby="ref-live-title">
-          <div class="ref-live-glow" aria-hidden="true"></div>
-          <div class="ref-live-word" aria-hidden="true">ATELIER</div>
-          <header class="ref-live-topline">
-            <span data-i18n="home.studioKicker"></span>
-            <span>LIVE 3D / DRAG TO ROTATE</span>
-          </header>
-          <div class="ref-live-stage">
-            <div class="studio-promo-jersey ref-live-jersey">
-              <img class="studio-promo-render" src="assets/images/products/atelier-studio.webp?v=20261280" alt="" loading="lazy" decoding="async" />
-              <canvas class="studio-promo-canvas" id="home-atelier-canvas" role="img" aria-label="Live 3D cycling jersey sample, drag to rotate" data-i18n-aria="home.atelierCanvasAlt"></canvas>
-            </div>
-            <span class="studio-promo-tag ref-live-tag">LIVE 3D · DRAG TO ROTATE</span>
-          </div>
-          <div class="ref-live-copy">
-            <div>
-              <p class="ref-overline">VELOCE ATELIER / LIVE MODEL</p>
-              <h2 id="ref-live-title" data-i18n="home.studioTitle"></h2>
-              <p data-i18n="home.studioBody"></p>
-            </div>
-            <div class="ref-live-actions">
-              <a class="ref-pill ref-pill--white" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
-              <a class="ref-text-link" href="#/studio"><span data-i18n="home.detailCta"></span>${icon("arrow")}</a>
-            </div>
-          </div>
-          <div class="ref-live-notes">
-            <span><b>01</b> <span data-i18n="home.studioBullet1"></span></span>
-            <span><b>02</b> <span data-i18n="home.studioBullet2"></span></span>
-            <span><b>03</b> <span data-i18n="home.studioBullet3"></span></span>
-          </div>
-        </section>
 
         <section class="ref-products" aria-labelledby="ref-products-title">
           <header class="ref-section-head ref-section-head--wide">
@@ -2180,6 +2153,16 @@
           const boot = app.querySelector(".studio-boot");
           if (boot) boot.innerHTML = `<p>${esc(t("studio.loadError"))}</p>`;
         });
+    } else if (path === "/" && !window.VeloceJersey3D) {
+      attachRoute(path, route, app, localState);
+      ensureStudioAssets()
+        .then(() => {
+          if (normalizedPath() === "/") renderRoute();
+        })
+        .catch(() => {
+          const tag = app.querySelector(".ref-hero-live-tag");
+          if (tag) tag.textContent = "ATELIER RENDER · OPEN STUDIO";
+        });
     } else {
       attachRoute(path, route, app, localState);
     }
@@ -2376,8 +2359,11 @@
     const stage = root.querySelector(".studio-promo-jersey");
     const tag = root.querySelector(".studio-promo-tag");
     if (!canvas || !stage) return;
+    if (!window.VeloceJersey3D) {
+      if (tag) tag.textContent = "LIVE 3D · LOADING";
+      return;
+    }
     const supported =
-      window.VeloceJersey3D &&
       typeof window.VeloceJersey3D.create === "function" &&
       typeof window.VeloceJersey3D.isSupported === "function" &&
       window.VeloceJersey3D.isSupported();
