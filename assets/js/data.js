@@ -29,9 +29,15 @@
         collar: "#eda01a",
         accent: "#c94735",
         pattern: "solid",
-        text: "ALLEZ",
+        text: "",
         textColor: "#fffaf0",
-        logo: "",
+        logo: "assets/images/client/artwork-apex-bike-clean.webp",
+        clientArtwork: true,
+        logoView: "front",
+        logoX: 0.02,
+        logoY: -0.03,
+        logoScale: 1.12,
+        logoRotation: 0,
         view: "front",
         number: "",
       },
@@ -340,10 +346,10 @@
   }
 
   function safeLogo(value) {
-    return typeof value === "string" &&
-      /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+$/i.test(value)
-      ? value
-      : "";
+    if (typeof value !== "string") return "";
+    const bundled = /^assets\/images\/client\/[a-z0-9._-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(value);
+    const uploaded = /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+$/i.test(value);
+    return bundled || uploaded ? value : "";
   }
 
   function jerseySvg(design = {}, options = {}) {

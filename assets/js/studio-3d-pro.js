@@ -13,9 +13,9 @@
   // tailored topology, but use a longer torso, narrower chest and a shallower
   // body depth so the garment reads as an athletic jersey instead of a broad,
   // boxy torso from every angle.
-  const MODEL_SCALE_X = 0.92;
-  const MODEL_SCALE_Y = 0.90;
-  const MODEL_SCALE_Z = 0.92;
+  const MODEL_SCALE_X = 0.88;
+  const MODEL_SCALE_Y = 1.02;
+  const MODEL_SCALE_Z = 0.84;
   const SIZE_GRADES = {
     XS: { x: 0.935, y: 0.955, z: 0.94 },
     S: { x: 0.968, y: 0.98, z: 0.97 },
@@ -92,10 +92,10 @@
   }
 
   function safeLogo(value) {
-    return typeof value === "string" &&
-      /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+$/i.test(value)
-      ? value
-      : "";
+    if (typeof value !== "string") return "";
+    const bundled = /^assets\/images\/client\/[a-z0-9._-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(value);
+    const uploaded = /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+$/i.test(value);
+    return bundled || uploaded ? value : "";
   }
 
   function safeNumber(value, min, max, fallback) {
@@ -155,34 +155,34 @@
     [0.072, 0.365],
     [0.097, 0.416],
     [0.128, 0.452],
-    [0.165, 0.477],
-    [0.205, 0.489],
-    [0.252, 0.495],
-    [0.315, 0.489],
-    [0.390, 0.472],
-    [0.470, 0.450],
-    [0.560, 0.433],
-    [0.660, 0.420],
-    [0.760, 0.413],
-    [0.850, 0.416],
-    [0.930, 0.423],
-    [1, 0.434],
+    [0.165, 0.482],
+    [0.205, 0.500],
+    [0.252, 0.506],
+    [0.315, 0.492],
+    [0.390, 0.432],
+    [0.470, 0.394],
+    [0.560, 0.377],
+    [0.660, 0.371],
+    [0.760, 0.379],
+    [0.850, 0.392],
+    [0.930, 0.414],
+    [1, 0.430],
   ];
 
   const torsoDepth = [
     [0, 0.118],
     [0.015, 0.150],
     [0.045, 0.205],
-    [0.090, 0.252],
-    [0.150, 0.286],
-    [0.235, 0.305],
-    [0.330, 0.303],
-    [0.450, 0.282],
-    [0.580, 0.258],
-    [0.710, 0.241],
-    [0.820, 0.237],
-    [0.920, 0.245],
-    [1, 0.252],
+    [0.090, 0.232],
+    [0.150, 0.261],
+    [0.235, 0.280],
+    [0.330, 0.274],
+    [0.450, 0.249],
+    [0.580, 0.226],
+    [0.710, 0.211],
+    [0.820, 0.207],
+    [0.920, 0.219],
+    [1, 0.232],
   ];
 
   function torsoSurface(t, phi) {
@@ -250,9 +250,9 @@
     // A race-cut sleeve leaves the shoulder on a diagonal and wraps forward
     // around the upper arm. The previous outwardly bowed curve made short
     // puff sleeves; this quieter centre line reads as cut-and-sewn knit.
-    const p0 = [side * 0.391, 0.645, -0.008];
-    const p1 = [side * 0.545, 0.545, -0.020];
-    const p2 = [side * 0.603, -0.010, -0.042];
+    const p0 = [side * 0.405, 0.655, -0.008];
+    const p1 = [side * 0.615, 0.520, -0.022];
+    const p2 = [side * 0.700, 0.030, -0.044];
     const center = quadratic(p0, p1, p2, t);
     const tangent = normalizeVector(quadraticDerivative(p0, p1, p2, t));
     const across = normalizeVector([side * -tangent[1], side * tangent[0], 0]);
@@ -266,15 +266,15 @@
 
   function sleeveRadius(t) {
     return profile(t, [
-      [-0.14, 0.070],
-      [-0.04, 0.079],
-      [0.04, 0.088],
-      [0.16, 0.097],
-      [0.34, 0.099],
-      [0.54, 0.097],
-      [0.72, 0.094],
-      [0.88, 0.090],
-      [1, 0.086],
+      [-0.14, 0.072],
+      [-0.04, 0.084],
+      [0.04, 0.099],
+      [0.16, 0.112],
+      [0.34, 0.114],
+      [0.54, 0.110],
+      [0.72, 0.106],
+      [0.88, 0.103],
+      [1, 0.100],
     ]);
   }
 
@@ -601,10 +601,9 @@
     const frontDip = Math.pow(Math.max(0, cosine), 6);
     return {
       y: 0.973 - 0.028 * cosine,
-      // A low, shaped club collar: the centre front opens for the zipper while
-      // the sides remain close to the neck. Less stand height removes the
-      // bottle-neck silhouette and reads as sewn knit rather than a tube.
-      height: 0.052 + 0.003 * cosine - 0.010 * frontDip,
+      // Match the structured zip collar in the product photography while
+      // keeping the centre-front notch open for the slider.
+      height: 0.116 + 0.004 * cosine - 0.018 * frontDip,
     };
   }
 
@@ -619,8 +618,8 @@
         const phi = mix(COLLAR_GAP, TAU - COLLAR_GAP, u);
         const base = collarBase(phi);
         const roll = Math.sin(v * Math.PI);
-        const rx = mix(0.1650, 0.1510, v) + roll * 0.0018;
-        const rz = mix(0.1135, 0.1025, v) + roll * 0.0013;
+        const rx = mix(0.1820, 0.1660, v) + roll * 0.0018;
+        const rz = mix(0.1240, 0.1120, v) + roll * 0.0013;
         return [
           rx * Math.sin(phi),
           base.y + base.height * v - roll * 0.0007,
@@ -638,9 +637,9 @@
       const base = collarBase(phi);
       points.push(
         new THREE.Vector3(
-          0.1510 * Math.sin(phi),
+          0.1660 * Math.sin(phi),
           base.y + base.height + 0.0007,
-          0.1025 * Math.cos(phi),
+          0.1120 * Math.cos(phi),
         ),
       );
     }
@@ -657,8 +656,8 @@
       (v, u) => {
         const phi = mix(COLLAR_GAP, TAU - COLLAR_GAP, u);
         const base = collarBase(phi);
-        const rx = mix(0.1490, 0.1620, v);
-        const rz = mix(0.1005, 0.1100, v);
+        const rx = mix(0.1640, 0.1780, v);
+        const rz = mix(0.1100, 0.1205, v);
         return [
           rx * Math.sin(phi),
           base.y + base.height - v * (base.height + 0.015),
@@ -800,9 +799,9 @@
       (v, u) => {
         const t = mix(0.010, 0.948, v);
         const center = torsoSurface(t, 0).position;
-        const x = mix(-0.0048, 0.0048, u);
+        const x = mix(-0.0082, 0.0082, u);
         const edgeLift = Math.abs(x) * 0.12;
-        return [x, center[1], center[2] + 0.007 + edgeLift];
+        return [x, center[1], center[2] + 0.011 + edgeLift];
       },
       (v, u) => [u, v],
     );
@@ -1303,7 +1302,7 @@
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 0.98;
+    renderer.toneMappingExposure = 1.06;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -1460,12 +1459,12 @@
       side: THREE.DoubleSide,
     });
     const tapeMaterial = new THREE.MeshStandardMaterial({
-      color: 0x8a6c3a,
+      color: 0x5d3b18,
       roughness: 0.88,
       metalness: 0.0,
     });
     const toothMaterial = new THREE.MeshStandardMaterial({
-      color: 0x6e6657,
+      color: 0x45433c,
       roughness: 0.48,
       metalness: 0.56,
       envMapIntensity: 0.72,
@@ -1545,7 +1544,7 @@
         const surface = torsoSurface(0.748, phi);
         topSeam.push(surfaceLift(surface.position, surface.outward, 0.012));
       }
-      modeled.add(makeCurveTube(topSeam, 0.00155, seamMaterial));
+      modeled.add(makeCurveTube(topSeam, 0.0019, seamMaterial));
       if (pocketIndex < 2) {
         const divider = [];
         const phi = pocketIndex === 0 ? Math.PI - 0.078 : Math.PI + 0.078;
@@ -1553,13 +1552,13 @@
           const surface = torsoSurface(mix(0.748, 0.920, index / 8), phi);
           divider.push(surfaceLift(surface.position, surface.outward, 0.0125));
         }
-        modeled.add(makeCurveTube(divider, 0.00135, seamMaterial));
+        modeled.add(makeCurveTube(divider, 0.00175, seamMaterial));
       }
     });
 
     // Inset dark planes give the collar and open hem the depth of a true
     // ghost-mannequin garment without placing a visible torso form inside.
-    const neckWell = new THREE.Mesh(new THREE.CircleGeometry(0.174, 64), openingMaterial);
+    const neckWell = new THREE.Mesh(new THREE.CircleGeometry(0.190, 64), openingMaterial);
     neckWell.rotation.x = -Math.PI / 2;
     neckWell.scale.y = 0.76;
     neckWell.position.set(0, TOP_Y - 0.045, 0);
@@ -1582,7 +1581,7 @@
     for (let index = 0; index < toothCount; index += 1) {
       const t = mix(0.018, 0.942, index / (toothCount - 1));
       const center = torsoSurface(t, 0).position;
-      dummy.position.set(index % 2 ? 0.0014 : -0.0014, center[1], center[2] + 0.0088);
+      dummy.position.set(index % 2 ? 0.0018 : -0.0018, center[1], center[2] + 0.0115);
       dummy.rotation.z = index % 2 ? 0.06 : -0.06;
       dummy.updateMatrix();
       teeth.setMatrixAt(index, dummy.matrix);
@@ -1596,7 +1595,7 @@
       toothMaterial,
     );
     const pullerCenter = torsoSurface(0.067, 0).position;
-    puller.position.set(0, pullerCenter[1], pullerCenter[2] + 0.0135);
+    puller.position.set(0, pullerCenter[1], pullerCenter[2] + 0.0165);
     puller.castShadow = true;
     modeled.add(puller);
     const pullerHole = new THREE.Mesh(
@@ -1604,7 +1603,7 @@
       toothMaterial,
     );
     pullerHole.scale.setScalar(0.72);
-    pullerHole.position.set(0, pullerCenter[1] - 0.006, pullerCenter[2] + 0.018);
+    pullerHole.position.set(0, pullerCenter[1] - 0.006, pullerCenter[2] + 0.021);
     pullerHole.castShadow = true;
     modeled.add(pullerHole);
 
@@ -1655,7 +1654,7 @@
       const base = collarBase(phi);
       collarJoin.push(
         surfaceLift(
-          [0.1650 * Math.sin(phi), base.y + 0.004, 0.1135 * Math.cos(phi)],
+          [0.1820 * Math.sin(phi), base.y + 0.004, 0.1240 * Math.cos(phi)],
           [Math.sin(phi), 0, Math.cos(phi)],
           0.0012,
         ),
@@ -1724,7 +1723,7 @@
       new THREE.CylinderGeometry(0.838, 0.854, 0.018, 128, 1),
       stageMaterial,
     );
-    plinth.position.y = -0.767;
+    plinth.position.y = -1.080;
     plinth.receiveShadow = true;
     plinth.castShadow = false;
     staging.add(plinth);
@@ -1734,7 +1733,7 @@
       new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.42, transparent: true }),
     );
     shadowFloor.rotation.x = -Math.PI / 2;
-    shadowFloor.position.y = -0.755;
+    shadowFloor.position.y = -1.068;
     shadowFloor.receiveShadow = true;
     staging.add(shadowFloor);
 
@@ -1748,7 +1747,7 @@
       }),
     );
     bezel.rotation.x = Math.PI / 2;
-    bezel.position.y = -0.758;
+    bezel.position.y = -1.071;
     staging.add(bezel);
 
     let design = sanitizeDesign({});
@@ -1757,7 +1756,7 @@
     let logoToken = 0;
     let rotationY = 0;
     let rotationX = -2;
-    let zoom = 1.035;
+    let zoom = 0.82;
     let raf = 0;
     let destroyed = false;
     let contextLost = false;
@@ -1776,9 +1775,9 @@
       sidePanelMaterial.sheenColor.copy(base).lerp(new THREE.Color(0xffffff), 0.06);
       cuffMaterial.color.copy(cuffColor);
       cuffMaterial.sheenColor.copy(sleeve).lerp(new THREE.Color(0xffffff), 0.06);
-      collarMaterial.color.copy(collar);
+      collarMaterial.color.copy(collar).multiplyScalar(0.84);
       collarMaterial.sheenColor.copy(collar).lerp(new THREE.Color(0xffffff), 0.08);
-      collarRollMaterial.color.copy(collar).multiplyScalar(0.96);
+      collarRollMaterial.color.copy(collar).multiplyScalar(0.68);
       collarRollMaterial.sheenColor.copy(collar).lerp(new THREE.Color(0xffffff), 0.06);
       collarInnerMaterial.color.copy(collar).multiplyScalar(0.54);
       collarInnerMaterial.sheenColor.copy(collar).lerp(new THREE.Color(0xffffff), 0.04);
@@ -1790,11 +1789,11 @@
       // blocks; a white factor preserves stripes and knit colour through UVs.
       pocketMaterial.color.set(0xffffff);
       pocketMaterial.sheenColor.set(0xffffff);
-      seamMaterial.color.copy(base).lerp(sleeve, 0.12).multiplyScalar(0.90);
+      seamMaterial.color.copy(base).lerp(sleeve, 0.12).multiplyScalar(0.70);
       tapeMaterial.color
         .copy(base)
         .lerp(sleeve, 0.20)
-        .multiplyScalar(0.80)
+        .multiplyScalar(0.52)
         .lerp(accent, 0.01);
       const toothColor = new THREE.Color(0x8a8172).lerp(accent, 0.025);
       toothMaterial.color.copy(toothColor).multiplyScalar(0.72);
@@ -1877,9 +1876,9 @@
       );
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      const distance = camera.aspect < 0.82 ? 4.36 : camera.aspect < 1.25 ? 4.19 : 4.02;
-      camera.position.set(0, 0.018, distance);
-      camera.lookAt(0, -0.036, 0);
+      const distance = camera.aspect < 0.82 ? 5.02 : camera.aspect < 1.25 ? 4.68 : 4.38;
+      camera.position.set(0, 0.36, distance);
+      camera.lookAt(0, -0.030, 0);
       camera.updateProjectionMatrix();
       return camera.aspect;
     }

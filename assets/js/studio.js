@@ -154,7 +154,7 @@
   }
 
   async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-allez-kom.webp?v=20261280");
+    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261305");
     const maxEdge = 560;
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -524,7 +524,7 @@
       activePanel: "base",
       rotationY: 26,
       rotationX: -3,
-      zoom: 1,
+      zoom: 0.78,
       drag: null,
       inertiaFrame: 0,
       velocityX: 0,
@@ -1178,7 +1178,7 @@
       state.rendererDesignDirty = true;
       state.rotationY = 0;
       state.rotationX = -2;
-      state.zoom = 1;
+      state.zoom = 0.78;
       baseSelect.value = savedProduct.id;
       if (saved.size && Array.from(sizeSelect.options).some((option) => option.value === saved.size)) {
         sizeSelect.value = saved.size;
@@ -1328,7 +1328,7 @@
       if (event.target.closest("[data-reset-view]")) {
         state.rotationY = 0;
         state.rotationX = -2;
-        state.zoom = 1;
+        state.zoom = 0.78;
         setView("front");
       }
     }
@@ -1345,7 +1345,7 @@
       state.rendererDesignDirty = true;
       state.rotationY = 26;
       state.rotationX = -3;
-      state.zoom = 1;
+      state.zoom = 0.78;
       syncPreview();
       renderTeamBuilder();
     }
@@ -1417,7 +1417,7 @@
         state.designId = "";
         state.rotationY = showToast ? 0 : 26;
         state.rotationX = -3;
-        state.zoom = 1;
+        state.zoom = 0.78;
         state.rendererDesignDirty = true;
         syncPreview();
         if (showToast) window.VeloceApp.toast(t("studio.artworkApplied"));
