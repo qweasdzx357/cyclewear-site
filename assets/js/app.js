@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261324";
+  const studioAssetVersion = "20261325";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1386,7 +1386,7 @@
           <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
           <figure class="ref-hero-figure" aria-hidden="true">
-            <img src="assets/images/products/about-studio.webp?v=20261324" alt="" fetchpriority="high" decoding="async" />
+            <img src="assets/images/products/about-studio.webp?v=20261325" alt="" fetchpriority="high" decoding="async" />
           </figure>
           <div class="ref-hero-topline">
             <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
@@ -1522,10 +1522,14 @@
 
         <section class="ref-campaign-story" aria-labelledby="ref-story-title">
           <div class="ref-story-mosaic" aria-hidden="true">
+            <figure class="ref-story-rider ref-story-rider--descent">
+              <img src="assets/images/lifestyle/rider-descent-720.webp?v=20261325" srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261325 720w, assets/images/lifestyle/rider-descent.webp?v=20261325 1280w" sizes="(max-width: 860px) 50vw, 28vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            </figure>
             <figure><img src="assets/images/details/collar-zip.webp?v=20261280" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/raglan-mesh.webp?v=20261280" alt="" loading="lazy" /></figure>
             <figure><img src="assets/images/details/pocket-system.webp?v=20261280" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/hem-gripper.webp?v=20261280" alt="" loading="lazy" /></figure>
+            <figure class="ref-story-rider ref-story-rider--peloton">
+              <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261325" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261325 720w, assets/images/lifestyle/rider-peloton.webp?v=20261325 1280w" sizes="(max-width: 860px) 50vw, 28vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            </figure>
           </div>
           <div class="ref-story-shade" aria-hidden="true"></div>
           <div class="ref-story-copy">

@@ -2168,3 +2168,33 @@ body.is-reference-home .studio-page .button--acid {
     transition: none !important;
   }
 }
+
+/* Client-supplied campaign photography -----------------------------------
+ * The portrait crops sit on the existing diagonal detail grid so the section
+ * gains human scale without changing the storefront structure or copy.
+ */
+.home-maap .ref-story-mosaic figure.ref-story-rider img {
+  filter: saturate(0.84) contrast(1.04) brightness(0.94);
+  object-position: center;
+  transform: scale(1.01);
+  transition: filter 240ms ease, transform 520ms ease;
+}
+
+.home-maap .ref-story-mosaic figure.ref-story-rider--descent img {
+  object-position: 52% 48%;
+}
+
+.home-maap .ref-story-mosaic figure.ref-story-rider--peloton img {
+  object-position: 52% 48%;
+}
+
+.home-maap .ref-story-mosaic figure.ref-story-rider:hover img {
+  filter: saturate(0.94) contrast(1.04) brightness(0.98);
+  transform: scale(1.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-maap .ref-story-mosaic figure.ref-story-rider img {
+    transition: none;
+  }
+}
