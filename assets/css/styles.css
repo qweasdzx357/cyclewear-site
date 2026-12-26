@@ -2062,6 +2062,60 @@ html[lang="zh-CN"] .studio-promo-copy .display-title {
   pointer-events: none;
 }
 
+.studio-live-cue {
+  position: absolute;
+  z-index: 4;
+  top: 18px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  background: rgba(5, 12, 16, 0.62);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.studio-live-cue i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef9e22;
+  box-shadow: 0 0 0 4px rgba(239, 158, 34, 0.16);
+  animation: studio-live-pulse 1.8s ease-in-out infinite;
+}
+
+.studio-live-cue strong {
+  color: #fff;
+  font-weight: 900;
+}
+
+.studio-live-cue span {
+  padding-left: 7px;
+  border-left: 1px solid rgba(255, 255, 255, 0.17);
+}
+
+.studio-stage-card.is-lookbook .studio-live-cue {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes studio-live-pulse {
+  0%, 100% { opacity: 0.65; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-live-cue i { animation: none; }
+}
+
 .studio-grid-lines {
   position: absolute;
   z-index: 1;

@@ -154,7 +154,7 @@
   }
 
   async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261310");
+    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261311");
     const maxEdge = 560;
     const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
@@ -233,6 +233,7 @@
             </div>
             <div class="studio-canvas" id="studio-canvas">
               <div class="studio-grid-lines" aria-hidden="true"></div>
+              <div class="studio-live-cue" aria-hidden="true"><i></i><strong>LIVE 3D</strong><span data-i18n="studio.rotate"></span></div>
               <canvas
                 class="studio-webgl"
                 id="studio-webgl"
@@ -248,9 +249,9 @@
                 <div class="studio-lookbook__aura" aria-hidden="true"></div>
                 <div class="studio-lookbook__orbit" aria-hidden="true"></div>
                 <figure class="studio-lookbook__figure" id="studio-lookbook-figure">
-                  <img class="studio-lookbook__image" data-lookbook-view="front" src="assets/images/client/amber-front.webp?v=20261310" alt="Apex 竞赛骑行服正面商品图" decoding="async" />
-                  <img class="studio-lookbook__image is-active" data-lookbook-view="angle" src="assets/images/client/amber-angle.webp?v=20261310" alt="Apex 竞赛骑行服 3/4 商品图" decoding="async" />
-                  <img class="studio-lookbook__image" data-lookbook-view="back" src="assets/images/client/amber-back.webp?v=20261310" alt="Apex 竞赛骑行服背面商品图" decoding="async" />
+                  <img class="studio-lookbook__image" data-lookbook-view="front" src="assets/images/client/amber-front.webp?v=20261311" alt="Apex 竞赛骑行服正面商品图" decoding="async" />
+                  <img class="studio-lookbook__image is-active" data-lookbook-view="angle" src="assets/images/client/amber-angle.webp?v=20261311" alt="Apex 竞赛骑行服 3/4 商品图" decoding="async" />
+                  <img class="studio-lookbook__image" data-lookbook-view="back" src="assets/images/client/amber-back.webp?v=20261311" alt="Apex 竞赛骑行服背面商品图" decoding="async" />
                 </figure>
                 <div class="studio-lookbook__shadow" aria-hidden="true"></div>
                 <div class="studio-lookbook__caption">
@@ -552,6 +553,8 @@
       renderer: null,
       rendererDesignDirty: true,
       previewMode: "3d",
+      introFrame: 0,
+      introPlayed: false,
     };
     let draftSize = "";
     let draftLayoutTarget = "logo";
@@ -1737,6 +1740,42 @@
       });
     }
 
+    function stopIntro() {
+      if (state.introFrame) {
+        window.cancelAnimationFrame(state.introFrame);
+        state.introFrame = 0;
+      }
+    }
+
+    function playIntro() {
+      if (
+        !state.renderer ||
+        state.introPlayed ||
+        state.previewMode !== "3d" ||
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+      state.introPlayed = true;
+      const startRotation = state.rotationY;
+      const duration = 3600;
+      let startedAt = 0;
+      const tick = (now) => {
+        if (!startedAt) startedAt = now;
+        const progress = Math.min(1, (now - startedAt) / duration);
+        state.rotationY = startRotation + Math.sin(progress * Math.PI) * 72;
+        syncPreview();
+        if (progress < 1) {
+          state.introFrame = window.requestAnimationFrame(tick);
+          return;
+        }
+        state.introFrame = 0;
+        state.rotationY = startRotation;
+        syncPreview();
+      };
+      state.introFrame = window.requestAnimationFrame(tick);
+    }
+
     function stopInertia() {
       if (state.inertiaFrame) {
         window.cancelAnimationFrame(state.inertiaFrame);
@@ -1775,6 +1814,7 @@
 
     function onPointerDown(event) {
       if (!state.renderer || event.target.closest(".studio-float-tools")) return;
+      stopIntro();
       stopInertia();
       if (layoutDragMode) {
         const prefix = activeLayoutTarget === "logo" ? "logo" : "text";
@@ -1850,6 +1890,7 @@
     }
 
     function onRange() {
+      stopIntro();
       stopInertia();
       updateRotation(Number(range.value));
     }
@@ -1857,6 +1898,7 @@
     root.addEventListener("click", onRootClick);
     previewModeButtons.forEach((button) => {
       button.addEventListener("click", () => {
+        stopIntro();
         state.previewMode = button.dataset.previewMode === "3d" ? "3d" : "photo";
         syncPreview();
       });
@@ -1955,6 +1997,7 @@
       },
       destroy() {
         disposed = true;
+        stopIntro();
         stopInertia();
         if (state.renderer) {
           state.renderer.destroy();
@@ -1968,6 +2011,7 @@
     };
 
     syncPreview();
+    playIntro();
     renderTeamBuilder();
     renderSavedDesigns(state.designId || "");
     refreshAiHealth();
