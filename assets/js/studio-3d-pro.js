@@ -9,12 +9,11 @@
   const TORSO_HEIGHT = TOP_Y - BOTTOM_Y;
   const SLEEVE_END_T = 0.962;
   const RAGLAN_END_T = 0.345;
-  // Match the supplied race-fit product photography more closely: retain the
-  // tailored topology, but use a longer torso, narrower chest and a shallower
-  // body depth so the garment reads as an athletic jersey instead of a broad,
-  // boxy torso from every angle.
+  // Match the supplied race-fit product photography more closely. Keep the
+  // tailored chest and depth, but use the photograph's shorter vertical
+  // proportion so the jersey does not read as a stretched, bottle-shaped top.
   const MODEL_SCALE_X = 0.88;
-  const MODEL_SCALE_Y = 1.02;
+  const MODEL_SCALE_Y = 0.82;
   const MODEL_SCALE_Z = 0.84;
   const SIZE_GRADES = {
     XS: { x: 0.935, y: 0.955, z: 0.94 },
@@ -150,23 +149,23 @@
     [0, 0.160],
     [0.008, 0.170],
     [0.018, 0.198],
-    [0.032, 0.245],
-    [0.050, 0.305],
-    [0.072, 0.365],
-    [0.097, 0.416],
-    [0.128, 0.452],
-    [0.165, 0.482],
-    [0.205, 0.500],
-    [0.252, 0.506],
-    [0.315, 0.492],
-    [0.390, 0.432],
-    [0.470, 0.394],
-    [0.560, 0.377],
-    [0.660, 0.371],
-    [0.760, 0.379],
-    [0.850, 0.392],
-    [0.930, 0.414],
-    [1, 0.430],
+    [0.032, 0.310],
+    [0.050, 0.390],
+    [0.072, 0.450],
+    [0.097, 0.480],
+    [0.128, 0.490],
+    [0.165, 0.498],
+    [0.205, 0.505],
+    [0.252, 0.508],
+    [0.315, 0.500],
+    [0.390, 0.470],
+    [0.470, 0.445],
+    [0.560, 0.430],
+    [0.660, 0.430],
+    [0.760, 0.452],
+    [0.850, 0.466],
+    [0.930, 0.515],
+    [1, 0.540],
   ];
 
   const torsoDepth = [
@@ -250,9 +249,9 @@
     // A race-cut sleeve leaves the shoulder on a diagonal and wraps forward
     // around the upper arm. The previous outwardly bowed curve made short
     // puff sleeves; this quieter centre line reads as cut-and-sewn knit.
-    const p0 = [side * 0.405, 0.655, -0.008];
-    const p1 = [side * 0.615, 0.520, -0.022];
-    const p2 = [side * 0.700, 0.030, -0.044];
+    const p0 = [side * 0.370, 0.720, -0.008];
+    const p1 = [side * 0.610, 0.500, -0.022];
+    const p2 = [side * 0.700, -0.085, -0.044];
     const center = quadratic(p0, p1, p2, t);
     const tangent = normalizeVector(quadraticDerivative(p0, p1, p2, t));
     const across = normalizeVector([side * -tangent[1], side * tangent[0], 0]);
@@ -266,15 +265,15 @@
 
   function sleeveRadius(t) {
     return profile(t, [
-      [-0.14, 0.072],
-      [-0.04, 0.084],
-      [0.04, 0.099],
-      [0.16, 0.112],
-      [0.34, 0.114],
-      [0.54, 0.110],
-      [0.72, 0.106],
-      [0.88, 0.103],
-      [1, 0.100],
+      [-0.14, 0.078],
+      [-0.04, 0.094],
+      [0.04, 0.112],
+      [0.16, 0.125],
+      [0.34, 0.128],
+      [0.54, 0.122],
+      [0.72, 0.115],
+      [0.88, 0.109],
+      [1, 0.105],
     ]);
   }
 
@@ -618,8 +617,8 @@
         const phi = mix(COLLAR_GAP, TAU - COLLAR_GAP, u);
         const base = collarBase(phi);
         const roll = Math.sin(v * Math.PI);
-        const rx = mix(0.1820, 0.1660, v) + roll * 0.0018;
-        const rz = mix(0.1240, 0.1120, v) + roll * 0.0013;
+        const rx = mix(0.2150, 0.1950, v) + roll * 0.0018;
+        const rz = mix(0.1450, 0.1300, v) + roll * 0.0013;
         return [
           rx * Math.sin(phi),
           base.y + base.height * v - roll * 0.0007,
@@ -637,9 +636,9 @@
       const base = collarBase(phi);
       points.push(
         new THREE.Vector3(
-          0.1660 * Math.sin(phi),
+          0.1950 * Math.sin(phi),
           base.y + base.height + 0.0007,
-          0.1120 * Math.cos(phi),
+          0.1300 * Math.cos(phi),
         ),
       );
     }
@@ -656,8 +655,8 @@
       (v, u) => {
         const phi = mix(COLLAR_GAP, TAU - COLLAR_GAP, u);
         const base = collarBase(phi);
-        const rx = mix(0.1640, 0.1780, v);
-        const rz = mix(0.1100, 0.1205, v);
+        const rx = mix(0.1950, 0.2100, v);
+        const rz = mix(0.1300, 0.1420, v);
         return [
           rx * Math.sin(phi),
           base.y + base.height - v * (base.height + 0.015),
@@ -1558,7 +1557,7 @@
 
     // Inset dark planes give the collar and open hem the depth of a true
     // ghost-mannequin garment without placing a visible torso form inside.
-    const neckWell = new THREE.Mesh(new THREE.CircleGeometry(0.190, 64), openingMaterial);
+    const neckWell = new THREE.Mesh(new THREE.CircleGeometry(0.220, 64), openingMaterial);
     neckWell.rotation.x = -Math.PI / 2;
     neckWell.scale.y = 0.76;
     neckWell.position.set(0, TOP_Y - 0.045, 0);
@@ -1654,7 +1653,7 @@
       const base = collarBase(phi);
       collarJoin.push(
         surfaceLift(
-          [0.1820 * Math.sin(phi), base.y + 0.004, 0.1240 * Math.cos(phi)],
+          [0.2150 * Math.sin(phi), base.y + 0.004, 0.1450 * Math.cos(phi)],
           [Math.sin(phi), 0, Math.cos(phi)],
           0.0012,
         ),
@@ -1723,7 +1722,7 @@
       new THREE.CylinderGeometry(0.838, 0.854, 0.018, 128, 1),
       stageMaterial,
     );
-    plinth.position.y = -1.080;
+    plinth.position.y = -0.900;
     plinth.receiveShadow = true;
     plinth.castShadow = false;
     staging.add(plinth);
@@ -1733,7 +1732,7 @@
       new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.42, transparent: true }),
     );
     shadowFloor.rotation.x = -Math.PI / 2;
-    shadowFloor.position.y = -1.068;
+    shadowFloor.position.y = -0.888;
     shadowFloor.receiveShadow = true;
     staging.add(shadowFloor);
 
@@ -1747,7 +1746,7 @@
       }),
     );
     bezel.rotation.x = Math.PI / 2;
-    bezel.position.y = -1.071;
+    bezel.position.y = -0.891;
     staging.add(bezel);
 
     let design = sanitizeDesign({});
@@ -1756,7 +1755,7 @@
     let logoToken = 0;
     let rotationY = 0;
     let rotationX = -2;
-    let zoom = 0.82;
+    let zoom = 1.18;
     let raf = 0;
     let destroyed = false;
     let contextLost = false;
