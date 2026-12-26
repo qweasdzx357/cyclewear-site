@@ -19,7 +19,7 @@
   let homeAtelier = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261316";
+  const studioAssetVersion = "20261317";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -2384,15 +2384,11 @@
     });
     renderer.setDesign(design);
     if (typeof renderer.setStaging === "function") renderer.setStaging(false);
-    let yaw = 24;
+    let yaw = 18;
     let pitch = -3;
     const zoom = 1.08;
     let dragging = false;
     let drag = null;
-    let visible = true;
-    let lastInteraction = 0;
-    const reduceMotion =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const session = { renderer, frame: 0, observer: null, active: true };
     homeAtelier = session;
     renderer.setPose(yaw, pitch, zoom);
@@ -2407,7 +2403,6 @@
       if (event.button !== undefined && event.button !== 0) return;
       dragging = true;
       drag = { x: event.clientX, y: event.clientY, yaw, pitch };
-      lastInteraction = performance.now();
       stage.classList.add("is-dragging");
       try {
         canvas.setPointerCapture(event.pointerId);
@@ -2423,7 +2418,6 @@
       const dy = event.clientY - drag.y;
       yaw = drag.yaw + dx * 0.55;
       pitch = Math.max(-18, Math.min(18, drag.pitch + dy * 0.22));
-      lastInteraction = performance.now();
       applyPose();
     }
 
@@ -2431,7 +2425,6 @@
       if (!dragging) return;
       dragging = false;
       drag = null;
-      lastInteraction = performance.now();
       stage.classList.remove("is-dragging");
       try {
         canvas.releasePointerCapture(event.pointerId);
@@ -2444,35 +2437,6 @@
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerup", onPointerUp);
     canvas.addEventListener("pointercancel", onPointerUp);
-
-    if (window.IntersectionObserver) {
-      session.observer = new IntersectionObserver(
-        (entries) => {
-          visible = entries.some((entry) => entry.isIntersecting);
-        },
-        { threshold: 0.04 },
-      );
-      session.observer.observe(stage);
-    }
-
-    let last = performance.now();
-    function tick(now) {
-      if (!session.active) return;
-      const elapsed = Math.min(48, Math.max(0, now - last));
-      last = now;
-      if (
-        !dragging &&
-        visible &&
-        !document.hidden &&
-        !reduceMotion &&
-        now - lastInteraction > 2200
-      ) {
-        yaw = (yaw + elapsed * 0.0072) % 360;
-        applyPose();
-      }
-      session.frame = window.requestAnimationFrame(tick);
-    }
-    session.frame = window.requestAnimationFrame(tick);
   }
 
   function attachShop(root) {
