@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261321";
+  const studioAssetVersion = "20261322";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1386,7 +1386,7 @@
           <div class="ref-hero-orbit ref-hero-orbit--one" aria-hidden="true"></div>
           <div class="ref-hero-orbit ref-hero-orbit--two" aria-hidden="true"></div>
           <figure class="ref-hero-figure" aria-hidden="true">
-            <img src="assets/images/products/about-studio.webp?v=20261321" alt="" fetchpriority="high" decoding="async" />
+            <img src="assets/images/products/about-studio.webp?v=20261322" alt="" fetchpriority="high" decoding="async" />
           </figure>
           <div class="ref-hero-topline">
             <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>

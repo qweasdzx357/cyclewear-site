@@ -802,25 +802,6 @@ body.is-reference-home .bag-button b {
     linear-gradient(180deg, #f8f5ee 0%, var(--ref-paper) 42%, #f1ece3 100%);
 }
 
-.home-maap .ref-products::before {
-  position: absolute;
-  top: 28px;
-  right: max(22px, calc((100vw - 1320px) / 2 - 30px));
-  color: transparent;
-  content: "02";
-  font-size: clamp(105px, 12vw, 184px);
-  font-weight: 720;
-  letter-spacing: -0.11em;
-  line-height: 1;
-  opacity: 0.22;
-  pointer-events: none;
-  -webkit-text-stroke: 1px rgba(22, 58, 43, 0.13);
-}
-
-.home-maap .ref-products > * {
-  position: relative;
-  z-index: 1;
-}
 
 .home-maap .ref-section-head--wide {
   width: min(1320px, calc(100% - 64px));
