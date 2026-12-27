@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261328";
+  const studioAssetVersion = "20261329";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1388,8 +1388,8 @@
           <figure class="ref-hero-figure ref-hero-figure--campaign" aria-hidden="true">
             <img
               class="ref-hero-campaign-photo"
-              src="assets/images/lifestyle/rider-descent-720.webp?v=20261328"
-              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261328 720w, assets/images/lifestyle/rider-descent.webp?v=20261328 1280w"
+              src="assets/images/lifestyle/rider-descent-720.webp?v=20261329"
+              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261329 720w, assets/images/lifestyle/rider-descent.webp?v=20261329 1280w"
               sizes="(max-width: 860px) 100vw, 64vw"
               width="1280"
               height="1280"
@@ -1527,10 +1527,10 @@
 
         <section class="ref-ride-gallery" aria-hidden="true">
           <figure class="ref-ride-gallery__main">
-            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261328" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261328 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261328 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261329" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261329 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261329 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
           </figure>
           <figure class="ref-ride-gallery__secondary">
-            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261328" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261328 720w, assets/images/lifestyle/rider-peloton.webp?v=20261328 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261329" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261329 720w, assets/images/lifestyle/rider-peloton.webp?v=20261329 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
           </figure>
         </section>
 
@@ -1572,24 +1572,25 @@
           </div>
         </section>
 
-        <section class="ref-campaign-story" aria-labelledby="ref-story-title">
-          <div class="ref-story-mosaic" aria-hidden="true">
-            <figure><img src="assets/images/details/collar-zip.webp?v=20261280" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/raglan-mesh.webp?v=20261280" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/pocket-system.webp?v=20261280" alt="" loading="lazy" /></figure>
-            <figure><img src="assets/images/details/hem-gripper.webp?v=20261280" alt="" loading="lazy" /></figure>
+        <section class="ref-production-proof" aria-labelledby="ref-proof-title">
+          <div class="ref-proof-copy">
+            <p class="ref-overline" data-i18n="home.productionKicker"></p>
+            <h2 id="ref-proof-title">
+              <span data-i18n="home.productionTitle1"></span>
+              <em data-i18n="home.productionTitle2"></em>
+            </h2>
+            <p data-i18n="home.productionBody"></p>
+            <div class="ref-proof-actions">
+              <a class="ref-pill ref-pill--white" href="#/about"><span data-i18n="home.productionCta"></span>${icon("arrow")}</a>
+              <a class="ref-pill ref-pill--glass" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
+            </div>
           </div>
-          <div class="ref-story-shade" aria-hidden="true"></div>
-          <div class="ref-story-copy">
-            <p class="ref-overline" data-i18n="home.constructionKicker"></p>
-            <h2 id="ref-story-title" data-i18n="home.constructionTitle"></h2>
-            <p data-i18n="home.constructionBody"></p>
+          <div class="ref-proof-grid">
+            <article><strong>10</strong><h3 data-i18n="home.production1Label"></h3><p data-i18n="home.production1Note"></p></article>
+            <article><strong>4–6</strong><h3 data-i18n="home.production2Label"></h3><p data-i18n="home.production2Note"></p></article>
+            <article><strong>360°</strong><h3 data-i18n="home.production3Label"></h3><p data-i18n="home.production3Note"></p></article>
+            <article><strong>01</strong><h3 data-i18n="home.production4Label"></h3><p data-i18n="home.production4Note"></p></article>
           </div>
-          <div class="ref-story-links">
-            <a class="ref-pill ref-pill--white" href="#/about"><span data-i18n="nav.about"></span>${icon("arrow")}</a>
-            <a class="ref-pill ref-pill--glass" href="#/studio"><span data-i18n="common.customize"></span>${icon("arrow")}</a>
-          </div>
-          <div class="ref-story-index" aria-hidden="true">04</div>
         </section>
 
         <section class="ref-newsletter">

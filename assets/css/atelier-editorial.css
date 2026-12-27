@@ -3005,3 +3005,300 @@ body.is-reference-home .studio-page .button--acid {
     font-size: 8px;
   }
 }
+
+/* Final homepage polish ---------------------------------------------------
+ * Reduce mobile page length, expose every product without a hidden swipe
+ * interaction, and replace the repeated detail section with a clear
+ * production-assurance panel.
+ */
+.home-maap .ref-production-proof {
+  display: grid;
+  width: min(1320px, calc(100% - 64px));
+  min-height: 390px;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  margin: 28px auto 0;
+  overflow: hidden;
+  border: 1px solid rgba(19, 25, 21, 0.13);
+  background: #f7f4eb;
+  box-shadow: 0 18px 48px rgba(19, 25, 21, 0.06);
+}
+
+.home-maap .ref-proof-copy {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(36px, 4.6vw, 64px);
+  background:
+    radial-gradient(circle at 15% 88%, rgba(199, 162, 95, 0.17), transparent 16rem),
+    linear-gradient(145deg, #1b4635, #102a20);
+  color: var(--ref-cream);
+}
+
+.home-maap .ref-proof-copy .ref-overline {
+  margin: 0 0 20px;
+  color: #d7af68;
+}
+
+.home-maap .ref-proof-copy h2 {
+  margin: 0;
+  font-size: clamp(34px, 3.5vw, 52px);
+  font-weight: 560;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+
+.home-maap .ref-proof-copy h2 span,
+.home-maap .ref-proof-copy h2 em {
+  display: block;
+}
+
+.home-maap .ref-proof-copy h2 em {
+  margin-top: 9px;
+  color: rgba(247, 244, 234, 0.56);
+  font-size: 0.55em;
+  font-style: normal;
+  font-weight: 430;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.home-maap .ref-proof-copy > p:not(.ref-overline) {
+  max-width: 43ch;
+  margin: 24px 0 0;
+  color: rgba(247, 244, 234, 0.64);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.home-maap .ref-proof-actions {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  margin-top: 27px;
+}
+
+.home-maap .ref-proof-actions .ref-pill {
+  min-height: 43px;
+  border-radius: 0;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-maap .ref-proof-actions .ref-pill--white {
+  padding-inline: 18px;
+  background: #f3bd3e;
+  color: #112f23;
+}
+
+.home-maap .ref-proof-actions .ref-pill--glass {
+  border-bottom: 1px solid rgba(247, 244, 234, 0.44);
+  color: #f7f4ea;
+}
+
+.home-maap .ref-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-maap .ref-proof-grid article {
+  display: flex;
+  min-height: 195px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 27px 30px;
+  border-left: 1px solid rgba(19, 25, 21, 0.11);
+  border-bottom: 1px solid rgba(19, 25, 21, 0.11);
+  background: rgba(255, 253, 248, 0.68);
+}
+
+.home-maap .ref-proof-grid article:nth-child(odd) {
+  border-left: 0;
+}
+
+.home-maap .ref-proof-grid article:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.home-maap .ref-proof-grid strong {
+  margin-bottom: auto;
+  color: #b48943;
+  font-size: clamp(34px, 3.5vw, 49px);
+  font-weight: 560;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+
+.home-maap .ref-proof-grid h3 {
+  margin: 22px 0 0;
+  color: var(--ref-ink);
+  font-size: 14px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.home-maap .ref-proof-grid p {
+  max-width: 30ch;
+  margin: 6px 0 0;
+  color: #74776f;
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+@media (max-width: 860px) {
+  .home-maap .ref-product-grid {
+    display: grid;
+    width: calc(100% - 32px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-inline: auto;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .home-maap .ref-product-card {
+    width: auto;
+    min-width: 0;
+    scroll-snap-align: none;
+  }
+
+  .home-maap .ref-product-card:nth-child(3) {
+    width: calc(50% - 7px);
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .home-maap .ref-products-swipe-hint {
+    display: none;
+  }
+
+  .home-maap .ref-production-proof {
+    width: calc(100% - 24px);
+    grid-template-columns: 1fr;
+    margin-top: 18px;
+  }
+
+  .home-maap .ref-proof-copy {
+    min-height: 350px;
+    padding: 38px 30px;
+  }
+
+  .home-maap .ref-proof-grid article {
+    min-height: 178px;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-maap .ref-audience-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-maap .ref-audience-grid article {
+    min-height: 154px;
+    padding: 20px 16px;
+    border-left: 1px solid rgba(19, 25, 21, 0.1);
+    border-bottom: 1px solid rgba(19, 25, 21, 0.1);
+  }
+
+  .home-maap .ref-audience-grid article:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .home-maap .ref-audience-grid article:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .home-maap .ref-audience-grid article > span {
+    top: 17px;
+    left: 16px;
+  }
+
+  .home-maap .ref-audience-grid h3 {
+    font-size: 13px;
+  }
+
+  .home-maap .ref-audience-grid p {
+    margin-top: 6px;
+    font-size: 8.5px;
+    line-height: 1.5;
+  }
+
+  .home-maap .ref-process-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-maap .ref-process-grid article {
+    min-height: 165px;
+    padding: 20px 17px;
+  }
+
+  .home-maap .ref-process-grid h3 {
+    margin-top: 22px;
+    font-size: 13px;
+  }
+
+  .home-maap .ref-process-grid p {
+    margin-top: 6px;
+    font-size: 8.5px;
+    line-height: 1.5;
+  }
+
+  .home-maap .ref-products {
+    padding-bottom: 42px;
+  }
+
+  .home-maap .ref-product-card:nth-child(3) {
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+
+  .home-maap .ref-products-swipe-hint {
+    display: none;
+  }
+
+  .home-maap .ref-proof-copy {
+    min-height: 330px;
+    padding: 32px 23px;
+  }
+
+  .home-maap .ref-proof-copy h2 {
+    font-size: 34px;
+  }
+
+  .home-maap .ref-proof-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .home-maap .ref-proof-grid article {
+    min-height: 150px;
+    padding: 19px 17px;
+  }
+
+  .home-maap .ref-proof-grid strong {
+    font-size: 32px;
+  }
+
+  .home-maap .ref-proof-grid h3 {
+    margin-top: 17px;
+    font-size: 12px;
+  }
+
+  .home-maap .ref-proof-grid p {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .home-maap .ref-product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-maap .ref-product-card:nth-child(3) {
+    grid-column: auto;
+  }
+}
