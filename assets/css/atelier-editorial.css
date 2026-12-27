@@ -3313,6 +3313,11 @@ body.is-reference-home .studio-page .button--acid {
 }
 
 @media (max-width: 860px) {
+  body.is-reference-home .site-header {
+    background: #f7f5ef;
+    backdrop-filter: none;
+  }
+
   .shop-page .product-card-mobile-link {
     display: flex;
     min-height: 44px;
