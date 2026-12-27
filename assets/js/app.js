@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261327";
+  const studioAssetVersion = "20261328";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1388,11 +1388,11 @@
           <figure class="ref-hero-figure ref-hero-figure--campaign" aria-hidden="true">
             <img
               class="ref-hero-campaign-photo"
-              src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261327"
-              srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261327 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261327 1800w"
-              sizes="(max-width: 860px) 100vw, 61vw"
-              width="1800"
-              height="1200"
+              src="assets/images/lifestyle/rider-descent-720.webp?v=20261328"
+              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261328 720w, assets/images/lifestyle/rider-descent.webp?v=20261328 1280w"
+              sizes="(max-width: 860px) 100vw, 64vw"
+              width="1280"
+              height="1280"
               alt=""
               fetchpriority="high"
               decoding="async"
@@ -1446,6 +1446,24 @@
               <p data-i18n="home.feature3Body"></p>
             </div>
           </article>
+        </section>
+
+        <section class="ref-audience" aria-labelledby="ref-audience-title">
+          <div class="ref-audience-intro">
+            <p class="ref-overline" data-i18n="home.audienceKicker"></p>
+            <h2 id="ref-audience-title">
+              <span data-i18n="home.audienceTitle1"></span>
+              <em data-i18n="home.audienceTitle2"></em>
+            </h2>
+            <p data-i18n="home.audienceIntro"></p>
+            <a class="ref-pill ref-pill--dark" href="#/studio"><span data-i18n="home.audienceCta"></span>${icon("arrow")}</a>
+          </div>
+          <div class="ref-audience-grid">
+            <article><span>01</span><h3 data-i18n="home.audience1Title"></h3><p data-i18n="home.audience1Body"></p></article>
+            <article><span>02</span><h3 data-i18n="home.audience2Title"></h3><p data-i18n="home.audience2Body"></p></article>
+            <article><span>03</span><h3 data-i18n="home.audience3Title"></h3><p data-i18n="home.audience3Body"></p></article>
+            <article><span>04</span><h3 data-i18n="home.audience4Title"></h3><p data-i18n="home.audience4Body"></p></article>
+          </div>
         </section>
 
         <section class="ref-rail-section" aria-labelledby="ref-rail-title">
@@ -1509,11 +1527,24 @@
 
         <section class="ref-ride-gallery" aria-hidden="true">
           <figure class="ref-ride-gallery__main">
-            <img src="assets/images/lifestyle/rider-descent-720.webp?v=20261327" srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261327 720w, assets/images/lifestyle/rider-descent.webp?v=20261327 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261328" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261328 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261328 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
           </figure>
           <figure class="ref-ride-gallery__secondary">
-            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261327" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261327 720w, assets/images/lifestyle/rider-peloton.webp?v=20261327 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261328" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261328 720w, assets/images/lifestyle/rider-peloton.webp?v=20261328 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
           </figure>
+        </section>
+
+        <section class="ref-process" aria-labelledby="ref-process-title">
+          <header class="ref-process-head">
+            <p class="ref-overline">HOW IT WORKS / 04 STEPS</p>
+            <h2 id="ref-process-title" data-i18n="home.processTitle"></h2>
+          </header>
+          <div class="ref-process-grid">
+            <article><span>01</span><div><h3 data-i18n="home.step1"></h3><p data-i18n="home.step1Body"></p></div></article>
+            <article><span>02</span><div><h3 data-i18n="home.step2"></h3><p data-i18n="home.step2Body"></p></div></article>
+            <article><span>03</span><div><h3 data-i18n="home.step3"></h3><p data-i18n="home.step3Body"></p></div></article>
+            <article><span>04</span><div><h3 data-i18n="home.step4"></h3><p data-i18n="home.step4Body"></p></div></article>
+          </div>
         </section>
 
         <section class="ref-craft" aria-labelledby="ref-craft-title">
