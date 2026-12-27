@@ -267,17 +267,6 @@
                 <span class="sr-only" data-i18n="studio.rotation">Rotation</span>
                 <input type="range" id="rotation-range" min="0" max="360" value="0" step="1" />
               </label>
-              <div class="studio-size-select-wrap">
-                <span data-i18n="common.size"></span>
-                <div class="studio-size-chips" id="studio-size-chips" role="group" aria-label="Size" data-i18n-aria="common.size">
-                  <button type="button" data-studio-size="XS">XS</button>
-                  <button type="button" data-studio-size="S">S</button>
-                  <button type="button" class="is-active" data-studio-size="M">M</button>
-                  <button type="button" data-studio-size="L">L</button>
-                  <button type="button" data-studio-size="XL">XL</button>
-                  <button type="button" data-studio-size="XXL">XXL</button>
-                </div>
-              </div>
               <div class="studio-size-wrap">
                 <label for="studio-size" data-i18n="common.size"></label>
                 <select id="studio-size" class="compact-select">
@@ -503,15 +492,26 @@
             </div>
 
             <div class="studio-controls-footer">
-            <div class="studio-actions">
-              <button type="button" class="button button--primary" id="add-custom" data-i18n="studio.add"></button>
-              <div class="studio-secondary-actions">
-                <button type="button" class="button button--line" id="save-design" data-i18n="studio.save"></button>
-                <button type="button" class="button button--line" id="export-svg" data-i18n="studio.exportSvg"></button>
-                <button type="button" class="button button--line" id="production-sheet" data-i18n="studio.exportSheet"></button>
+              <div class="studio-size-footer">
+                <span class="studio-size-footer__label" data-i18n="common.size"></span>
+                <div class="studio-size-footer__chips" id="studio-size-footer-chips" role="group" aria-label="Size" data-i18n-aria="common.size">
+                  <button type="button" data-studio-size="XS">XS</button>
+                  <button type="button" data-studio-size="S">S</button>
+                  <button type="button" class="is-active" data-studio-size="M">M</button>
+                  <button type="button" data-studio-size="L">L</button>
+                  <button type="button" data-studio-size="XL">XL</button>
+                  <button type="button" data-studio-size="XXL">XXL</button>
+                </div>
               </div>
-            </div>
-            <p class="studio-disclaimer" data-i18n="studio.disclaimer"></p>
+              <div class="studio-actions">
+                <button type="button" class="button button--primary" id="add-custom" data-i18n="studio.add"></button>
+                <div class="studio-secondary-actions">
+                  <button type="button" class="button button--line" id="save-design" data-i18n="studio.save"></button>
+                  <button type="button" class="button button--line" id="export-svg" data-i18n="studio.exportSvg"></button>
+                  <button type="button" class="button button--line" id="production-sheet" data-i18n="studio.exportSheet"></button>
+                </div>
+              </div>
+              <p class="studio-disclaimer" data-i18n="studio.disclaimer"></p>
             </div>
           </aside>
         </div>

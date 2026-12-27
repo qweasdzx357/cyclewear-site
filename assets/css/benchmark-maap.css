@@ -6482,6 +6482,58 @@ body.is-reference-home .product-page .product-detail-price-row span {
   box-shadow: none;
 }
 
+/* The purchase panel is the one place customers should have to look for a
+ * size. Keep the selector directly above the primary action so it remains
+ * visible while the rest of the customizer scrolls. */
+.studio-size-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px 14px;
+  border-bottom: 1px solid rgba(21, 22, 19, 0.1);
+}
+
+.studio-size-footer__label {
+  flex: 0 0 auto;
+  color: #626a62;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-size-footer__chips {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.studio-size-footer__chips button {
+  min-width: 0;
+  height: 34px;
+  padding: 0 4px;
+  border: 1px solid rgba(21, 22, 19, 0.2);
+  border-radius: 0;
+  background: #fff;
+  color: #3f463f;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.studio-size-footer__chips button:hover {
+  border-color: #1f3b2f;
+  color: #1f3b2f;
+}
+
+.studio-size-footer__chips button.is-active {
+  border-color: #1f3b2f;
+  background: #1f3b2f;
+  color: #fff;
+}
+
 .studio-actions {
   padding: 18px 20px 10px;
 }
@@ -8827,72 +8879,10 @@ body.is-reference-home .studio-page .team-provisional {
   font-weight: 650;
 }
 
-/* Always-visible studio size selector -------------------------------- */
-
+/* Keep the native size select in the DOM for cart and export actions while the
+ * visible selector lives beside the purchase button. */
 body.is-reference-home .studio-page .studio-stage-bottom .studio-size-wrap {
   display: none;
-}
-
-body.is-reference-home .studio-page .studio-size-select-wrap {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-left: auto;
-  color: rgba(245, 243, 238, 0.6);
-  font-size: 9px;
-  font-weight: 620;
-}
-
-body.is-reference-home .studio-page .studio-size-chips {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-
-body.is-reference-home .studio-page .studio-size-chips button {
-  min-width: 27px;
-  height: 30px;
-  padding: 0 5px;
-  border: 1px solid rgba(245, 243, 238, 0.22);
-  border-radius: 0;
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(245, 243, 238, 0.74);
-  font-size: 8.5px;
-  font-weight: 650;
-}
-
-body.is-reference-home .studio-page .studio-size-chips button:hover {
-  border-color: rgba(245, 243, 238, 0.62);
-  color: #fff;
-}
-
-body.is-reference-home .studio-page .studio-size-chips button.is-active {
-  border-color: #f5f3ee;
-  background: #f5f3ee;
-  color: #1b2d25;
-}
-
-@media (max-width: 860px) {
-  body.is-reference-home .studio-page .studio-stage-bottom {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  body.is-reference-home .studio-page .studio-stage-bottom .range-wrap {
-    flex: 0 0 100%;
-  }
-
-  body.is-reference-home .studio-page .studio-size-select-wrap {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-  }
-
-  body.is-reference-home .studio-page .studio-size-chips {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
 }
 
 /* Explicit return-home navigation --------------------------------------- */
@@ -9006,20 +8996,7 @@ body.is-reference-home .studio-page .studio-size-chips button.is-active {
   }
 
   body.is-reference-home .studio-page .studio-stage-bottom {
-    padding: 6px 8px;
-  }
-
-  body.is-reference-home .studio-page .studio-stage-bottom .range-wrap {
     display: none;
-  }
-
-  body.is-reference-home .studio-page .studio-size-select-wrap > span {
-    display: none;
-  }
-
-  body.is-reference-home .studio-page .studio-size-chips button {
-    min-width: 0;
-    height: 27px;
   }
 
   body.is-reference-home .studio-page .studio-float-tools {
@@ -9057,14 +9034,6 @@ body.is-reference-home .studio-page .studio-size-chips button.is-active {
   body.is-reference-home .studio-page .segmented--stage button {
     min-height: 27px;
     padding-block: 3px;
-  }
-
-  body.is-reference-home .studio-page .studio-stage-bottom {
-    padding-block: 4px;
-  }
-
-  body.is-reference-home .studio-page .studio-size-chips button {
-    height: 24px;
   }
 
   body.is-reference-home .studio-page .control-block {
