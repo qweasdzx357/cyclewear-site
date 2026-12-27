@@ -364,3 +364,47 @@ img[data-image-state="error"] {
     transition: none;
   }
 }
+
+/* Mobile studio touch targets ------------------------------------------------
+ * Keep the compact 3D controls legible and easy to hit without enlarging the
+ * preview enough to crowd the configuration panel.
+ */
+@media (max-width: 860px) {
+  body.is-reference-home .studio-page .segmented--stage button {
+    min-height: 36px;
+    padding-block: 8px;
+  }
+
+  body.is-reference-home .studio-page .studio-float-tools {
+    gap: 2px;
+  }
+
+  body.is-reference-home .studio-page .studio-float-tools .icon-button {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+  }
+
+  body.is-reference-home .studio-page .swatch {
+    width: 34px;
+    height: 34px;
+  }
+
+  body.is-reference-home .studio-page .layout-views button {
+    min-height: 36px;
+    padding-inline: 10px;
+  }
+
+  body.is-reference-home .studio-page .layout-drag-toggle,
+  body.is-reference-home .studio-page .layout-reset,
+  body.is-reference-home .studio-page #clear-logo {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 860px) and (max-height: 650px) {
+  body.is-reference-home .studio-page .studio-float-tools {
+    top: 32px;
+    gap: 0;
+  }
+}
