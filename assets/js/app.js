@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261333";
+  const studioAssetVersion = "20261334";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -1391,8 +1391,8 @@
           <figure class="ref-hero-figure ref-hero-figure--campaign" aria-hidden="true">
             <img
               class="ref-hero-campaign-photo"
-              src="assets/images/lifestyle/rider-descent-720.webp?v=20261333"
-              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261333 720w, assets/images/lifestyle/rider-descent.webp?v=20261333 1280w"
+              src="assets/images/lifestyle/rider-descent-720.webp?v=20261334"
+              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261334 720w, assets/images/lifestyle/rider-descent.webp?v=20261334 1280w"
               sizes="(max-width: 860px) 100vw, 64vw"
               width="1280"
               height="1280"
@@ -1530,10 +1530,10 @@
 
         <section class="ref-ride-gallery" aria-hidden="true">
           <figure class="ref-ride-gallery__main">
-            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261333" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261333 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261333 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261334" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261334 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261334 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
           </figure>
           <figure class="ref-ride-gallery__secondary">
-            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261333" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261333 720w, assets/images/lifestyle/rider-peloton.webp?v=20261333 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261334" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261334 720w, assets/images/lifestyle/rider-peloton.webp?v=20261334 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
           </figure>
         </section>
 
@@ -2192,7 +2192,7 @@
     if (localState) restoreFormState(app, localState.forms);
     updatePageMeta(path, product, legalPage);
     closeMenu();
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     syncBackToTop();
     if (path === "/studio" && !window.VeloceStudio) {
       ensureStudioAssets()
