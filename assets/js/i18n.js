@@ -1,7 +1,7 @@
 (function () {
   const dictionaries = {
     en: {
-      "announcement": "Complimentary international shipping over US$200 · Custom production in 4–6 weeks",
+      "announcement": "Free shipping over US$200 · Custom production in 4–6 weeks",
       "meta.homeTitle": "VELOCE — Custom Cycling Apparel",
       "meta.homeDesc": "VELOCE makes small-batch custom cycling jerseys for road, gravel and city riding, with digital colour and artwork approval before production.",
       "meta.shopTitle": "Foundation Jerseys | VELOCE",
@@ -999,7 +999,7 @@
       "toast.storageFull": "浏览器存储空间已满，请移除较早的订单或设计后重试。",
     },
     de: {
-      "announcement": "Kostenloser internationaler Versand ab 200 US$ · Custom-Produktion in 4–6 Wochen",
+      "announcement": "Kostenloser Versand ab 200 US$ · Produktion in 4–6 Wochen",
       "meta.homeTitle": "VELOCE — Individuelle Radsportbekleidung",
       "meta.homeDesc": "VELOCE individuelle Radsportbekleidung: rennerprobte Trikots, 3D-Gestaltung und kleine Produktionsserien.",
       "meta.shopTitle": "Basis-Kollektion | VELOCE",
