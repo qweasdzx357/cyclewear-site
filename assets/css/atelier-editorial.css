@@ -3302,3 +3302,104 @@ body.is-reference-home .studio-page .button--acid {
     grid-column: auto;
   }
 }
+
+/* Mobile shopping and customizer refinement -------------------------------
+ * Small screens get one clear product action, balanced odd grid rows, a
+ * shorter persistent 3D preview, and enough room for the configuration tabs
+ * without letting the preview consume most of the viewport.
+ */
+.shop-page .product-card-mobile-link {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .shop-page .product-card-mobile-link {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 0 12px;
+    border: 1px solid rgba(21, 22, 19, 0.2);
+    color: #1f3b2f;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+
+  .shop-page .product-card-mobile-link svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+
+  .shop-page .product-card-mobile-link:active {
+    border-color: #1f3b2f;
+    background: #1f3b2f;
+    color: #fff;
+  }
+
+  .home-maap .ref-product-cta-label {
+    display: none;
+  }
+
+  .shop-page .product-card:nth-child(3):last-child,
+  .shop-page .product-card:only-child {
+    width: calc(50% - 5px);
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  html:has(.studio-page) {
+    --studio-mobile-canvas-height: clamp(230px, 31svh, 285px);
+    --studio-mobile-nav-top: calc(65px + var(--studio-mobile-canvas-height) + 50px);
+    scroll-padding-top: calc(var(--studio-mobile-nav-top) + 70px);
+  }
+
+  body.is-reference-home .studio-page .studio-canvas {
+    height: var(--studio-mobile-canvas-height);
+    min-height: 230px;
+  }
+
+  body.is-reference-home .studio-page .studio-controls.reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  body.is-reference-home .studio-page .studio-mobile-nav {
+    top: var(--studio-mobile-nav-top);
+  }
+
+  body.is-reference-home .studio-page .studio-mobile-nav button {
+    min-height: 44px;
+  }
+
+  body.is-reference-home .studio-page .control-block {
+    scroll-margin-top: calc(var(--studio-mobile-nav-top) + 70px);
+  }
+
+  body.is-reference-home .studio-page .studio-size-footer__chips button {
+    min-height: 44px;
+  }
+
+  body.is-reference-home:has(.studio-page) .back-to-top {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) and (max-height: 650px) {
+  html:has(.studio-page) {
+    --studio-mobile-canvas-height: clamp(205px, 29svh, 235px);
+  }
+
+  body.is-reference-home .studio-page .studio-canvas {
+    min-height: 205px;
+  }
+}

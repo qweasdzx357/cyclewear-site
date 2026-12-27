@@ -572,11 +572,16 @@
           window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const stage = root.querySelector(".studio-stage-card");
         const header = document.querySelector(".site-header");
+        const stickyNavTop = Number.parseFloat(window.getComputedStyle(nav).top);
+        const isCompactNav =
+          window.matchMedia && window.matchMedia("(max-width: 860px)").matches;
         const offset =
-          (header?.getBoundingClientRect().height || 0) +
-          (stage?.getBoundingClientRect().height || 0) +
-          nav.getBoundingClientRect().height +
-          24;
+          isCompactNav && Number.isFinite(stickyNavTop)
+            ? stickyNavTop + nav.getBoundingClientRect().height + 10
+            : (header?.getBoundingClientRect().height || 0) +
+              (stage?.getBoundingClientRect().height || 0) +
+              nav.getBoundingClientRect().height +
+              12;
         const top = window.scrollY + target.getBoundingClientRect().top - offset;
         window.scrollTo({
           top: Math.max(0, top),

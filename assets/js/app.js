@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261330";
+  const studioAssetVersion = "20261331";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -220,6 +220,9 @@
           </div>
           <strong class="product-price">${money(product.price)}</strong>
         </div>
+        <a class="product-card-mobile-link" href="#/product/${esc(product.id)}">
+          <span data-i18n="common.viewProduct"></span>${icon("arrow")}
+        </a>
         <p class="product-card-summary">${esc(localized.summary)}</p>
         <div class="product-color-build" aria-label="${esc(t("product.colorBuild"))}">
           <span data-i18n="product.colorBuild"></span>
@@ -1368,7 +1371,7 @@
             <a class="ref-product-media" href="#/product/${esc(product.id)}" aria-label="${esc(localized.name)}">
               <span class="ref-product-index">0${index + 1}</span>
               <img src="${productAssets[product.id]}" alt="" loading="lazy" decoding="async" />
-              <span class="ref-product-cta">${icon("arrow")} VIEW</span>
+              <span class="ref-product-cta">${icon("arrow")} <span class="ref-product-cta-label" data-i18n="common.viewProduct"></span></span>
             </a>
             <div class="ref-product-copy">
               <p>${esc(localized.collection)} / ${esc(localized.fit)}</p>
@@ -1388,8 +1391,8 @@
           <figure class="ref-hero-figure ref-hero-figure--campaign" aria-hidden="true">
             <img
               class="ref-hero-campaign-photo"
-              src="assets/images/lifestyle/rider-descent-720.webp?v=20261330"
-              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261330 720w, assets/images/lifestyle/rider-descent.webp?v=20261330 1280w"
+              src="assets/images/lifestyle/rider-descent-720.webp?v=20261331"
+              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261331 720w, assets/images/lifestyle/rider-descent.webp?v=20261331 1280w"
               sizes="(max-width: 860px) 100vw, 64vw"
               width="1280"
               height="1280"
@@ -1527,10 +1530,10 @@
 
         <section class="ref-ride-gallery" aria-hidden="true">
           <figure class="ref-ride-gallery__main">
-            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261330" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261330 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261330 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261331" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261331 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261331 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
           </figure>
           <figure class="ref-ride-gallery__secondary">
-            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261330" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261330 720w, assets/images/lifestyle/rider-peloton.webp?v=20261330 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261331" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261331 720w, assets/images/lifestyle/rider-peloton.webp?v=20261331 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
           </figure>
         </section>
 
