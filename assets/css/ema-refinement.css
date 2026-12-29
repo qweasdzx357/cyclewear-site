@@ -1147,6 +1147,44 @@ body.is-reference-home .primary-nav a:focus-visible::after {
     box-shadow: 0 -10px 26px rgba(20, 28, 23, 0.08);
   }
 
+  .ema-upload-button,
+  .ema-library-title button,
+  .ema-saved-actions button,
+  .ema-size-chips button,
+  .ema-view-tabs button,
+  .ema-placement-head button,
+  .ema-text-button,
+  .ema-secondary-actions button,
+  .ema-ai-body > button,
+  .ema-ai-result > button,
+  .ema-swatch,
+  .ema-colour-picker-wrap,
+  .ema-colour-picker-wrap input,
+  .ema-view-buttons button {
+    min-height: 44px;
+  }
+
+  .ema-placement-head button,
+  .ema-text-button,
+  .ema-secondary-actions button,
+  .ema-ai-result > button {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+  }
+
+  .ema-swatch {
+    min-width: 32px;
+  }
+
+  .ema-colour-picker-wrap input {
+    width: 44px;
+  }
+
+  .ema-range input[type="range"] {
+    min-height: 32px;
+  }
+
   .ema-quote-dialog {
     width: calc(100vw - 20px);
     max-height: calc(100svh - 20px);

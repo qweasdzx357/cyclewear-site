@@ -21,7 +21,11 @@
     M: { x: 1, y: 1, z: 1 },
     L: { x: 1.035, y: 1.02, z: 1.03 },
     XL: { x: 1.072, y: 1.04, z: 1.062 },
-    XXL: { x: 1.11, y: 1.06, z: 1.095 },
+    "2XL": { x: 1.15, y: 1.02, z: 1.10 },
+    "3XL": { x: 1.19, y: 1.035, z: 1.14 },
+    "4XL": { x: 1.23, y: 1.05, z: 1.18 },
+    "5XL": { x: 1.27, y: 1.065, z: 1.22 },
+    "6XL": { x: 1.31, y: 1.08, z: 1.26 },
   };
   const FIT_GRADES = {
     race: { x: 1, y: 1, z: 1 },
@@ -1597,6 +1601,7 @@
     const shortSleeveMeshes = [];
     const longSleeveMeshes = [];
     const shortSleeveDetails = [];
+    const sidePanelMeshes = [];
     if (unifiedGeometry) {
       addClothMesh(unifiedGeometry, torsoMaterial);
     } else {
@@ -1605,8 +1610,8 @@
       shortSleeveMeshes.push(addClothMesh(buildSleeveGeometry(-1), sleeveMaterial));
       longSleeveMeshes.push(addClothMesh(buildLongSleeveGeometry(1), sleeveMaterial));
       longSleeveMeshes.push(addClothMesh(buildLongSleeveGeometry(-1), sleeveMaterial));
-      addClothMesh(buildSidePanelGeometry(1), sidePanelMaterial, { castShadow: false });
-      addClothMesh(buildSidePanelGeometry(-1), sidePanelMaterial, { castShadow: false });
+      sidePanelMeshes.push(addClothMesh(buildSidePanelGeometry(1), sidePanelMaterial, { castShadow: false }));
+      sidePanelMeshes.push(addClothMesh(buildSidePanelGeometry(-1), sidePanelMaterial, { castShadow: false }));
       addClothMesh(buildHemBandGeometry(), hemMaterial);
       shortSleeveMeshes.push(addClothMesh(buildSleeveGeometry(1, 0.905, 1, 0.0045), cuffMaterial));
       shortSleeveMeshes.push(addClothMesh(buildSleeveGeometry(-1, 0.905, 1, 0.0045), cuffMaterial));
@@ -1942,6 +1947,9 @@
       longSleeveMeshes.forEach((mesh) => {
         mesh.visible = longSleeves;
       });
+      sidePanelMeshes.forEach((mesh) => {
+        mesh.visible = design.modelId !== "M26009";
+      });
       shortSleeveDetails.forEach((mesh) => {
         mesh.visible = !longSleeves;
       });
@@ -2008,7 +2016,10 @@
       );
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      const distance = camera.aspect < 0.82 ? 5.02 : camera.aspect < 1.25 ? 4.68 : 4.38;
+      const baseDistance = camera.aspect < 0.82 ? 5.02 : camera.aspect < 1.25 ? 4.68 : 4.38;
+      const grade = gradeScale(design);
+      const sizeLift = 1 + Math.max(0, grade.x - 1) * 0.45;
+      const distance = baseDistance * sizeLift;
       camera.position.set(0, 0.56, distance);
       camera.lookAt(0, -0.030, 0);
       camera.updateProjectionMatrix();
