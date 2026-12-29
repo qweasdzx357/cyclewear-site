@@ -363,7 +363,7 @@
         collar: "#cbb792",
         accent: "#b7795c",
         pattern: "slash",
-        text: "VELOCE",
+        text: "EMA",
         textColor: "#fffaf0",
         logo: "",
         view: "front",
@@ -531,7 +531,7 @@
 
   window.VeloceData = {
     brand: {
-      name: "VELOCE",
+      name: "EMA",
       descriptor: "CUSTOM CYCLING APPAREL",
     },
     products,

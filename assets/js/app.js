@@ -18,7 +18,7 @@
   let revealObserver = null;
   let refRailResizeHandler = null;
   let shopState = { category: "All", sort: "featured" };
-  const studioAssetVersion = "20261335";
+  const studioAssetVersion = "20261336";
   const studioScripts = [
     "assets/js/vendor/three.min.js",
     "assets/js/studio-3d.js",
@@ -255,9 +255,9 @@
     header.innerHTML = `
       <div class="header-inner">
         <a class="mobile-home-link" href="#/" data-i18n="nav.home"></a>
-        <a class="brand-lockup" href="#/" aria-label="VELOCE home">
-          <span class="brand-mark">V</span>
-          <span class="brand-word">VELOCE<small>CUSTOM CYCLING</small></span>
+        <a class="brand-lockup" href="#/" aria-label="EMA home">
+          <span class="brand-mark">E</span>
+          <span class="brand-word">EMA<small>RIDING APPAREL</small></span>
         </a>
         <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
           <a class="nav-home" href="#/" data-i18n="nav.home"></a>
@@ -285,8 +285,8 @@
       <div class="footer-inner">
         <div class="footer-lead">
           <a class="brand-lockup brand-lockup--footer" href="#/">
-            <span class="brand-mark">V</span>
-            <span class="brand-word">VELOCE<small>CUSTOM CYCLING</small></span>
+            <span class="brand-mark">E</span>
+            <span class="brand-word">EMA<small>RIDING APPAREL</small></span>
           </a>
           <p data-i18n="footer.tagline"></p>
         </div>
@@ -305,7 +305,7 @@
           <a href="#/cookie-notice" data-i18n="footer.cookies"></a>
         </div>
         <div class="footer-meta">
-          <span>© 2026 VELOCE</span>
+          <span>© 2026 EMA</span>
           <span data-i18n="footer.rights"></span>
         </div>
       </div>`;
@@ -467,7 +467,7 @@
               <button type="button" data-hero-view="back"><i>03</i><span data-i18n="home.heroViewBack"></span></button>
             </div>
             <div class="hero-spec-card"><span>CLIENT SERIES</span><strong>ALLEZ / KOM</strong><small>RAGLAN · MICRO-MESH · 3-POCKET</small></div>
-            <div class="hero-wordmark">VELOCE</div>
+            <div class="hero-wordmark">EMA</div>
           </div>
         </section>
 
@@ -678,7 +678,7 @@
 
         <section class="page-shell newsletter-section reveal">
           <div>
-            <p class="eyebrow">VELOCE DISPATCH / 01</p>
+            <p class="eyebrow">EMA DISPATCH / 01</p>
             <h2 class="display-title" data-i18n="home.newsletterTitle"></h2>
             <p data-i18n="home.newsletterBody"></p>
           </div>
@@ -734,7 +734,7 @@
               <button type="button" data-hero-view="back"><i>03</i><span data-i18n="home.heroViewBack"></span></button>
             </div>
             <div class="hero-spec-card"><span>CLIENT SERIES</span><strong>ALLEZ / KOM</strong><small>RAGLAN · MICRO-MESH · 3-POCKET</small></div>
-            <div class="hero-wordmark">VELOCE / 01</div>
+            <div class="hero-wordmark">EMA / 01</div>
           </div>
         </section>
 
@@ -951,7 +951,7 @@
 
         <section class="page-shell newsletter-section reveal">
           <div>
-            <p class="eyebrow">VELOCE DISPATCH / 01</p>
+            <p class="eyebrow">EMA DISPATCH / 01</p>
             <h2 class="display-title" data-i18n="home.newsletterTitle"></h2>
             <p data-i18n="home.newsletterBody"></p>
           </div>
@@ -965,7 +965,7 @@
   }
 
   /*
-   * VELOCE — Edition 027.
+   * EMA — Edition 027.
    * A separate art direction for the homepage: campaign cover, staggered
    * catalogue, full-frame live lab, horizontal method rail and a dark
    * construction spread. Commerce and studio hooks stay unchanged.
@@ -1023,7 +1023,7 @@
       <div class="home-page home-v3">
         <section class="v3-hero" aria-labelledby="v3-hero-title">
           <div class="v3-hero-rule">
-            <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
+            <span>EMA / CUSTOM CYCLING SYSTEMS</span>
             <span>ISSUE N° 027</span>
             <span>SS — 2027</span>
           </div>
@@ -1066,7 +1066,7 @@
             <p><i class="pulse-dot"></i><span data-i18n="home.heroNote"></span></p>
           </div>
 
-          <div class="v3-hero-ghost" aria-hidden="true">VELOCE</div>
+          <div class="v3-hero-ghost" aria-hidden="true">EMA</div>
         </section>
 
         <div class="v3-ticker" aria-hidden="true">
@@ -1247,7 +1247,7 @@
 
         <section class="v3-dispatch">
           <div class="v3-dispatch-copy">
-            <p class="v3-section-code v3-section-code--dark"><span>08</span> VELOCE DISPATCH / 01</p>
+            <p class="v3-section-code v3-section-code--dark"><span>08</span> EMA DISPATCH / 01</p>
             <h2 data-i18n="home.newsletterTitle"></h2>
           </div>
           <div class="v3-dispatch-form">
@@ -1267,84 +1267,84 @@
    * The page uses the calm, product-first rhythm of a modern European cycling
    * label: compact chrome, restrained type, quiet product rails and generous
    * editorial spacing. All brand names, copy, imagery and interactive widgets
-   * are VELOCE's own.
+   * are EMA's own.
    */
   function homeTemplateV2() {
-    const productAssets = {
-      "apex-race": "assets/images/products/apex-studio.webp?v=20261280",
-      "ridge-gravel": "assets/images/products/ridge-studio.webp?v=20261280",
-      "night-tempo": "assets/images/products/tempo-studio.webp?v=20261280",
-    };
+    const structureReferences = [
+      {
+        id: "M26005",
+        short: "SHORT SLEEVE",
+        title: "structure.m26005",
+        note: "structure.m26005Note",
+        image: "assets/images/ema/m26005-front.webp",
+      },
+      {
+        id: "M26007",
+        short: "LONG SLEEVE",
+        title: "structure.m26007",
+        note: "structure.m26007Note",
+        image: "assets/images/ema/m26007-front.webp",
+      },
+      {
+        id: "M52002",
+        short: "LONG SLEEVE / MESH",
+        title: "structure.m52002",
+        note: "structure.m52002Note",
+        image: "assets/images/ema/m26007-front.webp",
+      },
+      {
+        id: "M26008",
+        short: "LONG SLEEVE / THERMAL",
+        title: "structure.m26008",
+        note: "structure.m26008Note",
+        image: "assets/images/ema/m26007-front.webp",
+      },
+      {
+        id: "M26009",
+        short: "LONG SLEEVE / SEAMLESS SIDE",
+        title: "structure.m26009",
+        note: "structure.m26009Note",
+        image: "assets/images/ema/m26007-front.webp",
+      },
+    ];
     const railItems = [
-      {
-        label: "home.railApex",
-        note: "home.railApexNote",
-        href: "#/product/apex-race",
-        image: productAssets["apex-race"],
-        tone: "sand",
+      ...structureReferences.map((item, index) => ({
+        label: item.title,
+        note: item.note,
+        href: `#/studio?product=${item.id}`,
+        image: item.image,
+        tone: ["sand", "sage", "amber", "stone", "moss"][index],
         contain: true,
-      },
-      {
-        label: "home.railRidge",
-        note: "home.railRidgeNote",
-        href: "#/product/ridge-gravel",
-        image: productAssets["ridge-gravel"],
-        tone: "sage",
-        contain: true,
-      },
-      {
-        label: "home.railTempo",
-        note: "home.railTempoNote",
-        href: "#/product/night-tempo",
-        image: productAssets["night-tempo"],
-        tone: "ink",
-        contain: true,
-      },
+      })),
       {
         label: "home.railAtelier",
         note: "home.railAtelierNote",
         href: "#/studio",
-        image: "assets/images/products/atelier-studio.webp?v=20261280",
+        image: "assets/images/ema/ema-logo.webp",
         tone: "violet",
-        contain: true,
-      },
-      {
-        label: "home.railAmber",
-        note: "home.railAmberNote",
-        href: "#/product/apex-race",
-        image: productAssets["apex-race"],
-        tone: "amber",
         contain: true,
       },
       {
         label: "home.railMesh",
         note: "home.railMeshNote",
-        href: "#/about",
-        image: "assets/images/details/raglan-mesh.webp?v=20261280",
+        href: "#/studio?product=M52002",
+        image: "assets/images/ema/m26007-front.webp",
         tone: "stone",
-        contain: false,
-      },
-      {
-        label: "home.railCollar",
-        note: "home.railCollarNote",
-        href: "#/about",
-        image: "assets/images/details/collar-zip.webp?v=20261280",
-        tone: "clay",
-        contain: false,
+        contain: true,
       },
       {
         label: "home.railPocket",
         note: "home.railPocketNote",
-        href: "#/about",
-        image: "assets/images/details/pocket-system.webp?v=20261280",
-        tone: "moss",
-        contain: false,
+        href: "#/studio?product=M26007",
+        image: "assets/images/ema/m26007-back.webp",
+        tone: "clay",
+        contain: true,
       },
       {
         label: "home.railArtwork",
         note: "home.railArtworkNote",
-        href: "#/product/apex-race",
-        image: "assets/images/client/artwork-allez-kom.webp?v=20261280",
+        href: "#/studio",
+        image: "assets/images/ema/ema-logo.webp",
         tone: "acid",
         contain: true,
       },
@@ -1360,27 +1360,22 @@
           </a>`,
       )
       .join("");
-    const productCards = data.products
-      .map((product, index) => {
-        const localized = localizeProduct(product);
-        const swatches = ["base", "panel", "sleeve", "collar", "accent"]
-          .map((key) => `<i style="--swatch:${product.design[key]}"></i>`)
-          .join("");
-        return `
-          <article class="ref-product-card ref-product-card--${index + 1}">
-            <a class="ref-product-media" href="#/product/${esc(product.id)}" aria-label="${esc(localized.name)}">
+    const productCards = structureReferences
+      .map(
+        (item, index) => `
+          <article class="ref-product-card ref-structure-card">
+            <a class="ref-product-media" href="#/studio?product=${item.id}" aria-label="${esc(t(item.title))}">
               <span class="ref-product-index">0${index + 1}</span>
-              <img src="${productAssets[product.id]}" alt="" loading="lazy" decoding="async" />
-              <span class="ref-product-cta">${icon("arrow")} <span class="ref-product-cta-label" data-i18n="common.viewProduct"></span></span>
+              <img src="${item.image}" alt="${esc(t(item.title))}" loading="lazy" decoding="async" />
+              <span class="ref-product-cta">${icon("arrow")} <span class="ref-product-cta-label" data-i18n="structure.cta"></span></span>
             </a>
             <div class="ref-product-copy">
-              <p>${esc(localized.collection)} / ${esc(localized.fit)}</p>
-              <h3><a href="#/product/${esc(product.id)}">${esc(localized.name)}</a></h3>
-              <div class="ref-product-swatches" aria-label="${esc(t("product.colorBuild"))}">${swatches}</div>
-              <div><span>${esc(localized.summary)}</span><strong>${money(product.price)}</strong></div>
+              <p>${esc(item.short)} / ${item.id}</p>
+              <h3><a href="#/studio?product=${item.id}" data-i18n="${item.title}"></a></h3>
+              <div><span data-i18n="${item.note}"></span><strong>${item.id}</strong></div>
             </div>
-          </article>`;
-      })
+          </article>`,
+      )
       .join("");
     return `
       <div class="home-maap">
@@ -1391,8 +1386,8 @@
           <figure class="ref-hero-figure ref-hero-figure--campaign" aria-hidden="true">
             <img
               class="ref-hero-campaign-photo"
-              src="assets/images/lifestyle/rider-descent-720.webp?v=20261335"
-              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261335 720w, assets/images/lifestyle/rider-descent.webp?v=20261335 1280w"
+              src="assets/images/lifestyle/rider-descent-720.webp?v=20261336"
+              srcset="assets/images/lifestyle/rider-descent-720.webp?v=20261336 720w, assets/images/lifestyle/rider-descent.webp?v=20261336 1280w"
               sizes="(max-width: 860px) 100vw, 64vw"
               width="1280"
               height="1280"
@@ -1404,7 +1399,7 @@
             <span class="ref-hero-campaign-caption"><small>FIELD TEST / 01</small><strong>RIDE BEYOND THE LINE</strong></span>
           </figure>
           <div class="ref-hero-topline">
-            <span>VELOCE / CUSTOM CYCLING SYSTEMS</span>
+            <span>EMA / CUSTOM CYCLING SYSTEMS</span>
             <span>SPRING / SUMMER 2027</span>
           </div>
           <div class="ref-hero-copy">
@@ -1472,8 +1467,8 @@
         <section class="ref-rail-section" aria-labelledby="ref-rail-title">
           <header class="ref-section-head">
             <div>
-              <p class="ref-overline">THE CURRENT EDIT / 09 STORIES</p>
-              <h2 id="ref-rail-title" data-i18n="home.railTitle">Built for every ride.</h2>
+              <p class="ref-overline">CONSTRUCTION &amp; CUSTOM / 09 REFERENCES</p>
+              <h2 id="ref-rail-title" data-i18n="home.railTitle">Construction references. Not fixed products.</h2>
             </div>
             <div class="ref-rail-controls" aria-label="Carousel controls">
               <button type="button" data-ref-rail-direction="-1" aria-label="Previous items">←</button>
@@ -1485,8 +1480,8 @@
         </section>
 
         <section class="ref-statement">
-          <div class="ref-statement-mark" aria-hidden="true">V</div>
-          <p class="ref-overline">VELOCE STANDARD / RIDER-LED PERFORMANCE</p>
+          <div class="ref-statement-mark" aria-hidden="true">E</div>
+          <p class="ref-overline">EMA STANDARD / RIDER-LED PERFORMANCE</p>
           <h2>
             <span data-i18n="home.standardTitle1"></span>
             <em data-i18n="home.standardTitle2"></em>
@@ -1500,12 +1495,12 @@
 
         <section class="ref-ticker" aria-hidden="true">
           <div class="ref-ticker-track">
-            <span>VELOCE / CUSTOM 3D</span><i>✦</i>
-            <span>ROAD — GRAVEL — NIGHT</span><i>✦</i>
+            <span>EMA / CUSTOM 3D</span><i>✦</i>
+            <span>SHORT — LONG — THERMAL</span><i>✦</i>
             <span>DESIGNED BY THE RIDER</span><i>✦</i>
             <span>MADE IN SMALL BATCHES</span><i>✦</i>
-            <span>VELOCE / CUSTOM 3D</span><i>✦</i>
-            <span>ROAD — GRAVEL — NIGHT</span><i>✦</i>
+            <span>EMA / CUSTOM 3D</span><i>✦</i>
+            <span>SHORT — LONG — THERMAL</span><i>✦</i>
             <span>DESIGNED BY THE RIDER</span><i>✦</i>
             <span>MADE IN SMALL BATCHES</span><i>✦</i>
           </div>
@@ -1521,19 +1516,19 @@
             <p data-i18n="home.bestSubtitle"></p>
           </header>
           <p class="ref-products-swipe-hint" data-i18n="home.scrollHint"></p>
-          <div class="ref-product-grid">${productCards}</div>
+          <div class="ref-product-grid ref-structure-grid">${productCards}</div>
           <footer class="ref-products-foot">
-            <span>ROAD / GRAVEL / AFTER DARK</span>
+            <span>XS–6XL / SHORT / LONG / THERMAL</span>
             <a href="#/shop"><span data-i18n="common.shopNow"></span>${icon("arrow")}</a>
           </footer>
         </section>
 
         <section class="ref-ride-gallery" aria-hidden="true">
           <figure class="ref-ride-gallery__main">
-            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261335" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261335 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261335 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/campaign-mountain-900.webp?v=20261336" srcset="assets/images/lifestyle/campaign-mountain-900.webp?v=20261336 900w, assets/images/lifestyle/campaign-mountain.webp?v=20261336 1800w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 58vw, 64vw" width="1800" height="1200" alt="" loading="lazy" decoding="async" />
           </figure>
           <figure class="ref-ride-gallery__secondary">
-            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261335" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261335 720w, assets/images/lifestyle/rider-peloton.webp?v=20261335 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
+            <img src="assets/images/lifestyle/rider-peloton-720.webp?v=20261336" srcset="assets/images/lifestyle/rider-peloton-720.webp?v=20261336 720w, assets/images/lifestyle/rider-peloton.webp?v=20261336 1280w" sizes="(max-width: 620px) 100vw, (max-width: 860px) 36vw, 34vw" width="1280" height="1280" alt="" loading="lazy" decoding="async" />
           </figure>
         </section>
 
@@ -1597,7 +1592,7 @@
         </section>
 
         <section class="ref-newsletter">
-          <p class="ref-overline">VELOCE DISPATCH / STAY IN ROTATION</p>
+          <p class="ref-overline">EMA DISPATCH / STAY IN ROTATION</p>
           <h2 data-i18n="home.newsletterTitle"></h2>
           <div class="ref-newsletter-row">
             <p data-i18n="home.newsletterBody"></p>
@@ -1782,6 +1777,37 @@
       </section>`;
   }
 
+  function structureLibraryTemplate() {
+    const structures = [
+      { id: "M26005", sleeve: "SHORT SLEEVE", title: "structure.m26005", note: "structure.m26005Note", image: "assets/images/ema/m26005-front.webp" },
+      { id: "M26007", sleeve: "LONG SLEEVE", title: "structure.m26007", note: "structure.m26007Note", image: "assets/images/ema/m26007-front.webp" },
+      { id: "M52002", sleeve: "LONG SLEEVE / MESH", title: "structure.m52002", note: "structure.m52002Note", image: "assets/images/ema/m26007-front.webp" },
+      { id: "M26008", sleeve: "LONG SLEEVE / THERMAL", title: "structure.m26008", note: "structure.m26008Note", image: "assets/images/ema/m26007-front.webp" },
+      { id: "M26009", sleeve: "LONG SLEEVE / SEAMLESS SIDE", title: "structure.m26009", note: "structure.m26009Note", image: "assets/images/ema/m26007-front.webp" },
+    ];
+    return `
+      <section class="page-shell ema-structure-library">
+        <div class="ema-structure-hero">
+          <div><p class="eyebrow" data-i18n="structure.kicker"></p><h1 class="display-title" data-i18n="structure.title"></h1></div>
+          <p class="lede" data-i18n="structure.intro"></p>
+        </div>
+        <div class="ema-structure-toolbar"><span data-i18n="structure.reference"></span><span>XS–6XL · SHORT / LONG / THERMAL</span></div>
+        <div class="ema-structure-grid">
+          ${structures.map((item, index) => `
+            <article class="ema-structure-card ${index === 0 ? "is-featured" : ""}">
+              <div class="ema-structure-image"><img src="${item.image}" alt="${esc(t(item.title))}" loading="${index < 2 ? "eager" : "lazy"}" decoding="async" /></div>
+              <div class="ema-structure-copy">
+                <span>${esc(item.sleeve)}</span>
+                <h2 data-i18n="${item.title}"></h2>
+                <p data-i18n="${item.note}"></p>
+                <div><b>${item.id}</b><a href="#/studio?product=${item.id}"><span data-i18n="structure.cta"></span> ↗</a></div>
+              </div>
+            </article>`).join("")}
+        </div>
+        <div class="ema-structure-foot"><span data-i18n="structure.foot"></span><a href="#/studio"><span data-i18n="common.customize"></span> ↗</a></div>
+      </section>`;
+  }
+
   function studioRouteTemplate() {
     return `
       <div id="studio-root">
@@ -1940,7 +1966,7 @@
           </div>
           <div class="page-shell about-story-grid">
             <figure class="about-story-visual reveal">
-              <div class="about-story-image about-colorway-grid" role="group" aria-label="VELOCE jersey colorways: Amber, Dune, Ivory and Sage">
+              <div class="about-story-image about-colorway-grid" role="group" aria-label="EMA jersey colorways: Amber, Dune, Ivory and Sage">
                 <div class="about-colorway-card">
                   <img src="assets/images/client/amber-front.webp?v=20261280" alt="" loading="lazy" decoding="async" />
                   <span class="about-colorway-label"><b>01</b><span>AMBER</span></span>
@@ -1958,7 +1984,7 @@
                   <span class="about-colorway-label"><b>04</b><span>SAGE</span></span>
                 </div>
               </div>
-              <figcaption><span>VELOCE / DEVELOPMENT NOTE 01</span><span>RIDER-LED · SMALL BATCH · DIGITAL FIRST</span></figcaption>
+              <figcaption><span>EMA / DEVELOPMENT NOTE 01</span><span>RIDER-LED · SMALL BATCH · DIGITAL FIRST</span></figcaption>
             </figure>
             <div class="about-chapters">
               <article class="reveal">
@@ -2054,7 +2080,7 @@
     return `
       <section class="page-shell legal-page">
         <header class="legal-hero reveal">
-          <p class="eyebrow">VELOCE / TRUST &amp; POLICIES</p>
+          <p class="eyebrow">EMA / TRUST &amp; POLICIES</p>
           <h1 class="display-title">${esc(page.title)}</h1>
           <p class="lede">${esc(page.summary)}</p>
           <p class="legal-updated">
@@ -2066,7 +2092,7 @@
           <article class="legal-document reveal">${sections}</article>
           <aside class="legal-aside reveal">
             <div class="legal-help-card">
-              <span>VELOCE / SUPPORT</span>
+              <span>EMA / SUPPORT</span>
               <h2 data-i18n="legal.needHelp"></h2>
               <a href="#/support" class="button button--primary button--small">
                 <span data-i18n="legal.support"></span>${icon("arrow")}
@@ -2083,7 +2109,7 @@
   }
 
   function notFoundTemplate() {
-    return `<section class="page-shell"><div class="empty-state empty-state--panel"><h1 class="display-title">404</h1><a href="#/" class="button button--primary">VELOCE</a></div></section>`;
+    return `<section class="page-shell"><div class="empty-state empty-state--panel"><h1 class="display-title">404</h1><a href="#/" class="button button--primary">EMA</a></div></section>`;
   }
 
   function parseRoute() {
@@ -2117,16 +2143,16 @@
 
     if (product) {
       const localized = localizeProduct(product);
-      title = `${localized.name} | VELOCE`;
+      title = `${localized.name} | EMA`;
       description = localized.summary;
     } else if (legalPage) {
-      title = `${legalPage.title} | VELOCE`;
+      title = `${legalPage.title} | EMA`;
       description = legalPage.summary;
     } else if (metaByPath[path]) {
       title = t(metaByPath[path][0]);
       description = t(metaByPath[path][1]);
     } else if (path !== "/") {
-      title = `404 | VELOCE`;
+      title = `404 | EMA`;
       description = t("meta.homeDesc");
     }
 
@@ -2147,6 +2173,11 @@
     window.VeloceStudio?.unmount();
     const route = parseRoute();
     const path = route.path.replace(/\/+$/, "") || "/";
+    if (path.startsWith("/product/")) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#/shop`);
+      renderRoute(preservedState);
+      return;
+    }
     if (refRailResizeHandler) {
       window.removeEventListener("resize", refRailResizeHandler);
       refRailResizeHandler = null;
@@ -2167,7 +2198,7 @@
     };
 
     if (path === "/") html = homeTemplateV2();
-    else if (path === "/shop") html = shopTemplate();
+    else if (path === "/shop") html = structureLibraryTemplate();
     else if (path.startsWith("/product/")) {
       product = data.products.find((item) => item.id === path.split("/")[2]);
       html = product ? productTemplate(product) : notFoundTemplate();
@@ -2211,7 +2242,6 @@
 
   function attachRoute(path, route, root, localState) {
     if (path === "/") attachHome(root);
-    else if (path === "/shop") attachShop(root);
     else if (path.startsWith("/product/")) {
       const product = data.products.find((item) => item.id === path.split("/")[2]);
       if (product) attachProduct(root, product, localState?.productState);
@@ -2526,7 +2556,7 @@
       lastOrderId = order.id;
       if (window.VeloceAi) {
         window.VeloceAi.syncOrder(order).then((result) => {
-          if (!result.ok && !result.offline) console.warn("VELOCE order sync failed", result.error);
+          if (!result.ok && !result.offline) console.warn("EMA order sync failed", result.error);
         });
       }
       try {
@@ -2554,7 +2584,7 @@
         store.saveMessage(message);
         if (window.VeloceAi) {
           window.VeloceAi.syncMessage(message).then((result) => {
-            if (!result.ok && !result.offline) console.warn("VELOCE message sync failed", result.error);
+            if (!result.ok && !result.offline) console.warn("EMA message sync failed", result.error);
           });
         }
       } catch (_error) {

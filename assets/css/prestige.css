@@ -1,5 +1,5 @@
 /*
- * VELOCE / ATELIER SERIES
+ * EMA / ATELIER SERIES
  * Editorial art direction layer. Kept separate from the commerce theme so the
  * storefront rules remain stable while the brand surface stays easy to evolve.
  */
@@ -2010,7 +2010,7 @@ html[lang="zh-CN"] .hero-title {
   right: 28px;
   bottom: 25px;
   color: currentColor;
-  content: "VELOCE / ENGINEERING";
+  content: "EMA / ENGINEERING";
   font-size: 7px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -2830,7 +2830,7 @@ html[lang="zh-CN"] .hero-title {
   right: -0.03em;
   bottom: -0.27em;
   color: rgba(255, 255, 255, 0.032);
-  content: "VELOCE";
+  content: "EMA";
   font-family: var(--body);
   font-size: clamp(150px, 25vw, 390px);
   font-weight: 800;

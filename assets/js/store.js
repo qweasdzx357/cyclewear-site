@@ -250,25 +250,46 @@
     const normalized = { id: String(design.id).trim() };
     const colorPattern = /^#[0-9a-f]{3,8}$/i;
     const allowedPatterns = ["solid", "slash", "contour", "dots", "checker", "grid"];
-    const allowedSizes = ["XS", "S", "M", "L", "XL", "XXL"];
+    const allowedSizes = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
 
     if (typeof design.productId === "string") normalized.productId = design.productId.slice(0, 64);
+    if (typeof design.modelId === "string") normalized.modelId = design.modelId.slice(0, 24);
+    if (["short", "long"].includes(design.sleeveLength)) normalized.sleeveLength = design.sleeveLength;
+    if (["race", "club", "relaxed"].includes(design.fit)) normalized.fit = design.fit;
+    if (["aero_mesh", "matte_knit", "soft_rib"].includes(design.fabric)) normalized.fabric = design.fabric;
     if (allowedSizes.includes(design.size)) normalized.size = design.size;
     if (allowedPatterns.includes(design.pattern)) normalized.pattern = design.pattern;
     if (design.view === "front" || design.view === "back") normalized.view = design.view;
-    if (typeof design.text === "string") normalized.text = design.text.slice(0, 12);
+    if (typeof design.text === "string") normalized.text = design.text.slice(0, 18);
     if (typeof design.number === "string") normalized.number = design.number.slice(0, 3);
     if (typeof design.savedAt === "string") normalized.savedAt = design.savedAt;
     if (
       typeof design.logo === "string" &&
       (!design.logo ||
-        /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+$/i.test(design.logo))
+        /^(?:data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+|assets\/images\/(?:client|ema)\/[a-z0-9._/-]+\.(?:png|jpe?g|webp|gif|svg))$/i.test(design.logo))
     ) {
       normalized.logo = design.logo;
     }
     if (typeof design.clientArtwork === "boolean") {
       normalized.clientArtwork = design.clientArtwork;
     }
+    if (["front", "back", "both"].includes(design.logoView)) normalized.logoView = design.logoView;
+    if (["front", "back", "both"].includes(design.textView)) normalized.textView = design.textView;
+    if (typeof design.textColor === "string" && colorPattern.test(design.textColor)) {
+      normalized.textColor = design.textColor;
+    }
+    ["logoX", "logoY", "textX", "textY"].forEach((key) => {
+      const value = Number(design[key]);
+      if (Number.isFinite(value)) normalized[key] = Math.min(1, Math.max(-1, value));
+    });
+    ["logoScale", "logoScaleX", "logoScaleY", "textScale"].forEach((key) => {
+      const value = Number(design[key]);
+      if (Number.isFinite(value)) normalized[key] = Math.min(1.8, Math.max(0.35, value));
+    });
+    ["logoRotation", "textRotation"].forEach((key) => {
+      const value = Number(design[key]);
+      if (Number.isFinite(value)) normalized[key] = Math.min(180, Math.max(-180, value));
+    });
     ["base", "panel", "sleeve", "collar", "accent", "textColor"].forEach((key) => {
       if (typeof design[key] === "string" && colorPattern.test(design[key])) {
         normalized[key] = design[key];

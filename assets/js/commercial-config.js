@@ -1,7 +1,7 @@
 (function () {
   // Provisional commercial rules for the team configurator and quote engine.
   // Replace these values with the factory's approved price list before launch.
-  window.VELOCE_COMMERCE_CONFIG = {
+  window.EMA_COMMERCE_CONFIG = {
     provisional: true,
     currency: "USD",
     locale: "en-US",

@@ -1,11 +1,10 @@
-const CACHE_NAME = "veloce-shell-v20261335";
+const CACHE_NAME = "ema-shell-v20261336";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./assets/images/icon.svg",
-  "./assets/images/icon-192.png",
-  "./assets/images/icon-512.png",
+  "./assets/images/ema/ema-icon-192.png",
+  "./assets/images/ema/ema-icon-512.png",
   "./assets/css/styles.css",
   "./assets/css/prestige.css",
   "./assets/css/collection-2027.css",
@@ -13,6 +12,7 @@ const CORE_ASSETS = [
   "./assets/css/benchmark-maap.css",
   "./assets/css/final-polish.css",
   "./assets/css/atelier-editorial.css",
+  "./assets/css/ema-studio-v2.css",
   "./assets/js/data.js",
   "./assets/js/i18n.js",
   "./assets/js/legal.js",
@@ -22,6 +22,12 @@ const CORE_ASSETS = [
   "./assets/js/ai-client.js",
   "./assets/js/admin.js",
   "./assets/js/app.js",
+  "./assets/js/studio-3d.js",
+  "./assets/js/studio-3d-pro.js",
+  "./assets/js/studio.js",
+  "./assets/images/ema/ema-logo.webp",
+  "./assets/images/ema/m26005-front.webp",
+  "./assets/images/ema/m26007-front.webp",
 ];
 
 self.addEventListener("install", (event) => {

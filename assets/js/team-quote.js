@@ -1,5 +1,5 @@
 (function () {
-  const config = window.VELOCE_COMMERCE_CONFIG || {};
+  const config = window.EMA_COMMERCE_CONFIG || {};
   const sizes = Array.isArray(config.sizes) ? config.sizes : ["XS", "S", "M", "L", "XL", "XXL"];
   const fits = ["race", "club", "relaxed"];
   const fabrics = ["aero_mesh", "matte_knit", "soft_rib"];

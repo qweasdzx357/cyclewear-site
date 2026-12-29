@@ -1,5 +1,5 @@
 (function () {
-  const config = window.VELOCE_AI_CONFIG && typeof window.VELOCE_AI_CONFIG === "object" ? window.VELOCE_AI_CONFIG : {};
+  const config = window.EMA_AI_CONFIG && typeof window.EMA_AI_CONFIG === "object" ? window.EMA_AI_CONFIG : {};
 
   function apiBase() {
     if (typeof config.apiBase === "string") return config.apiBase.replace(/\/+$/, "");

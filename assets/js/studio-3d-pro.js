@@ -92,7 +92,7 @@
 
   function safeLogo(value) {
     if (typeof value !== "string") return "";
-    const bundled = /^assets\/images\/client\/[a-z0-9._-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(value);
+    const bundled = /^assets\/images\/(?:client|ema)\/[a-z0-9._/-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(value);
     const uploaded = /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+$/i.test(value);
     return bundled || uploaded ? value : "";
   }
@@ -128,8 +128,10 @@
       logoView: placementViews.includes(input.logoView) ? input.logoView : clientArtwork ? "both" : "front",
       logoX: safeNumber(input.logoX, -1, 1, 0),
       logoY: safeNumber(input.logoY, -1, 1, 0),
-      logoScale: safeNumber(input.logoScale, 0.6, 1.4, 1),
-      logoRotation: safeNumber(input.logoRotation, -30, 30, 0),
+      logoScale: safeNumber(input.logoScale, 0.35, 1.8, 1),
+      logoScaleX: safeNumber(input.logoScaleX, 0.35, 1.8, safeNumber(input.logoScale, 0.35, 1.8, 1)),
+      logoScaleY: safeNumber(input.logoScaleY, 0.35, 1.8, safeNumber(input.logoScale, 0.35, 1.8, 1)),
+      logoRotation: safeNumber(input.logoRotation, -180, 180, 0),
       textView: placementViews.includes(input.textView) ? input.textView : "both",
       textX: safeNumber(input.textX, -1, 1, 0),
       textY: safeNumber(input.textY, -1, 1, 0),
@@ -138,6 +140,8 @@
       size: Object.prototype.hasOwnProperty.call(SIZE_GRADES, input.size) ? input.size : "M",
       fit: Object.prototype.hasOwnProperty.call(FIT_GRADES, input.fit) ? input.fit : "race",
       fabric: Object.prototype.hasOwnProperty.call(FABRIC_FINISHES, input.fabric) ? input.fabric : "aero_mesh",
+      sleeveLength: input.sleeveLength === "long" ? "long" : "short",
+      modelId: typeof input.modelId === "string" ? input.modelId.slice(0, 24) : "",
     };
   }
 
@@ -313,6 +317,109 @@
       radiusW,
       radiusD,
     };
+  }
+
+  function longSleeveFrame(side, t) {
+    // A quiet, slightly bent arm path keeps the long-sleeve preview close to
+    // the supplied EMA mockups without pretending to be a fitted avatar.
+    const p0 = [side * 0.365, 0.720, -0.008];
+    const p1 = [side * 0.595, 0.390, -0.016];
+    const p2 = [side * 0.510, -0.475, -0.028];
+    const center = quadratic(p0, p1, p2, t);
+    const tangent = normalizeVector(quadraticDerivative(p0, p1, p2, t));
+    const across = normalizeVector([side * -tangent[1], side * tangent[0], 0]);
+    const depth = normalizeVector([
+      tangent[1] * across[2] - tangent[2] * across[1],
+      tangent[2] * across[0] - tangent[0] * across[2],
+      tangent[0] * across[1] - tangent[1] * across[0],
+    ]);
+    return { center, tangent, across, depth };
+  }
+
+  function longSleeveRadius(t) {
+    return profile(t, [
+      [-0.14, 0.102],
+      [-0.04, 0.128],
+      [0.04, 0.140],
+      [0.18, 0.132],
+      [0.40, 0.118],
+      [0.62, 0.101],
+      [0.80, 0.087],
+      [0.94, 0.077],
+      [1, 0.074],
+    ]);
+  }
+
+  function longSleeveSurface(side, t, u, extraRadius) {
+    const angle = u * TAU;
+    const frame = longSleeveFrame(side, t);
+    const radiusW = longSleeveRadius(t) + (extraRadius || 0);
+    const radiusD = radiusW * 0.84;
+    const cosU = Math.cos(angle);
+    const sinU = Math.sin(angle);
+    const foldFade = smoothstep(0.20, 0.45, t) * (1 - smoothstep(0.94, 0.995, t));
+    const compression =
+      (Math.sin(t * 22 + cosU * 1.9 + sinU * 1.1) * 0.0015 +
+        Math.sin(t * 41 - cosU * 2.7) * 0.0005) *
+      foldFade;
+    return {
+      position: [
+        frame.center[0] + frame.across[0] * (radiusW + compression) * cosU + frame.depth[0] * (radiusD + compression) * sinU,
+        frame.center[1] + frame.across[1] * (radiusW + compression) * cosU + frame.depth[1] * (radiusD + compression) * sinU,
+        frame.center[2] + frame.across[2] * (radiusW + compression) * cosU + frame.depth[2] * (radiusD + compression) * sinU,
+      ],
+      outward: [
+        frame.across[0] * cosU + frame.depth[0] * sinU,
+        frame.across[1] * cosU + frame.depth[1] * sinU,
+        frame.across[2] * cosU + frame.depth[2] * sinU,
+      ],
+      tangent: frame.tangent,
+      center: frame.center,
+      radiusW,
+      radiusD,
+    };
+  }
+
+  function buildLongSleeveGeometry(side, tStart, tEnd, extraRadius, radialOffset) {
+    const start = tStart === undefined ? -0.12 : tStart;
+    const end = tEnd === undefined ? 1 : tEnd;
+    return buildGridGeometry(
+      92,
+      96,
+      (v, u) => {
+        const t = mix(start, end, v);
+        const surface = longSleeveSurface(side, t, u, extraRadius || 0);
+        if (!radialOffset) return surface.position;
+        return [
+          surface.position[0] + surface.outward[0] * radialOffset,
+          surface.position[1] + surface.outward[1] * radialOffset,
+          surface.position[2] + surface.outward[2] * radialOffset,
+        ];
+      },
+      (v, u) => [u * 2, mix(start, end, v)],
+    );
+  }
+
+  function buildLongSleeveInteriorGeometry(side) {
+    return buildGridGeometry(
+      10,
+      64,
+      (v, u) => {
+        const angle = u * TAU;
+        const frame = longSleeveFrame(side, 1);
+        const cosU = Math.cos(angle);
+        const sinU = Math.sin(angle);
+        const radiusW = longSleeveRadius(1) * mix(0.96, 0.80, v);
+        const radiusD = radiusW * 0.84;
+        const depth = 0.007 + v * 0.050;
+        return [
+          frame.center[0] - frame.tangent[0] * depth + frame.across[0] * radiusW * cosU + frame.depth[0] * radiusD * sinU,
+          frame.center[1] - frame.tangent[1] * depth + frame.across[1] * radiusW * cosU + frame.depth[1] * radiusD * sinU,
+          frame.center[2] - frame.tangent[2] * depth + frame.across[2] * radiusW * cosU + frame.depth[2] * radiusD * sinU,
+        ];
+      },
+      (v, u) => [u * 3, v],
+    );
   }
 
   function torsoImplicit(x, y, z) {
@@ -1033,7 +1140,8 @@
   }
 
   function drawPlacedImage(context, image, x, y, width, height, design) {
-    const scale = safeNumber(design.logoScale, 0.6, 1.4, 1);
+    const scaleX = safeNumber(design.logoScaleX, 0.35, 1.8, safeNumber(design.logoScale, 0.35, 1.8, 1));
+    const scaleY = safeNumber(design.logoScaleY, 0.35, 1.8, safeNumber(design.logoScale, 0.35, 1.8, 1));
     const centerX = placeWithinBounds(
       x + width / 2,
       design.logoX,
@@ -1049,7 +1157,7 @@
     context.save();
     context.translate(centerX, centerY);
     context.rotate((design.logoRotation * Math.PI) / 180);
-    context.scale(scale, scale);
+    context.scale(scaleX, scaleY);
     drawContainedImage(context, image, -width / 2, -height / 2, width, height);
     context.restore();
   }
@@ -1486,36 +1594,49 @@
     // open neck/hem boundaries. It supersedes the isosurface preview that
     // produced lumpy shoulder and sleeve transitions.
     const unifiedGeometry = null;
+    const shortSleeveMeshes = [];
+    const longSleeveMeshes = [];
+    const shortSleeveDetails = [];
     if (unifiedGeometry) {
       addClothMesh(unifiedGeometry, torsoMaterial);
     } else {
       addClothMesh(buildTorsoGeometry(), torsoMaterial);
-      addClothMesh(buildSleeveGeometry(1), sleeveMaterial);
-      addClothMesh(buildSleeveGeometry(-1), sleeveMaterial);
+      shortSleeveMeshes.push(addClothMesh(buildSleeveGeometry(1), sleeveMaterial));
+      shortSleeveMeshes.push(addClothMesh(buildSleeveGeometry(-1), sleeveMaterial));
+      longSleeveMeshes.push(addClothMesh(buildLongSleeveGeometry(1), sleeveMaterial));
+      longSleeveMeshes.push(addClothMesh(buildLongSleeveGeometry(-1), sleeveMaterial));
       addClothMesh(buildSidePanelGeometry(1), sidePanelMaterial, { castShadow: false });
       addClothMesh(buildSidePanelGeometry(-1), sidePanelMaterial, { castShadow: false });
       addClothMesh(buildHemBandGeometry(), hemMaterial);
-      addClothMesh(buildSleeveGeometry(1, 0.905, 1, 0.0045), cuffMaterial);
-      addClothMesh(buildSleeveGeometry(-1, 0.905, 1, 0.0045), cuffMaterial);
-      addClothMesh(buildSleeveInteriorGeometry(1), openingMaterial, { castShadow: false });
-      addClothMesh(buildSleeveInteriorGeometry(-1), openingMaterial, { castShadow: false });
+      shortSleeveMeshes.push(addClothMesh(buildSleeveGeometry(1, 0.905, 1, 0.0045), cuffMaterial));
+      shortSleeveMeshes.push(addClothMesh(buildSleeveGeometry(-1, 0.905, 1, 0.0045), cuffMaterial));
+      longSleeveMeshes.push(addClothMesh(buildLongSleeveGeometry(1, 0.93, 1, 0.0042), cuffMaterial));
+      longSleeveMeshes.push(addClothMesh(buildLongSleeveGeometry(-1, 0.93, 1, 0.0042), cuffMaterial));
+      shortSleeveMeshes.push(addClothMesh(buildSleeveInteriorGeometry(1), openingMaterial, { castShadow: false }));
+      shortSleeveMeshes.push(addClothMesh(buildSleeveInteriorGeometry(-1), openingMaterial, { castShadow: false }));
+      longSleeveMeshes.push(addClothMesh(buildLongSleeveInteriorGeometry(1), openingMaterial, { castShadow: false }));
+      longSleeveMeshes.push(addClothMesh(buildLongSleeveInteriorGeometry(-1), openingMaterial, { castShadow: false }));
       [-1, 1].forEach((side) => {
-        const frame = sleeveFrame(side, 1);
-        const endPlate = new THREE.Mesh(
-          new THREE.CircleGeometry(sleeveRadius(1) * 0.84, 48),
-          openingMaterial,
-        );
-        endPlate.position.set(
-          frame.center[0] - frame.tangent[0] * 0.059,
-          frame.center[1] - frame.tangent[1] * 0.059,
-          frame.center[2] - frame.tangent[2] * 0.059,
-        );
-        endPlate.quaternion.setFromUnitVectors(
-          new THREE.Vector3(0, 0, 1),
-          new THREE.Vector3(frame.tangent[0], frame.tangent[1], frame.tangent[2]),
-        );
-        endPlate.castShadow = false;
-        modeled.add(endPlate);
+        [false, true].forEach((isLong) => {
+          const frame = isLong ? longSleeveFrame(side, 1) : sleeveFrame(side, 1);
+          const radius = isLong ? longSleeveRadius(1) : sleeveRadius(1);
+          const endPlate = new THREE.Mesh(
+            new THREE.CircleGeometry(radius * (isLong ? 0.82 : 0.84), 48),
+            openingMaterial,
+          );
+          endPlate.position.set(
+            frame.center[0] - frame.tangent[0] * 0.059,
+            frame.center[1] - frame.tangent[1] * 0.059,
+            frame.center[2] - frame.tangent[2] * 0.059,
+          );
+          endPlate.quaternion.setFromUnitVectors(
+            new THREE.Vector3(0, 0, 1),
+            new THREE.Vector3(frame.tangent[0], frame.tangent[1], frame.tangent[2]),
+          );
+          endPlate.castShadow = false;
+          modeled.add(endPlate);
+          (isLong ? longSleeveMeshes : shortSleeveMeshes).push(endPlate);
+        });
       });
     }
     addClothMesh(buildCollarGeometry(), collarMaterial);
@@ -1645,7 +1766,9 @@
         const surface = sleeveSurface(side, 0.905, index / 56, 0.0045);
         cuffJoin.push(surfaceLift(surface.position, surface.outward, 0.0012));
       }
-      modeled.add(makeCurveTube(cuffJoin, 0.00135, seamMaterial, true));
+      const cuffJoinMesh = makeCurveTube(cuffJoin, 0.00135, seamMaterial, true);
+      modeled.add(cuffJoinMesh);
+      shortSleeveDetails.push(cuffJoinMesh);
     });
     const collarJoin = [];
     for (let index = 0; index <= 64; index += 1) {
@@ -1812,6 +1935,16 @@
       collarMaterial.roughness = Math.min(0.94, fabric.roughness + 0.02);
       hemMaterial.roughness = fabric.roughness + 0.01;
       hemMaterial.bumpScale = fabric.bodyBump * 0.74;
+      const longSleeves = design.sleeveLength === "long";
+      shortSleeveMeshes.forEach((mesh) => {
+        mesh.visible = !longSleeves;
+      });
+      longSleeveMeshes.forEach((mesh) => {
+        mesh.visible = longSleeves;
+      });
+      shortSleeveDetails.forEach((mesh) => {
+        mesh.visible = !longSleeves;
+      });
     }
 
     function redrawTexture() {

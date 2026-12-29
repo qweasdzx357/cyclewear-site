@@ -1,109 +1,962 @@
 (function () {
-  const panelColors = {
-    base: ["#e89a14", "#a8987b", "#e8e7de", "#b8c8b8", "#0d1726", "#32414a", "#142f2b"],
-    panel: ["#f3a620", "#b8a88a", "#f1f0e8", "#c5d3c5", "#d9ff43", "#3a67ff", "#c94735"],
-    sleeve: ["#e69612", "#a39478", "#e5e4da", "#b3c4b4", "#192a36", "#404f42", "#111111"],
-    collar: ["#eda01a", "#b1a184", "#efeee6", "#c1d0c2", "#f5f1e8", "#111111", "#3a67ff"],
-    accent: ["#c94735", "#d5483e", "#d45042", "#d24b41", "#d9ff43", "#3a67ff", "#f1d5a6"],
-  };
-  const clientColorways = {
-    amber: {
-      name: "Amber",
-      colors: {
-        base: "#e89a14",
-        panel: "#f3a620",
-        sleeve: "#e69612",
-        collar: "#eda01a",
-        accent: "#c94735",
-        pattern: "solid",
-        text: "ALLEZ",
-        textColor: "#fffaf0",
-        number: "",
+  const MAX_LOGO_SOURCE = 4 * 1024 * 1024;
+  const MAX_LOGO_DATA_URL = 420 * 1024;
+  const MAX_ASSETS = 6;
+  const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+
+  const MODELS = [
+    {
+      id: "M26005",
+      sleeve: "short",
+      name: { en: "Short sleeve base", zh: "短袖基础结构", de: "Kurzarm-Basis" },
+      note: {
+        en: "Milk-silk body · mesh sleeves and side panels",
+        zh: "牛奶丝主身 · 泡泡网袖与侧片",
+        de: "Milk-Silk-Körper · Mesh-Ärmel und Seitenteile",
       },
+      fabric: "aero_mesh",
     },
-    dune: {
-      name: "Dune",
-      colors: {
-        base: "#a8987b",
-        panel: "#b8a88a",
-        sleeve: "#a39478",
-        collar: "#b1a184",
-        accent: "#d5483e",
-        pattern: "solid",
-        text: "ALLEZ",
-        textColor: "#fffaf0",
-        number: "",
+    {
+      id: "M26007",
+      sleeve: "long",
+      name: { en: "Long sleeve base", zh: "长袖基础结构", de: "Langarm-Basis" },
+      note: {
+        en: "Milk-silk body and sleeves · mesh side panels",
+        zh: "牛奶丝主身与袖子 · 泡泡网侧片",
+        de: "Milk-Silk-Körper und Ärmel · Mesh-Seitenteile",
       },
+      fabric: "matte_knit",
     },
-    ivory: {
-      name: "Ivory",
-      colors: {
-        base: "#e8e7de",
-        panel: "#f1f0e8",
-        sleeve: "#e5e4da",
-        collar: "#efeee6",
-        accent: "#d45042",
-        pattern: "solid",
-        text: "ALLEZ",
-        textColor: "#20242a",
-        number: "",
+    {
+      id: "M52002",
+      sleeve: "long",
+      name: { en: "Long sleeve mesh", zh: "长袖网眼结构", de: "Langarm-Mesh" },
+      note: {
+        en: "Milk-silk body · mesh sleeves and side panels",
+        zh: "牛奶丝主身 · 泡泡网袖与侧片",
+        de: "Milk-Silk-Körper · Mesh-Ärmel und Seitenteile",
       },
+      fabric: "aero_mesh",
     },
-    sage: {
-      name: "Sage",
-      colors: {
-        base: "#b8c8b8",
-        panel: "#c5d3c5",
-        sleeve: "#b3c4b4",
-        collar: "#c1d0c2",
-        accent: "#d24b41",
-        pattern: "solid",
-        text: "ALLEZ",
-        textColor: "#fffdf6",
-        number: "",
+    {
+      id: "M26008",
+      sleeve: "long",
+      name: { en: "Thermal long sleeve", zh: "长袖暖绒结构", de: "Thermo-Langarm" },
+      note: {
+        en: "Milk-silk shell · brushed thermal lining",
+        zh: "牛奶丝外层 · 暖绒内里",
+        de: "Milk-Silk-Außenstoff · angerautes Thermo-Futter",
       },
+      fabric: "soft_rib",
     },
-  };
-  const designKeys = [
-    "base",
-    "panel",
-    "sleeve",
-    "collar",
-    "accent",
-    "pattern",
-    "text",
-    "textColor",
-    "logo",
-    "clientArtwork",
-    "view",
-    "number",
-    "logoView",
-    "logoX",
-    "logoY",
-    "logoScale",
-    "logoRotation",
-    "textView",
-    "textX",
-    "textY",
-    "textScale",
-    "textRotation",
-    "fit",
-    "fabric",
+    {
+      id: "M26009",
+      sleeve: "long",
+      name: { en: "Seamless side long sleeve", zh: "长袖一体侧片结构", de: "Langarm mit durchgehendem Seitenteil" },
+      note: {
+        en: "Milk-silk body and sleeves · integrated side panels",
+        zh: "牛奶丝主身与袖子 · 侧片与主身一体",
+        de: "Milk-Silk-Körper und Ärmel · integrierte Seitenteile",
+      },
+      fabric: "matte_knit",
+    },
   ];
 
-  let active = null;
-  const MAX_LOGO_SOURCE = 4 * 1024 * 1024;
-  const MAX_LOGO_DATA_URL = 320 * 1024;
+  const SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
+  const ZONES = ["base", "panel", "sleeve", "collar", "accent"];
+  const SWATCHES = {
+    base: ["#ffffff", "#f4f2eb", "#d9d7cf", "#bab8b1", "#111713", "#26332b", "#1b2a4b", "#6d1723", "#cdd8c4", "#d6b45d"],
+    panel: ["#ffffff", "#f4f2eb", "#e6e5de", "#c8c6bf", "#111713", "#34443a", "#22315b", "#861e2d", "#b7c8ad", "#e7ca7d"],
+    sleeve: ["#ffffff", "#f4f2eb", "#e6e5de", "#c8c6bf", "#111713", "#26332b", "#1b2a4b", "#6d1723", "#cdd8c4", "#d6b45d"],
+    collar: ["#ffffff", "#f4f2eb", "#d9d7cf", "#bab8b1", "#111713", "#26332b", "#1b2a4b", "#6d1723", "#cdd8c4", "#d6b45d"],
+    accent: ["#111713", "#ffffff", "#f1efe8", "#b9b8b1", "#68736a", "#c8a64d", "#a63a31", "#335f7b", "#92a267", "#e2d6c3"],
+  };
+  const PALETTES = [
+    { id: "blank", l: { en: "Blank white", zh: "空白白", de: "Leerweiß" }, c: ["#ffffff", "#f6f5f0", "#ffffff", "#ffffff", "#161b17"] },
+    { id: "ink", l: { en: "Ink", zh: "墨黑", de: "Tinte" }, c: ["#111713", "#202620", "#111713", "#202620", "#d8ff45"] },
+    { id: "signal", l: { en: "Signal", zh: "信号绿", de: "Signal" }, c: ["#eff2e7", "#d8ff45", "#eff2e7", "#d8ff45", "#141914"] },
+    { id: "sand", l: { en: "Sand", zh: "暖沙", de: "Sand" }, c: ["#dfd0b8", "#f1e7d7", "#cbbda7", "#efe5d4", "#443a2c"] },
+    { id: "navy", l: { en: "Deep navy", zh: "深海蓝", de: "Marine" }, c: ["#17233a", "#253654", "#17233a", "#2c3c58", "#e4e6db"] },
+    { id: "wine", l: { en: "Oxblood", zh: "酒红", de: "Weinrot" }, c: ["#631a22", "#7d2831", "#631a22", "#7d2831", "#eadbd2"] },
+  ];
 
-  function t(key) {
-    return window.VeloceI18n.t(key);
+  const COPY = {
+    en: {
+      kicker: "CUSTOM SYSTEM / 01",
+      titleA: "Start from a blank.",
+      titleB: "Build your kit.",
+      intro: "No preset products. Choose a construction base, add your artwork, place it on the flat pattern and check the result in 3D.",
+      library: "Asset library",
+      upload: "Upload artwork",
+      uploadHint: "Drop PNG, JPG, WebP or SVG here. Processing stays in your browser.",
+      uploadNote: "Your artwork is not uploaded to a server.",
+      sample: "EMA sample",
+      emptyLibrary: "Your uploaded artwork will appear here.",
+      workbench: "Pattern editor",
+      structure: "Construction base",
+      size: "Size",
+      front: "Front",
+      back: "Back",
+      dragHint: "Drag artwork directly on the pattern",
+      noArtwork: "Upload or choose an artwork to place it here",
+      colors: "Colour zones",
+      palette: "Quick palettes",
+      preview: "Live 3D",
+      previewHint: "Drag the 3D garment to inspect every angle.",
+      frontView: "Front",
+      angleView: "3/4",
+      backView: "Back",
+      resetView: "Reset",
+      placement: "Artwork placement",
+      placementView: "Show on",
+      both: "Front & back",
+      width: "Width",
+      height: "Height",
+      horizontal: "X",
+      vertical: "Y",
+      rotation: "Rotation",
+      resetPlacement: "Reset placement",
+      removeArtwork: "Remove artwork",
+      details: "Optional personalisation",
+      text: "Chest / back text",
+      number: "Back number",
+      textColour: "Text colour",
+      ai: "AI colour assistant",
+      aiHint: "Generates colour directions only. Uploaded artwork is excluded from the request.",
+      aiPrompt: "Describe the colour direction",
+      aiPromptPlaceholder: "Example: clean white with a very small lime accent",
+      aiGenerate: "Generate directions",
+      aiEmpty: "AI service status will appear here.",
+      saved: "Saved designs",
+      noSaved: "No saved designs yet.",
+      load: "Load",
+      delete: "Delete",
+      save: "Save design",
+      export: "Production sheet",
+      submit: "Submit custom request",
+      submitShort: "Quote after construction and artwork review.",
+      requestTitle: "Custom request",
+      requestIntro: "Send this design to EMA. We will confirm construction, fabric, size breakdown and production quote.",
+      name: "Name",
+      email: "Email",
+      quantity: "Estimated quantity",
+      note: "Project notes",
+      cancel: "Cancel",
+      send: "Send request",
+      requestDone: "Request saved",
+      requestDoneBody: "Your design and contact details have been saved in this browser. EMA can now review the specification.",
+      close: "Close",
+      savedToast: "Design saved in this browser.",
+      loadedToast: "Saved design loaded.",
+      deletedToast: "Saved design deleted.",
+      artworkReady: "Artwork prepared and added.",
+      artworkInvalid: "This file could not be processed. Use PNG, JPG, WebP or SVG.",
+      artworkLarge: "This file is too large. Use SVG or a smaller image.",
+      building: "Preparing artwork locally…",
+      requestSaved: "Custom request saved. EMA will confirm the quote after review.",
+      noDesign: "Add artwork, text or a colour direction before submitting.",
+      previewFallback: "3D is unavailable in this browser. The flat pattern remains fully editable.",
+      localAI: "Local colour preview · not a live AI model",
+      aiReady: "AI model connected",
+      aiOffline: "Local preview mode · live AI model not configured",
+      aiWorking: "Generating colour directions…",
+      aiApply: "Apply colours",
+      modelNote: "Construction reference",
+      canvasAria: "Interactive 3D custom cycling jersey. Drag to rotate.",
+    },
+    zh: {
+      kicker: "定制系统 / 01",
+      titleA: "从空白开始，",
+      titleB: "定制你的骑行服。",
+      intro: "不选现成款换颜色。先定服装结构，再上传品牌素材，在平面裁片上定位，并同步检查 3D 上身效果。",
+      library: "我的素材",
+      upload: "上传素材",
+      uploadHint: "拖入 PNG、JPG、WebP 或 SVG，图片只在浏览器本地处理。",
+      uploadNote: "素材不会上传到服务器。",
+      sample: "EMA 示例",
+      emptyLibrary: "上传的 Logo 和设计图会显示在这里。",
+      workbench: "裁片编辑器",
+      structure: "服装结构",
+      size: "尺码",
+      front: "正面",
+      back: "背面",
+      dragHint: "直接在裁片上拖动素材",
+      noArtwork: "上传或选择素材后，可在这里拖动定位",
+      colors: "颜色分区",
+      palette: "快捷配色",
+      preview: "实时 3D",
+      previewHint: "拖动骑行服，检查各个角度。",
+      frontView: "正面",
+      angleView: "3/4",
+      backView: "背面",
+      resetView: "复位",
+      placement: "素材位置",
+      placementView: "显示位置",
+      both: "正背两面",
+      width: "宽",
+      height: "高",
+      horizontal: "横向 X",
+      vertical: "纵向 Y",
+      rotation: "旋转",
+      resetPlacement: "恢复位置",
+      removeArtwork: "移除素材",
+      details: "可选个性化",
+      text: "胸前 / 背后文字",
+      number: "背号",
+      textColour: "文字颜色",
+      ai: "AI 配色助手",
+      aiHint: "仅生成配色方向，客户上传的图案不会进入 AI 请求。",
+      aiPrompt: "描述想要的配色方向",
+      aiPromptPlaceholder: "例如：纯白为主，只保留很小的荧光绿点缀",
+      aiGenerate: "生成配色方向",
+      aiEmpty: "这里会显示 AI 服务状态。",
+      saved: "已保存设计",
+      noSaved: "还没有保存的设计",
+      load: "载入",
+      delete: "删除",
+      save: "保存设计",
+      export: "生产需求单",
+      submit: "提交定制需求",
+      submitShort: "结构与图稿确认后报价。",
+      requestTitle: "提交定制需求",
+      requestIntro: "将当前设计发给 EMA，我们会确认结构、面料、尺码配比与生产报价。",
+      name: "称呼",
+      email: "邮箱",
+      quantity: "预计数量",
+      note: "项目说明",
+      cancel: "取消",
+      send: "发送需求",
+      requestDone: "需求已保存",
+      requestDoneBody: "当前设计与联系方式已保存在此浏览器中，EMA 可据此审核规格。",
+      close: "关闭",
+      savedToast: "设计已保存在此浏览器中。",
+      loadedToast: "已载入保存的设计。",
+      deletedToast: "已删除保存的设计。",
+      artworkReady: "素材已处理并加入设计。",
+      artworkInvalid: "无法读取该文件，请使用 PNG、JPG、WebP 或 SVG。",
+      artworkLarge: "文件过大，请改用 SVG 或更小的图片。",
+      building: "正在本地处理素材…",
+      requestSaved: "定制需求已保存，EMA 审核后会确认报价。",
+      noDesign: "请先添加素材、文字或配色，再提交需求。",
+      previewFallback: "当前浏览器无法启动 3D，平面裁片仍可完整编辑。",
+      localAI: "本地配色预览 · 非真实 AI 模型",
+      aiReady: "AI 模型已连接",
+      aiOffline: "本地预览模式 · 尚未配置真实 AI 模型",
+      aiWorking: "正在生成配色方向…",
+      aiApply: "应用配色",
+      modelNote: "结构参考",
+      canvasAria: "可交互的 3D 定制骑行服，拖动可旋转。",
+    },
+    de: {
+      kicker: "CUSTOM SYSTEM / 01",
+      titleA: "Starte mit einem leeren Blatt.",
+      titleB: "Gestalte dein Trikot.",
+      intro: "Keine festen Produkte: Konstruktion wählen, Artwork hinzufügen, auf dem Schnitt platzieren und in 3D prüfen.",
+      library: "Medienbibliothek",
+      upload: "Artwork hochladen",
+      uploadHint: "PNG, JPG, WebP oder SVG hier ablegen. Die Verarbeitung bleibt im Browser.",
+      uploadNote: "Dein Artwork wird nicht auf einen Server geladen.",
+      sample: "EMA Beispiel",
+      emptyLibrary: "Hochgeladene Artworks erscheinen hier.",
+      workbench: "Schnitt-Editor",
+      structure: "Konstruktionsbasis",
+      size: "Größe",
+      front: "Vorne",
+      back: "Hinten",
+      dragHint: "Artwork direkt auf dem Schnitt verschieben",
+      noArtwork: "Artwork hochladen oder auswählen",
+      colors: "Farbzonen",
+      palette: "Schnellpaletten",
+      preview: "Live 3D",
+      previewHint: "Trikot ziehen, um alle Ansichten zu prüfen.",
+      frontView: "Vorne",
+      angleView: "3/4",
+      backView: "Hinten",
+      resetView: "Reset",
+      placement: "Artwork-Position",
+      placementView: "Sichtbar auf",
+      both: "Vorne & hinten",
+      width: "Breite",
+      height: "Höhe",
+      horizontal: "X",
+      vertical: "Y",
+      rotation: "Drehung",
+      resetPlacement: "Position zurücksetzen",
+      removeArtwork: "Artwork entfernen",
+      details: "Optionale Individualisierung",
+      text: "Text vorne / hinten",
+      number: "Rückennummer",
+      textColour: "Textfarbe",
+      ai: "KI-Farbassistent",
+      aiHint: "Erzeugt nur Farbrichtungen. Hochgeladenes Artwork wird nicht an die Anfrage angehängt.",
+      aiPrompt: "Gewünschte Farbrichtung beschreiben",
+      aiPromptPlaceholder: "Zum Beispiel: sauberes Weiß mit kleinem Limettakzent",
+      aiGenerate: "Farbrichtungen erzeugen",
+      aiEmpty: "Der KI-Status erscheint hier.",
+      saved: "Gespeicherte Designs",
+      noSaved: "Noch keine gespeicherten Designs",
+      load: "Laden",
+      delete: "Löschen",
+      save: "Design speichern",
+      export: "Produktionsblatt",
+      submit: "Custom-Anfrage senden",
+      submitShort: "Angebot nach Prüfung von Konstruktion und Artwork.",
+      requestTitle: "Custom-Anfrage",
+      requestIntro: "Sende dieses Design an EMA. Wir bestätigen Konstruktion, Stoff, Größen und Produktionspreis.",
+      name: "Name",
+      email: "E-Mail",
+      quantity: "Geschätzte Menge",
+      note: "Projektnotizen",
+      cancel: "Abbrechen",
+      send: "Anfrage senden",
+      requestDone: "Anfrage gespeichert",
+      requestDoneBody: "Design und Kontaktdaten wurden in diesem Browser gespeichert.",
+      close: "Schließen",
+      savedToast: "Design in diesem Browser gespeichert.",
+      loadedToast: "Gespeichertes Design geladen.",
+      deletedToast: "Gespeichertes Design gelöscht.",
+      artworkReady: "Artwork vorbereitet und hinzugefügt.",
+      artworkInvalid: "Die Datei konnte nicht verarbeitet werden.",
+      artworkLarge: "Die Datei ist zu groß. Bitte SVG oder ein kleineres Bild verwenden.",
+      building: "Artwork wird lokal vorbereitet…",
+      requestSaved: "Custom-Anfrage gespeichert. EMA prüft die Angaben.",
+      noDesign: "Bitte zuerst Artwork, Text oder Farben hinzufügen.",
+      previewFallback: "3D ist in diesem Browser nicht verfügbar. Der Schnitt bleibt editierbar.",
+      localAI: "Lokale Farbvorschau · kein live KI-Modell",
+      aiReady: "KI-Modell verbunden",
+      aiOffline: "Lokaler Vorschaumodus · kein live KI-Modell konfiguriert",
+      aiWorking: "Farbrichtungen werden erzeugt…",
+      aiApply: "Farben anwenden",
+      modelNote: "Konstruktionsreferenz",
+      canvasAria: "Interaktives 3D-Trikot. Zum Drehen ziehen.",
+    },
+  };
+
+  const state = {
+    modelId: "M26005",
+    size: "M",
+    view: "front",
+    activeZone: "base",
+    design: null,
+    assets: [],
+    activeAssetId: "",
+    rotationY: 24,
+    rotationX: -3,
+    zoom: 1.06,
+    renderer: null,
+    rendererDirty: true,
+    disposed: false,
+    drag3D: null,
+    dragArtwork: null,
+    autoFrame: 0,
+    autoLast: 0,
+    savedId: "",
+    aiResults: [],
+  };
+
+  let rootEl = null;
+  let cleanupFns = [];
+
+  function language() {
+    return window.VeloceI18n?.getLanguage?.() || "en";
+  }
+
+  function tr(key) {
+    const lang = language();
+    return COPY[lang]?.[key] || COPY.en[key] || key;
+  }
+
+  function localized(value) {
+    if (!value) return "";
+    const lang = language();
+    return value[lang] || value.en || value.zh || "";
   }
 
   function esc(value) {
-    return window.VeloceData.escapeXml(value || "");
+    return window.VeloceData.escapeXml(String(value ?? ""));
   }
 
-  function readFileAsDataUrl(file) {
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, Number(value)));
+  }
+
+  function defaultDesign() {
+    return {
+      base: "#ffffff",
+      panel: "#f4f4ef",
+      sleeve: "#ffffff",
+      collar: "#ffffff",
+      accent: "#141a16",
+      pattern: "solid",
+      text: "",
+      textColor: "#141a16",
+      number: "",
+      logo: "",
+      clientArtwork: false,
+      logoView: "front",
+      logoX: 0,
+      logoY: 0,
+      logoScaleX: 1,
+      logoScaleY: 1,
+      logoRotation: 0,
+      textView: "front",
+      textX: 0,
+      textY: 0.25,
+      textScale: 1,
+      textRotation: 0,
+      fit: "race",
+      fabric: "aero_mesh",
+      sleeveLength: "short",
+      modelId: "M26005",
+    };
+  }
+
+  function currentModel() {
+    return MODELS.find((entry) => entry.id === state.modelId) || MODELS[0];
+  }
+
+  function applyDraft(draft) {
+    if (!draft || typeof draft !== "object") return;
+    const design = draft.design && typeof draft.design === "object" ? draft.design : draft;
+    const candidateModel = MODELS.find(
+      (entry) => entry.id === (draft.modelId || design.modelId || draft.productId),
+    );
+    if (candidateModel) state.modelId = candidateModel.id;
+    if (SIZES.includes(draft.size)) state.size = draft.size;
+    if (["front", "back"].includes(draft.view)) state.view = draft.view;
+    if (["front", "back"].includes(design.view)) state.view = design.view;
+    ZONES.forEach((key) => {
+      if (typeof design[key] === "string" && /^#[0-9a-f]{6}$/i.test(design[key])) {
+        state.design[key] = design[key];
+      }
+    });
+    if (typeof design.text === "string") state.design.text = design.text.slice(0, 18);
+    if (typeof design.number === "string") state.design.number = design.number.slice(0, 3);
+    if (typeof design.textColor === "string" && /^#[0-9a-f]{6}$/i.test(design.textColor)) {
+      state.design.textColor = design.textColor;
+    }
+    if (typeof design.logo === "string" && (!design.logo || /^(assets\/images\/|data:image\/)/i.test(design.logo))) {
+      state.design.logo = design.logo;
+    }
+    if (["front", "back", "both"].includes(design.logoView)) state.design.logoView = design.logoView;
+    ["logoX", "logoY", "textX", "textY"].forEach((key) => {
+      if (Number.isFinite(Number(design[key]))) state.design[key] = clamp(design[key], -1, 1);
+    });
+    ["logoScaleX", "logoScaleY", "logoScale", "textScale"].forEach((key) => {
+      if (Number.isFinite(Number(design[key]))) state.design[key] = clamp(design[key], 0.35, 1.8);
+    });
+    state.design.logoScaleX = state.design.logoScaleX || state.design.logoScale || 1;
+    state.design.logoScaleY = state.design.logoScaleY || state.design.logoScale || 1;
+    if (Number.isFinite(Number(design.logoRotation))) state.design.logoRotation = clamp(design.logoRotation, -180, 180);
+    if (Number.isFinite(Number(design.textRotation))) state.design.textRotation = clamp(design.textRotation, -45, 45);
+    if (typeof design.id === "string") state.savedId = design.id;
+    if (draft.size && SIZES.includes(draft.size)) state.size = draft.size;
+    if (state.design.logo) {
+      state.assets = [{ id: "restored", name: tr("sample"), src: state.design.logo, builtin: false }];
+      state.activeAssetId = "restored";
+    }
+  }
+
+  function modelOptions() {
+    return MODELS.map(
+      (model) =>
+        `<option value="${model.id}"${model.id === state.modelId ? " selected" : ""}>${esc(localized(model.name))} · ${model.id}</option>`,
+    ).join("");
+  }
+
+  function sizeButtons() {
+    return SIZES.map(
+      (size) =>
+        `<button type="button" data-size="${size}" class="${size === state.size ? "is-active" : ""}" aria-pressed="${size === state.size}">${size}</button>`,
+    ).join("");
+  }
+
+  function zoneButtons() {
+    const labels = {
+      base: { en: "Body", zh: "主身", de: "Körper" },
+      panel: { en: "Front panel", zh: "前片", de: "Frontteil" },
+      sleeve: { en: "Sleeves", zh: "袖子", de: "Ärmel" },
+      collar: { en: "Collar", zh: "领口", de: "Kragen" },
+      accent: { en: "Line", zh: "线条", de: "Linie" },
+    };
+    return ZONES.map(
+      (zone) =>
+        `<button type="button" data-zone="${zone}" class="${zone === state.activeZone ? "is-active" : ""}" style="--zone:${state.design[zone]}"><i></i>${esc(localized(labels[zone]))}</button>`,
+    ).join("");
+  }
+
+  function swatchButtons() {
+    const active = String(state.design[state.activeZone]).toLowerCase();
+    const colors = SWATCHES[state.activeZone] || SWATCHES.base;
+    return colors
+      .map(
+        (color) =>
+          `<button type="button" data-color="${color}" class="ema-swatch ${active === color.toLowerCase() ? "is-active" : ""}" style="--swatch:${color}" aria-label="${color}"></button>`,
+      )
+      .join("");
+  }
+
+  function paletteButtons() {
+    return PALETTES.map(
+      (palette) => `
+        <button type="button" class="ema-palette" data-palette="${palette.id}" aria-label="${esc(localized(palette.l))}">
+          <span>${palette.c.slice(0, 4).map((color) => `<i style="--c:${color}"></i>`).join("")}</span>
+          <b>${esc(localized(palette.l))}</b>
+        </button>`,
+    ).join("");
+  }
+
+  function assetCards() {
+    if (!state.assets.length) {
+      return `<p class="ema-assets-empty">${esc(tr("emptyLibrary"))}</p>`;
+    }
+    return state.assets
+      .map(
+        (asset) => `
+          <article class="ema-asset-card ${asset.id === state.activeAssetId ? "is-active" : ""}" data-asset="${esc(asset.id)}">
+            <button type="button" class="ema-asset-select" data-select-asset="${esc(asset.id)}" aria-label="${esc(asset.name)}">
+              <span class="ema-asset-image"><img src="${esc(asset.src)}" alt="" /></span>
+              <span class="ema-asset-copy"><strong>${esc(asset.name)}</strong><small>${asset.builtin ? "EMA" : "PNG / SVG"}</small></span>
+            </button>
+            ${asset.builtin ? "" : `<button type="button" class="ema-asset-remove" data-remove-asset="${esc(asset.id)}" aria-label="Remove">×</button>`}
+          </article>`,
+      )
+      .join("");
+  }
+
+  function studioMarkup() {
+    return `
+      <section class="ema-studio page-shell">
+        <header class="ema-studio-hero">
+          <div class="ema-studio-hero-copy">
+            <p class="ema-studio-kicker"><span>EMA</span>${esc(tr("kicker").replace("EMA CUSTOM SYSTEM", ""))}</p>
+            <h1><span>${esc(tr("titleA"))}</span>${esc(tr("titleB"))}</h1>
+            <p>${esc(tr("intro"))}</p>
+          </div>
+          <div class="ema-studio-proof">
+            <div><strong>XS–6XL</strong><span>${esc(tr("size"))}</span></div>
+            <div><strong>2D → 3D</strong><span>${language() === "zh" ? "实时联动" : language() === "de" ? "Live synchron" : "Live sync"}</span></div>
+            <div><strong>LOCAL</strong><span>${language() === "zh" ? "素材本地处理" : language() === "de" ? "Lokale Verarbeitung" : "Asset privacy"}</span></div>
+          </div>
+        </header>
+
+        <div class="ema-studio-shell">
+          <aside class="ema-studio-card ema-library" aria-label="${esc(tr("library"))}">
+            <div class="ema-card-heading">
+              <div><span>01</span><h2>${esc(tr("library"))}</h2></div>
+              <button type="button" class="ema-upload-button" id="ema-upload-trigger">+ ${esc(tr("upload"))}</button>
+            </div>
+            <input id="ema-logo-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+            <button type="button" class="ema-upload-zone" id="ema-upload-zone">
+              <span class="ema-upload-icon" aria-hidden="true">↥</span>
+              <strong>${esc(tr("uploadHint"))}</strong>
+              <small>${esc(tr("uploadNote"))}</small>
+            </button>
+            <div class="ema-asset-list" id="ema-asset-list">${assetCards()}</div>
+
+            <div class="ema-library-footer">
+              <div class="ema-library-title"><span>${esc(tr("saved"))}</span><button type="button" id="ema-save-design">${esc(tr("save"))}</button></div>
+              <select id="ema-saved-select" aria-label="${esc(tr("saved"))}"></select>
+              <div class="ema-saved-actions">
+                <button type="button" id="ema-load-design">${esc(tr("load"))}</button>
+                <button type="button" id="ema-delete-design">${esc(tr("delete"))}</button>
+              </div>
+            </div>
+          </aside>
+
+          <section class="ema-studio-card ema-workbench" aria-label="${esc(tr("workbench"))}">
+            <div class="ema-card-heading ema-workbench-heading">
+              <div><span>02</span><h2>${esc(tr("workbench"))}</h2></div>
+              <span class="ema-construction-code">${esc(currentModel().id)}</span>
+            </div>
+
+            <div class="ema-model-row">
+              <label class="ema-field ema-model-field">
+                <span>${esc(tr("structure"))}</span>
+                <select id="ema-model-select">${modelOptions()}</select>
+              </label>
+              <div class="ema-model-note">
+                <span>${esc(tr("modelNote"))}</span>
+                <strong>${esc(localized(currentModel().note))}</strong>
+              </div>
+            </div>
+
+            <div class="ema-size-row">
+              <span>${esc(tr("size"))}</span>
+              <div class="ema-size-chips">${sizeButtons()}</div>
+            </div>
+
+            <div class="ema-pattern-toolbar">
+              <div class="ema-view-tabs" role="group" aria-label="View">
+                <button type="button" data-flat-view="front" class="${state.view === "front" ? "is-active" : ""}">${esc(tr("front"))}</button>
+                <button type="button" data-flat-view="back" class="${state.view === "back" ? "is-active" : ""}">${esc(tr("back"))}</button>
+              </div>
+              <span class="ema-drag-hint"><i></i>${esc(tr("dragHint"))}</span>
+            </div>
+
+            <div class="ema-pattern-stage" id="ema-pattern-stage">
+              <div class="ema-pattern-grid" aria-hidden="true"></div>
+              <div class="ema-pattern-ruler ema-pattern-ruler--top" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+              <div class="ema-pattern-ruler ema-pattern-ruler--left" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+              <div class="ema-pattern-art" id="ema-pattern-art">${flatSvg(state.design, state.view, { interactive: true })}</div>
+              <div class="ema-pattern-empty" id="ema-pattern-empty" ${state.design.logo ? "hidden" : ""}>
+                <span>＋</span><p>${esc(tr("noArtwork"))}</p>
+              </div>
+              <div class="ema-pattern-caption"><span>FLAT PATTERN / ${esc(currentModel().id)}</span><span>${state.design.sleeveLength === "long" ? "LONG SLEEVE" : "SHORT SLEEVE"} · SIZE ${esc(state.size)}</span></div>
+            </div>
+
+            <div class="ema-colour-panel">
+              <div class="ema-colour-head"><h3>${esc(tr("colors"))}</h3><span>${esc(tr("palette"))}</span></div>
+              <div class="ema-zone-tabs" id="ema-zone-tabs">${zoneButtons()}</div>
+              <div class="ema-colour-controls">
+                <div class="ema-swatches" id="ema-swatches">${swatchButtons()}</div>
+                <label class="ema-colour-picker-wrap">
+                  <input type="color" id="ema-colour-picker" value="${esc(state.design[state.activeZone])}" />
+                  <span>${esc(state.design[state.activeZone].toUpperCase())}</span>
+                </label>
+              </div>
+              <div class="ema-palette-row" id="ema-palettes">${paletteButtons()}</div>
+            </div>
+          </section>
+
+          <aside class="ema-studio-card ema-preview-column" aria-label="${esc(tr("preview"))}">
+            <div class="ema-card-heading">
+              <div><span>03</span><h2>${esc(tr("preview"))}</h2></div>
+              <div class="ema-view-buttons" role="group" aria-label="3D view">
+                <button type="button" data-view-preset="0" class="${Math.abs(normalizedRotation()) < 24 ? "is-active" : ""}">${esc(tr("frontView"))}</button>
+                <button type="button" data-view-preset="26" class="${Math.abs(normalizedRotation() - 26) < 24 ? "is-active" : ""}">${esc(tr("angleView"))}</button>
+                <button type="button" data-view-preset="180" class="${Math.abs(normalizedRotation() - 180) < 24 ? "is-active" : ""}">${esc(tr("backView"))}</button>
+              </div>
+            </div>
+            <div class="ema-3d-stage" id="ema-3d-stage">
+              <div class="ema-3d-glow" aria-hidden="true"></div>
+              <canvas id="ema-studio-webgl" role="img" aria-label="${esc(tr("canvasAria"))}"></canvas>
+              <div class="ema-3d-fallback" id="ema-3d-fallback" hidden>${flatSvg(state.design, state.view, { interactive: false })}</div>
+              <span class="ema-live-badge"><i></i>LIVE 3D</span>
+              <div class="ema-3d-tools">
+                <button type="button" data-rotate="-32" aria-label="Rotate left">↶</button>
+                <button type="button" data-rotate="32" aria-label="Rotate right">↷</button>
+                <button type="button" data-zoom="-0.08" aria-label="Zoom out">−</button>
+                <button type="button" data-zoom="0.08" aria-label="Zoom in">+</button>
+                <button type="button" data-reset-view aria-label="${esc(tr("resetView"))}">1:1</button>
+              </div>
+              <span class="ema-3d-hint">${esc(tr("previewHint"))}</span>
+            </div>
+
+            <section class="ema-placement">
+              <div class="ema-placement-head">
+                <h3>${esc(tr("placement"))}</h3>
+                <button type="button" id="ema-reset-placement">${esc(tr("resetPlacement"))}</button>
+              </div>
+              <label class="ema-field">
+                <span>${esc(tr("placementView"))}</span>
+                <select id="ema-logo-view">
+                  <option value="front"${state.design.logoView === "front" ? " selected" : ""}>${esc(tr("front"))}</option>
+                  <option value="back"${state.design.logoView === "back" ? " selected" : ""}>${esc(tr("back"))}</option>
+                  <option value="both"${state.design.logoView === "both" ? " selected" : ""}>${esc(tr("both"))}</option>
+                </select>
+              </label>
+              <div class="ema-range-grid">
+                <label class="ema-range"><span>${esc(tr("width"))}</span><input type="range" id="ema-width" min="35" max="180" value="${Math.round(state.design.logoScaleX * 100)}" /><output id="ema-width-output">${Math.round(state.design.logoScaleX * 100)}%</output></label>
+                <label class="ema-range"><span>${esc(tr("height"))}</span><input type="range" id="ema-height" min="35" max="180" value="${Math.round(state.design.logoScaleY * 100)}" /><output id="ema-height-output">${Math.round(state.design.logoScaleY * 100)}%</output></label>
+                <label class="ema-range"><span>${esc(tr("horizontal"))}</span><input type="range" id="ema-x" min="-100" max="100" value="${Math.round(state.design.logoX * 100)}" /><output id="ema-x-output">${Math.round(state.design.logoX * 100)}</output></label>
+                <label class="ema-range"><span>${esc(tr("vertical"))}</span><input type="range" id="ema-y" min="-100" max="100" value="${Math.round(state.design.logoY * 100)}" /><output id="ema-y-output">${Math.round(state.design.logoY * 100)}</output></label>
+                <label class="ema-range ema-range--wide"><span>${esc(tr("rotation"))}</span><input type="range" id="ema-rotation" min="-180" max="180" value="${Math.round(state.design.logoRotation)}" /><output id="ema-rotation-output">${Math.round(state.design.logoRotation)}°</output></label>
+              </div>
+              <button type="button" class="ema-text-button" id="ema-remove-artwork" ${state.design.logo ? "" : "disabled"}>${esc(tr("removeArtwork"))}</button>
+            </section>
+
+            <details class="ema-details">
+              <summary>${esc(tr("details"))}<span>＋</span></summary>
+              <div class="ema-details-body">
+                <label class="ema-field"><span>${esc(tr("text"))}</span><input id="ema-text" maxlength="18" value="${esc(state.design.text)}" placeholder="EMA / TEAM NAME" /></label>
+                <div class="ema-field-row">
+                  <label class="ema-field"><span>${esc(tr("number"))}</span><input id="ema-number" maxlength="3" inputmode="numeric" value="${esc(state.design.number)}" placeholder="07" /></label>
+                  <label class="ema-field"><span>${esc(tr("textColour"))}</span><input type="color" id="ema-text-colour" value="${esc(state.design.textColor)}" /></label>
+                </div>
+              </div>
+            </details>
+
+            <details class="ema-ai" id="ema-ai-panel">
+              <summary><span>✦</span>${esc(tr("ai"))}<small id="ema-ai-status">${esc(tr("aiEmpty"))}</small></summary>
+              <div class="ema-ai-body">
+                <p>${esc(tr("aiHint"))}</p>
+                <textarea id="ema-ai-prompt" rows="2" placeholder="${esc(tr("aiPromptPlaceholder"))}"></textarea>
+                <button type="button" id="ema-ai-generate">${esc(tr("aiGenerate"))}</button>
+                <div class="ema-ai-results" id="ema-ai-results" hidden></div>
+              </div>
+            </details>
+
+            <div class="ema-actions">
+              <button type="button" class="ema-primary-action" id="ema-submit-request"><span>${esc(tr("submit"))}</span><b>↗</b></button>
+              <p>${esc(tr("submitShort"))}</p>
+              <div class="ema-secondary-actions">
+                <button type="button" id="ema-export-sheet">${esc(tr("export"))}</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <dialog class="ema-quote-dialog" id="ema-quote-dialog">
+          <form method="dialog" class="ema-quote-form" id="ema-quote-form">
+            <div class="ema-quote-head"><div><span>EMA / CUSTOM REQUEST</span><h2>${esc(tr("requestTitle"))}</h2></div><button type="button" id="ema-quote-close" aria-label="${esc(tr("close"))}">×</button></div>
+            <p>${esc(tr("requestIntro"))}</p>
+            <div class="ema-quote-grid">
+              <label class="ema-field"><span>${esc(tr("name"))}</span><input name="name" required autocomplete="name" /></label>
+              <label class="ema-field"><span>${esc(tr("email"))}</span><input name="email" type="email" required autocomplete="email" /></label>
+              <label class="ema-field"><span>${esc(tr("quantity"))}</span><input name="quantity" type="number" min="1" value="10" required /></label>
+              <label class="ema-field ema-field--wide"><span>${esc(tr("note"))}</span><textarea name="note" rows="4"></textarea></label>
+            </div>
+            <div class="ema-quote-summary" id="ema-quote-summary"></div>
+            <div class="ema-quote-actions"><button type="button" id="ema-quote-cancel">${esc(tr("cancel"))}</button><button type="submit">${esc(tr("send"))}</button></div>
+          </form>
+          <div class="ema-quote-success" id="ema-quote-success" hidden><span>✓</span><h2>${esc(tr("requestDone"))}</h2><p>${esc(tr("requestDoneBody"))}</p><button type="button" id="ema-quote-done">${esc(tr("close"))}</button></div>
+        </dialog>
+      </section>`;
+  }
+
+  function flatSvg(design, view = "front", options = {}) {
+    const model = currentModel();
+    const long = model.sleeve === "long";
+    const isBack = view === "back";
+    const uid = `ema-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const body = isBack
+      ? "M226 96 C258 82 382 82 414 96 C455 112 474 170 468 290 L462 620 C461 676 431 710 320 714 C209 710 179 676 178 620 L172 290 C166 170 185 112 226 96 Z"
+      : "M226 96 C258 82 382 82 414 96 C455 112 474 170 468 290 L462 620 C461 676 431 710 320 714 C209 710 179 676 178 620 L172 290 C166 170 185 112 226 96 Z";
+    const leftSleeve = long
+      ? "M226 104 C184 115 158 150 134 222 L44 607 C40 632 58 650 82 654 C106 658 124 645 130 620 L216 292 Z"
+      : "M226 104 C184 115 158 150 134 222 L83 358 C80 369 91 380 107 383 L152 390 L216 292 Z";
+    const rightSleeve = long
+      ? "M414 104 C456 115 482 150 506 222 L596 607 C600 632 582 650 558 654 C534 658 516 645 510 620 L424 292 Z"
+      : "M414 104 C456 115 482 150 506 222 L557 358 C560 369 549 380 533 383 L488 390 L424 292 Z";
+    const logoVisible =
+      design.logo && (design.logoView === "both" || design.logoView === view);
+    const textVisible = design.text && (design.textView === "both" || design.textView === view);
+    const x = 320 + Number(design.logoX || 0) * 176;
+    const y = (isBack ? 250 : 260) + Number(design.logoY || 0) * 205;
+    const scaleX = Number(design.logoScaleX || 1);
+    const scaleY = Number(design.logoScaleY || 1);
+    const logoMarkup = logoVisible
+      ? `<g class="ema-flat-artwork ${options.interactive ? "is-interactive" : ""}" transform="translate(${x} ${y}) rotate(${Number(design.logoRotation || 0)}) scale(${scaleX} ${scaleY})">
+          <image href="${esc(design.logo)}" x="-105" y="-62" width="210" height="124" preserveAspectRatio="xMidYMid meet" />
+          ${options.interactive ? `<rect class="ema-artwork-hit" x="-112" y="-69" width="224" height="138" rx="5" />` : ""}
+        </g>`
+      : "";
+    const textMarkup = textVisible
+      ? `<text class="ema-flat-text" x="320" y="${(design.logo ? 390 : 350) + Number(design.textY || 0) * 130}" text-anchor="middle" fill="${esc(design.textColor)}">${esc(design.text)}</text>`
+      : "";
+    const numberMarkup = isBack && design.number
+      ? `<text class="ema-flat-number" x="320" y="510" text-anchor="middle" fill="${esc(design.textColor)}" stroke="${esc(design.accent)}">${esc(design.number)}</text>`
+      : "";
+    const pocketMarkup = isBack
+      ? `<g class="ema-flat-pockets"><path d="M206 584 Q320 568 434 584 L427 658 Q320 678 213 658 Z" fill="${esc(design.panel)}"/><path d="M282 574 V666 M358 574 V666" /></g>`
+      : `<path class="ema-flat-front-panel" d="M184 295 C235 320 405 320 456 295 L458 610 C450 672 413 700 320 702 C227 700 190 672 182 610 Z" fill="${esc(design.panel)}"/>`;
+    return `
+      <svg class="ema-flat-svg" viewBox="0 0 640 770" role="img" aria-label="${esc(tr("workbench"))}">
+        <defs>
+          <linearGradient id="${uid}-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${esc(design.base)}"/><stop offset=".58" stop-color="${esc(design.base)}"/><stop offset="1" stop-color="${esc(design.panel)}"/></linearGradient>
+          <linearGradient id="${uid}-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".07"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".72" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".09"/></linearGradient>
+          <filter id="${uid}-shadow" x="-30%" y="-20%" width="160%" height="170%"><feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#111713" flood-opacity=".16"/></filter>
+          <clipPath id="${uid}-clip"><path d="${body}"/></clipPath>
+        </defs>
+        <path d="M163 86 H477 V726 H163 Z" class="ema-pattern-cutline"/>
+        <g filter="url(#${uid}-shadow)">
+          <path d="${leftSleeve}" fill="${esc(design.sleeve)}" class="ema-flat-piece"/>
+          <path d="${rightSleeve}" fill="${esc(design.sleeve)}" class="ema-flat-piece"/>
+          <path d="${body}" fill="url(#${uid}-body)" class="ema-flat-piece"/>
+          <g clip-path="url(#${uid}-clip)">
+            <path d="${body}" fill="url(#${uid}-shade)"/>
+            ${pocketMarkup}
+            ${textMarkup}
+            ${numberMarkup}
+            ${logoMarkup}
+            <path d="M320 116 V700" class="ema-flat-zip"/>
+            <path d="M235 116 Q320 170 405 116" fill="none" stroke="${esc(design.accent)}" stroke-width="5" opacity=".72"/>
+            <path d="M186 294 C238 316 402 316 454 294 M186 608 C244 632 396 632 454 608" class="ema-flat-seam"/>
+            <path d="M210 126 C198 212 188 450 188 684 M430 126 C442 212 452 450 452 684" class="ema-flat-seam ema-flat-seam--dash"/>
+          </g>
+          <path d="M280 88 Q320 132 360 88 L386 100 Q320 166 254 100 Z" fill="${esc(design.collar)}" class="ema-flat-collar"/>
+          <path d="M320 135 V700" class="ema-flat-zip-main"/>
+          <circle cx="320" cy="139" r="5" fill="${esc(design.accent)}"/>
+        </g>
+        <g class="ema-pattern-measures">
+          <path d="M478 90 H520 V710 H478" />
+          <path d="M169 730 V746 H471 V730" />
+          <text x="528" y="405">${long ? "LONG" : "SHORT"}</text>
+          <text x="320" y="758">SIZE ${esc(state.size)} / ${esc(currentModel().id)}</text>
+        </g>
+      </svg>`;
+  }
+
+  function currentProductName() {
+    return `${localized(currentModel().name)} · ${currentModel().id}`;
+  }
+
+  function renderStatic() {
+    rootEl.innerHTML = studioMarkup();
+    bindEvents();
+    setup3D();
+    syncAll({ renderer: true });
+    refreshSaved();
+    refreshAIStatus();
+  }
+
+  function syncAll(options = {}) {
+    if (!rootEl || state.disposed) return;
+    const patternArt = rootEl.querySelector("#ema-pattern-art");
+    if (patternArt) patternArt.innerHTML = flatSvg(state.design, state.view, { interactive: true });
+    const empty = rootEl.querySelector("#ema-pattern-empty");
+    if (empty) empty.hidden = Boolean(state.design.logo);
+    const zoneTabs = rootEl.querySelector("#ema-zone-tabs");
+    if (zoneTabs) zoneTabs.innerHTML = zoneButtons();
+    const swatches = rootEl.querySelector("#ema-swatches");
+    if (swatches) swatches.innerHTML = swatchButtons();
+    const picker = rootEl.querySelector("#ema-colour-picker");
+    if (picker) picker.value = state.design[state.activeZone];
+    const pickerLabel = picker?.parentElement?.querySelector("span");
+    if (pickerLabel) pickerLabel.textContent = state.design[state.activeZone].toUpperCase();
+    const width = rootEl.querySelector("#ema-width");
+    if (width) width.value = Math.round(state.design.logoScaleX * 100);
+    const height = rootEl.querySelector("#ema-height");
+    if (height) height.value = Math.round(state.design.logoScaleY * 100);
+    const xInput = rootEl.querySelector("#ema-x");
+    if (xInput) xInput.value = Math.round(state.design.logoX * 100);
+    const yInput = rootEl.querySelector("#ema-y");
+    if (yInput) yInput.value = Math.round(state.design.logoY * 100);
+    const rotation = rootEl.querySelector("#ema-rotation");
+    if (rotation) rotation.value = Math.round(state.design.logoRotation);
+    const textInput = rootEl.querySelector("#ema-text");
+    if (textInput) textInput.value = state.design.text;
+    const numberInput = rootEl.querySelector("#ema-number");
+    if (numberInput) numberInput.value = state.design.number;
+    const textColorInput = rootEl.querySelector("#ema-text-colour");
+    if (textColorInput) textColorInput.value = state.design.textColor;
+    const logoViewInput = rootEl.querySelector("#ema-logo-view");
+    if (logoViewInput) logoViewInput.value = state.design.logoView;
+    ["width", "height", "x", "y", "rotation"].forEach((key) => {
+      const output = rootEl.querySelector(`#ema-${key}-output`);
+      if (output) output.textContent = key === "rotation" ? `${Math.round(state.design.logoRotation)}°` : `${rootEl.querySelector(`#ema-${key}`)?.value || 0}${key === "x" || key === "y" ? "" : "%"}`;
+    });
+    const remove = rootEl.querySelector("#ema-remove-artwork");
+    if (remove) remove.disabled = !state.design.logo;
+    rootEl.querySelectorAll("[data-size]").forEach((button) => {
+      const active = button.dataset.size === state.size;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    rootEl.querySelectorAll("[data-flat-view]").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.flatView === state.view);
+    });
+    rootEl.querySelectorAll("[data-view-preset]").forEach((button) => {
+      const active = Math.abs(Number(button.dataset.viewPreset) - normalizedRotation()) < 24;
+      button.classList.toggle("is-active", active);
+    });
+    const code = rootEl.querySelector(".ema-construction-code");
+    if (code) code.textContent = currentModel().id;
+    const note = rootEl.querySelector(".ema-model-note strong");
+    if (note) note.textContent = localized(currentModel().note);
+    const caption = rootEl.querySelector(".ema-pattern-caption span:last-child");
+    if (caption) caption.textContent = `${currentModel().sleeve === "long" ? "LONG SLEEVE" : "SHORT SLEEVE"} · SIZE ${state.size}`;
+    if (state.renderer && (state.rendererDirty || options.renderer)) {
+      state.renderer.setDesign({
+        ...state.design,
+        modelId: state.modelId,
+        sleeveLength: currentModel().sleeve,
+        size: state.size,
+        fit: "race",
+        fabric: currentModel().fabric,
+      });
+      state.rendererDirty = false;
+    }
+    if (state.renderer) state.renderer.setPose(state.rotationY, state.rotationX, state.zoom);
+  }
+
+  function normalizedRotation() {
+    return ((state.rotationY % 360) + 360) % 360;
+  }
+
+  function setup3D() {
+    const canvas = rootEl?.querySelector("#ema-studio-webgl");
+    const fallback = rootEl?.querySelector("#ema-3d-fallback");
+    if (!canvas) return;
+    if (window.VeloceJersey3D?.isSupported?.()) {
+      state.renderer = window.VeloceJersey3D.create(canvas);
+    }
+    if (!state.renderer) {
+      canvas.hidden = true;
+      if (fallback) fallback.hidden = false;
+      const stage = rootEl.querySelector("#ema-3d-stage");
+      if (stage) stage.classList.add("is-fallback");
+      const hint = rootEl.querySelector(".ema-3d-hint");
+      if (hint) hint.textContent = tr("previewFallback");
+      return;
+    }
+    canvas._onVeloceContextLost = () => {
+      state.renderer = null;
+      canvas.hidden = true;
+      if (fallback) fallback.hidden = false;
+      const stage = rootEl.querySelector("#ema-3d-stage");
+      if (stage) stage.classList.add("is-fallback");
+    };
+    state.renderer.setStaging?.(true);
+    state.rendererDirty = true;
+    startAutoRotate();
+  }
+
+  function startAutoRotate() {
+    if (state.autoFrame) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    state.autoLast = performance.now();
+    const tick = (now) => {
+      if (state.disposed || !state.renderer) {
+        state.autoFrame = 0;
+        return;
+      }
+      const elapsed = Math.min(60, now - state.autoLast);
+      if (elapsed > 28 && !state.drag3D) {
+        state.autoLast = now;
+        state.rotationY += elapsed * 0.0032;
+        state.renderer.setPose(state.rotationY, state.rotationX, state.zoom);
+      }
+      state.autoFrame = requestAnimationFrame(tick);
+    };
+    state.autoFrame = requestAnimationFrame(tick);
+  }
+
+  function stopAutoRotate() {
+    if (state.autoFrame) cancelAnimationFrame(state.autoFrame);
+    state.autoFrame = 0;
+  }
+
+  function uploadFile(file) {
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      window.VeloceApp.toast(tr("artworkInvalid"));
+      return;
+    }
+    window.VeloceApp.toast(tr("building"));
+    prepareArtwork(file)
+      .then((src) => {
+        if (state.disposed) return;
+        if (state.assets.length >= MAX_ASSETS) state.assets.shift();
+        const id = `asset-${Date.now()}`;
+        state.assets.push({ id, name: file.name.replace(/\.[^.]+$/, "").slice(0, 40), src, builtin: false });
+        state.activeAssetId = id;
+        state.design.logo = src;
+        state.design.clientArtwork = false;
+        state.designId = "";
+        state.rendererDirty = true;
+        syncAll({ renderer: true });
+        const list = rootEl.querySelector("#ema-asset-list");
+        if (list) list.innerHTML = assetCards();
+        window.VeloceApp.toast(tr("artworkReady"));
+      })
+      .catch((error) => {
+        window.VeloceApp.toast(error.message === "logo_too_large" ? tr("artworkLarge") : tr("artworkInvalid"));
+      });
+  }
+
+  function readAsDataUrl(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
@@ -112,2034 +965,640 @@
     });
   }
 
-  function loadImage(source) {
+  function loadImage(src) {
     return new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
       image.onerror = () => reject(new Error("logo_invalid"));
-      image.src = source;
+      image.src = src;
     });
   }
 
-  async function prepareLogo(file) {
-    const allowed = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
-    if (!allowed.includes(file.type)) throw new Error("logo_invalid");
+  async function prepareArtwork(file) {
     if (file.size > MAX_LOGO_SOURCE) throw new Error("logo_too_large");
-
     if (file.type === "image/svg+xml") {
       if (file.size > MAX_LOGO_DATA_URL) throw new Error("logo_too_large");
-      const source = await readFileAsDataUrl(file);
+      const source = await readAsDataUrl(file);
       await loadImage(source);
       return source;
     }
-
-    const original = await readFileAsDataUrl(file);
+    const original = await readAsDataUrl(file);
     const image = await loadImage(original);
     const sourceWidth = image.naturalWidth || image.width;
     const sourceHeight = image.naturalHeight || image.height;
     if (!sourceWidth || !sourceHeight) throw new Error("logo_invalid");
-
-    for (const maxEdge of [1000, 700, 480]) {
-      const scale = Math.min(1, maxEdge / Math.max(sourceWidth, sourceHeight));
+    for (const maxEdge of [1200, 850, 600]) {
+      const ratio = Math.min(1, maxEdge / Math.max(sourceWidth, sourceHeight));
       const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(sourceWidth * scale));
-      canvas.height = Math.max(1, Math.round(sourceHeight * scale));
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("logo_invalid");
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const compressed = canvas.toDataURL("image/webp", 0.82);
-      if (compressed.length <= MAX_LOGO_DATA_URL) return compressed;
+      canvas.width = Math.max(1, Math.round(sourceWidth * ratio));
+      canvas.height = Math.max(1, Math.round(sourceHeight * ratio));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("logo_invalid");
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL("image/webp", 0.84);
+      if (data.length <= MAX_LOGO_DATA_URL) return data;
     }
     throw new Error("logo_too_large");
   }
 
-  async function prepareClientArtwork() {
-    const image = await loadImage("assets/images/client/artwork-apex-bike-clean.webp?v=20261326");
-    const maxEdge = 560;
-    const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("logo_invalid");
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const data = pixels.data;
-    for (let index = 0; index < data.length; index += 4) {
-      const r = data[index];
-      const g = data[index + 1];
-      const b = data[index + 2];
-      const min = Math.min(r, g, b);
-      const max = Math.max(r, g, b);
-      const chroma = max - min;
-      if (min > 214 && chroma < 34) {
-        const softness = Math.max(0, Math.min(1, (min - 214) / 41));
-        data[index + 3] = Math.round(data[index + 3] * (1 - softness));
-      }
-    }
-    context.putImageData(pixels, 0, 0);
-    for (const quality of [0.82, 0.72, 0.6]) {
-      const compressed = canvas.toDataURL("image/webp", quality);
-      if (compressed.length <= MAX_LOGO_DATA_URL) return compressed;
-    }
-    throw new Error("logo_too_large");
+  function setArtwork(src, id) {
+    state.design.logo = src;
+    state.design.clientArtwork = false;
+    state.activeAssetId = id;
+    state.rendererDirty = true;
+    syncAll({ renderer: true });
+    rootEl.querySelectorAll("[data-asset]").forEach((card) => {
+      card.classList.toggle("is-active", card.dataset.asset === id);
+    });
   }
 
-  function studioTemplate() {
-    const data = window.VeloceData;
-    const productOptions = data.products
-      .map((product) => {
-        const localized = data.localizeProduct(product, window.VeloceI18n.getLanguage());
-        return `<option value="${product.id}">${esc(localized.name)}</option>`;
-      })
-      .join("");
-    const patternButtons = Object.keys(data.patternLabels)
+  function removeArtwork(assetId = "") {
+    if (assetId) state.assets = state.assets.filter((asset) => asset.id !== assetId);
+    if (!assetId || state.activeAssetId === assetId) {
+      state.design.logo = "";
+      state.activeAssetId = "";
+      state.rendererDirty = true;
+    }
+    syncAll({ renderer: true });
+    const list = rootEl.querySelector("#ema-asset-list");
+    if (list) list.innerHTML = assetCards();
+  }
+
+  function setPalette(paletteId) {
+    const palette = PALETTES.find((entry) => entry.id === paletteId);
+    if (!palette) return;
+    ["base", "panel", "sleeve", "collar", "accent"].forEach((key, index) => {
+      state.design[key] = palette.c[index];
+    });
+    state.rendererDirty = true;
+    syncAll({ renderer: true });
+  }
+
+  function setZone(zone) {
+    if (!ZONES.includes(zone)) return;
+    state.activeZone = zone;
+    syncAll();
+  }
+
+  function setColor(color) {
+    if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+    state.design[state.activeZone] = color;
+    state.rendererDirty = true;
+    syncAll({ renderer: true });
+  }
+
+  function resetPlacement() {
+    state.design.logoX = 0;
+    state.design.logoY = 0;
+    state.design.logoScaleX = 1;
+    state.design.logoScaleY = 1;
+    state.design.logoRotation = 0;
+    state.rendererDirty = true;
+    syncAll({ renderer: true });
+  }
+
+  function onPatternPointerDown(event) {
+    if (!state.design.logo) return;
+    if (event.target.closest(".ema-pattern-ruler, .ema-pattern-caption")) return;
+    stopAutoRotate();
+    const stage = rootEl.querySelector("#ema-pattern-stage");
+    const rect = stage.getBoundingClientRect();
+    state.dragArtwork = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: state.design.logoX,
+      originY: state.design.logoY,
+      width: rect.width,
+      height: rect.height,
+    };
+    stage.setPointerCapture?.(event.pointerId);
+    stage.classList.add("is-dragging-artwork");
+    event.preventDefault();
+  }
+
+  function onPatternPointerMove(event) {
+    if (!state.dragArtwork) return;
+    const drag = state.dragArtwork;
+    state.design.logoX = clamp(drag.originX + ((event.clientX - drag.startX) / drag.width) * 3.1, -1, 1);
+    state.design.logoY = clamp(drag.originY + ((event.clientY - drag.startY) / drag.height) * 2.8, -1, 1);
+    state.rendererDirty = true;
+    syncAll({ renderer: true });
+    event.preventDefault();
+  }
+
+  function onPatternPointerUp() {
+    if (!state.dragArtwork) return;
+    state.dragArtwork = null;
+    const stage = rootEl?.querySelector("#ema-pattern-stage");
+    stage?.classList.remove("is-dragging-artwork");
+    startAutoRotate();
+  }
+
+  function on3DPointerDown(event) {
+    if (!state.renderer || event.target.closest(".ema-3d-tools")) return;
+    stopAutoRotate();
+    state.drag3D = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      rotationY: state.rotationY,
+      rotationX: state.rotationX,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    event.currentTarget.classList.add("is-dragging");
+  }
+
+  function on3DPointerMove(event) {
+    if (!state.drag3D || !state.renderer) return;
+    const drag = state.drag3D;
+    state.rotationY = drag.rotationY + (event.clientX - drag.x) * 0.7;
+    state.rotationX = clamp(drag.rotationX - (event.clientY - drag.y) * 0.2, -24, 24);
+    state.renderer.setPose(state.rotationY, state.rotationX, state.zoom);
+    event.preventDefault();
+  }
+
+  function on3DPointerUp() {
+    if (!state.drag3D) return;
+    const canvas = rootEl?.querySelector("#ema-studio-webgl");
+    canvas?.classList.remove("is-dragging");
+    state.drag3D = null;
+    startAutoRotate();
+  }
+
+  function updateRange(key, value) {
+    if (key === "width") state.design.logoScaleX = Number(value) / 100;
+    if (key === "height") state.design.logoScaleY = Number(value) / 100;
+    if (key === "x") state.design.logoX = Number(value) / 100;
+    if (key === "y") state.design.logoY = Number(value) / 100;
+    if (key === "rotation") state.design.logoRotation = Number(value);
+    state.rendererDirty = true;
+    syncAll({ renderer: true });
+  }
+
+  function setView(rotation) {
+    stopAutoRotate();
+    state.rotationY = rotation;
+    state.rotationX = -3;
+    state.zoom = 1.06;
+    if (state.renderer) state.renderer.setPose(state.rotationY, state.rotationX, state.zoom);
+    syncAll();
+  }
+
+  function saveDesign(showToast = true) {
+    const saved = window.VeloceStore.saveDesign({
+      id: state.savedId || undefined,
+      productId: state.modelId,
+      modelId: state.modelId,
+      size: state.size,
+      view: state.view,
+      ...state.design,
+    });
+    state.savedId = saved.id;
+    refreshSaved(saved.id);
+    if (showToast) window.VeloceApp.toast(tr("savedToast"));
+    return saved;
+  }
+
+  function refreshSaved(selected = state.savedId) {
+    const select = rootEl?.querySelector("#ema-saved-select");
+    if (!select) return;
+    const items = window.VeloceStore.getDesigns();
+    select.innerHTML = items.length
+      ? items
+          .map((entry) => {
+            const model = MODELS.find((item) => item.id === (entry.modelId || entry.productId));
+            const label = `${model?.id || "EMA"} · ${entry.text || entry.size || "Custom"} · ${entry.savedAt ? new Date(entry.savedAt).toLocaleDateString(language()) : ""}`;
+            return `<option value="${esc(entry.id)}">${esc(label)}</option>`;
+          })
+          .join("")
+      : `<option value="">${esc(tr("noSaved"))}</option>`;
+    select.disabled = !items.length;
+    if (selected && items.some((entry) => entry.id === selected)) select.value = selected;
+    const load = rootEl.querySelector("#ema-load-design");
+    const del = rootEl.querySelector("#ema-delete-design");
+    if (load) load.disabled = !items.length;
+    if (del) del.disabled = !items.length;
+  }
+
+  function loadSaved() {
+    const select = rootEl.querySelector("#ema-saved-select");
+    const saved = window.VeloceStore.getDesigns().find((entry) => entry.id === select?.value);
+    if (!saved) return;
+    applyDraft(saved);
+    state.savedId = saved.id;
+    if (saved.modelId && MODELS.some((entry) => entry.id === saved.modelId)) state.modelId = saved.modelId;
+    state.design.sleeveLength = currentModel().sleeve;
+    state.rendererDirty = true;
+    rootEl.querySelector("#ema-model-select").value = state.modelId;
+    syncAll({ renderer: true });
+    window.VeloceApp.toast(tr("loadedToast"));
+  }
+
+  function deleteSaved() {
+    const select = rootEl.querySelector("#ema-saved-select");
+    if (!select?.value) return;
+    window.VeloceStore.removeDesign(select.value);
+    if (state.savedId === select.value) state.savedId = "";
+    refreshSaved();
+    window.VeloceApp.toast(tr("deletedToast"));
+  }
+
+  function openQuote() {
+    const dialog = rootEl.querySelector("#ema-quote-dialog");
+    const summary = rootEl.querySelector("#ema-quote-summary");
+    const model = currentModel();
+    if (summary) {
+      summary.innerHTML = `
+        <div><span>${esc(tr("structure"))}</span><strong>${esc(localized(model.name))} · ${model.id}</strong></div>
+        <div><span>${esc(tr("size"))}</span><strong>${esc(state.size)}</strong></div>
+        <div><span>${esc(tr("colors"))}</span><strong><i style="--chip:${state.design.base}"></i><i style="--chip:${state.design.sleeve}"></i><i style="--chip:${state.design.accent}"></i></strong></div>
+        <div><span>${esc(tr("library"))}</span><strong>${state.design.logo ? "1 artwork" : "—"}</strong></div>`;
+    }
+    rootEl.querySelector("#ema-quote-form").hidden = false;
+    rootEl.querySelector("#ema-quote-success").hidden = true;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+
+  function closeQuote() {
+    const dialog = rootEl.querySelector("#ema-quote-dialog");
+    if (!dialog) return;
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  function submitQuote(form) {
+    const fd = new FormData(form);
+    if (!state.design.logo && !state.design.text && !state.design.number && state.design.base.toLowerCase() === "#ffffff") {
+      window.VeloceApp.toast(tr("noDesign"));
+      return;
+    }
+    let saved;
+    try {
+      saved = saveDesign(false);
+    } catch (_error) {
+      window.VeloceApp.toast(tr("artworkLarge"));
+      return;
+    }
+    const request = {
+      name: String(fd.get("name") || "").trim().slice(0, 80),
+      email: String(fd.get("email") || "").trim().slice(0, 160),
+      subject: `EMA custom request · ${currentModel().id}`,
+      message: String(fd.get("note") || "").trim().slice(0, 1000),
+      source: "3d-custom-studio",
+      designId: saved.id,
+      modelId: currentModel().id,
+      size: state.size,
+      quantity: Number(fd.get("quantity")) || 1,
+      colors: {
+        base: state.design.base,
+        panel: state.design.panel,
+        sleeve: state.design.sleeve,
+        collar: state.design.collar,
+        accent: state.design.accent,
+      },
+      artwork: Boolean(state.design.logo),
+    };
+    try {
+      window.VeloceStore.saveMessage(request);
+    } catch (_error) {
+      window.VeloceApp.toast(tr("artworkLarge"));
+      return;
+    }
+    if (window.VeloceAi?.syncMessage) {
+      window.VeloceAi.syncMessage(request).catch?.(() => {});
+    }
+    form.hidden = true;
+    rootEl.querySelector("#ema-quote-success").hidden = false;
+    window.VeloceApp.toast(tr("requestSaved"));
+  }
+
+  function renderAIResults(results, simulated) {
+    state.aiResults = results || [];
+    const container = rootEl?.querySelector("#ema-ai-results");
+    if (!container) return;
+    container.hidden = !state.aiResults.length;
+    container.innerHTML = state.aiResults
       .map(
-        (pattern) =>
-          `<button type="button" class="pattern-option" data-pattern="${pattern}">
-            <span class="pattern-swatch pattern-swatch--${pattern}"></span>
-            <span>${esc(window.VeloceI18n.patternLabel(pattern))}</span>
-          </button>`,
+        (result, index) => `
+          <article class="ema-ai-result">
+            <div>${flatSvg(Object.assign({}, state.design, result.design, { logo: "", text: "", number: "" }), "front", { interactive: false })}</div>
+            <span>${esc(simulated ? tr("localAI") : tr("aiReady"))}</span>
+            <strong>${esc(result.name || `${tr("palette")} ${index + 1}`)}</strong>
+            <p>${esc(result.rationale || "")}</p>
+            <button type="button" data-ai-result="${index}">${esc(tr("aiApply"))}</button>
+          </article>`,
       )
       .join("");
-    return `
-      <section class="page-shell studio-page">
-        <div class="page-intro page-intro--split reveal">
-          <div>
-            <p class="eyebrow" data-i18n="studio.kicker"></p>
-            <h1 class="display-title" data-i18n="studio.title"></h1>
-          </div>
-          <p class="lede" data-i18n="studio.subtitle"></p>
-        </div>
-
-        <div class="studio-layout">
-          <section class="studio-stage-card reveal" aria-labelledby="studio-preview-title">
-            <div class="studio-stage-top">
-              <div class="studio-stage-title">
-                <span class="studio-atelier-mark"><i></i> VELOCE ATELIER</span>
-                <span class="studio-stage-sub" data-i18n="studio.realtime"></span>
-              </div>
-              <div class="segmented segmented--compact segmented--stage" role="group" aria-label="View presets" data-i18n-aria="studio.viewPresets">
-                <button type="button" data-view="front" data-i18n="studio.front"></button>
-                <button type="button" data-view="angle">3/4</button>
-                <button type="button" data-view="side" data-i18n="studio.side"></button>
-                <button type="button" data-view="back" data-i18n="studio.back"></button>
-              </div>
-              <span class="drag-hint" data-i18n="studio.rotate"></span>
-            </div>
-            <div class="studio-canvas" id="studio-canvas">
-              <div class="studio-grid-lines" aria-hidden="true"></div>
-              <div class="studio-live-cue" aria-hidden="true"><i></i><strong>LIVE 3D</strong><span data-i18n="studio.rotate"></span></div>
-              <canvas
-                class="studio-webgl"
-                id="studio-webgl"
-                role="img"
-                aria-label="Interactive 3D cycling jersey. Drag to rotate through 360 degrees."
-                data-i18n-aria="studio.canvasAlt"
-              ></canvas>
-              <div class="jersey-fallback" id="jersey-fallback" hidden>
-                <div class="jersey-fallback__art" id="jersey-fallback-art"></div>
-              </div>
-              <div class="studio-webgl-error" id="studio-webgl-error" role="status" hidden></div>
-              <div class="studio-stage-meta" aria-hidden="true">
-                <span>360° INSPECTION</span>
-                <span>4-WAY STRETCH</span>
-                <span>RACE FIT / M</span>
-              </div>
-              <div class="studio-orientation" aria-hidden="true">
-                <span class="studio-orientation-dial"><i></i></span>
-                <span class="studio-orientation-copy">
-                  <small>ATELIER 360 / LIVE</small>
-                  <strong><span id="studio-view-readout">3/4</span><b id="studio-angle-readout">026°</b></strong>
-                </span>
-              </div>
-              <div class="studio-float-tools" aria-label="3D view controls" data-i18n-aria="studio.viewControls">
-                <button type="button" class="icon-button" data-rotate="-35" data-i18n-aria="studio.rotateLeft">↶</button>
-                <button type="button" class="icon-button" data-rotate="35" data-i18n-aria="studio.rotateRight">↷</button>
-                <button type="button" class="icon-button" data-zoom="-0.1" data-i18n-aria="studio.zoomOut">−</button>
-                <button type="button" class="icon-button" data-zoom="0.1" data-i18n-aria="studio.zoomIn">+</button>
-                <button type="button" class="icon-button" data-reset-view data-i18n-aria="studio.resetView">1:1</button>
-              </div>
-              <div class="studio-stage-badge" id="studio-renderer-badge"><i></i> LIVE 3D · TAILORED KNIT</div>
-            </div>
-            <div class="studio-stage-bottom">
-              <label class="range-wrap">
-                <span class="sr-only" data-i18n="studio.rotation">Rotation</span>
-                <input type="range" id="rotation-range" min="0" max="360" value="0" step="1" />
-              </label>
-              <div class="studio-size-wrap">
-                <label for="studio-size" data-i18n="common.size"></label>
-                <select id="studio-size" class="compact-select">
-                  <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option>
-                </select>
-              </div>
-            </div>
-          </section>
-
-          <nav class="studio-mobile-nav" aria-label="Customization sections" data-i18n-aria="studio.mobileNavAria">
-            <button type="button" class="is-active" data-studio-jump="design"><span>01</span><b data-i18n="studio.panels"></b></button>
-            <button type="button" data-studio-jump="pattern"><span>02</span><b data-i18n="studio.pattern"></b></button>
-            <button type="button" data-studio-jump="branding"><span>03</span><b data-i18n="studio.branding"></b></button>
-            <button type="button" data-studio-jump="saved"><span>04</span><b data-i18n="studio.savedDesigns"></b></button>
-            <button type="button" data-studio-jump="ai"><span>05</span><b data-i18n="studio.ai"></b></button>
-            <button type="button" data-studio-jump="team"><span>06</span><b data-i18n="team.title"></b></button>
-          </nav>
-
-          <aside class="studio-controls reveal" aria-label="Customization controls" data-i18n-aria="studio.controlsAria">
-            <div class="studio-controls-scroll">
-            <section class="control-block" data-studio-block="design">
-              <div class="control-heading">
-                <span class="step-dot">01</span>
-                <label for="studio-base-product" data-i18n="studio.panels"></label>
-              </div>
-              <select id="studio-base-product" class="select-control">${productOptions}</select>
-              <div class="studio-option-row">
-                <div class="studio-option-field">
-                  <span data-i18n="studio.fitLabel"></span>
-                  <div class="option-segment" data-option-group="fit">
-                    <button type="button" data-fit-option="race" data-i18n="studio.fitRace"></button>
-                    <button type="button" data-fit-option="club" data-i18n="studio.fitClub"></button>
-                    <button type="button" data-fit-option="relaxed" data-i18n="studio.fitRelaxed"></button>
-                  </div>
-                </div>
-                <div class="studio-option-field">
-                  <span data-i18n="studio.fabricLabel"></span>
-                  <div class="option-segment option-segment--fabric" data-option-group="fabric">
-                    <button type="button" data-fabric-option="aero_mesh" data-i18n="studio.fabricAero"></button>
-                    <button type="button" data-fabric-option="matte_knit" data-i18n="studio.fabricMatte"></button>
-                    <button type="button" data-fabric-option="soft_rib" data-i18n="studio.fabricRib"></button>
-                  </div>
-                </div>
-              </div>
-              <div class="colorway-heading">
-                <span data-i18n="studio.colorwaysKicker"></span>
-                <small data-i18n="studio.colorwayHint"></small>
-              </div>
-              <div class="colorway-grid" id="colorway-grid">
-                <button type="button" data-colorway="amber" style="--chip:#e89a14">
-                  <i></i><span data-i18n="studio.colorwayAmber"></span>
-                </button>
-                <button type="button" data-colorway="dune" style="--chip:#a8987b">
-                  <i></i><span data-i18n="studio.colorwayDune"></span>
-                </button>
-                <button type="button" data-colorway="ivory" style="--chip:#e8e7de">
-                  <i></i><span data-i18n="studio.colorwayIvory"></span>
-                </button>
-                <button type="button" data-colorway="sage" style="--chip:#b8c8b8">
-                  <i></i><span data-i18n="studio.colorwaySage"></span>
-                </button>
-              </div>
-              <div class="panel-tabs" id="panel-tabs">
-                <button type="button" class="is-active" data-panel="base" data-i18n="studio.base"></button>
-                <button type="button" data-panel="panel" data-i18n="studio.panel"></button>
-                <button type="button" data-panel="sleeve" data-i18n="studio.sleeve"></button>
-                <button type="button" data-panel="collar" data-i18n="studio.collar"></button>
-                <button type="button" data-panel="accent" data-i18n="studio.accent"></button>
-              </div>
-              <div class="color-control-row">
-                <div class="swatches" id="color-swatches"></div>
-                <input type="color" id="panel-color" class="color-picker" aria-label="Custom color" data-i18n-aria="studio.customColor" />
-              </div>
-            </section>
-
-            <section class="control-block" data-studio-block="pattern">
-              <div class="control-heading">
-                <span class="step-dot">02</span>
-                <span data-i18n="studio.pattern"></span>
-              </div>
-              <div class="pattern-grid" id="pattern-grid">${patternButtons}</div>
-            </section>
-
-            <section class="control-block" data-studio-block="branding">
-              <div class="control-heading">
-                <span class="step-dot">03</span>
-                <span data-i18n="studio.branding"></span>
-              </div>
-              <div class="field-grid">
-                <label class="field">
-                  <span data-i18n="studio.text"></span>
-                  <input id="studio-text" type="text" maxlength="12" value="VELOCE" />
-                </label>
-                <label class="field field--color">
-                  <span data-i18n="studio.textColor"></span>
-                  <input id="studio-text-color" type="color" value="#ffffff" />
-                </label>
-                <label class="field">
-                  <span data-i18n="studio.number"></span>
-                  <input id="studio-number" type="text" maxlength="3" value="07" />
-                </label>
-                <label class="field field--file">
-                  <span data-i18n="studio.logo"></span>
-                  <input id="studio-logo" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" />
-                </label>
-              </div>
-              <button type="button" class="artwork-preset" id="apply-client-artwork">
-                <span class="artwork-preset__thumb" aria-hidden="true"></span>
-                <span><strong data-i18n="studio.applyArtworkTitle"></strong><small data-i18n="studio.applyArtworkBody"></small></span>
-                <b data-i18n="studio.applyArtworkAction">APPLY</b>
-              </button>
-              <p class="field-hint" data-i18n="studio.logoHint"></p>
-              <button type="button" class="text-button" id="clear-logo" data-i18n="studio.removeLogo" hidden></button>
-              <div class="layout-editor" id="layout-editor">
-                <div class="layout-heading">
-                  <strong data-i18n="studio.layoutTitle"></strong>
-                  <small data-i18n="studio.layoutHint"></small>
-                </div>
-                <div class="layout-switch" role="group" aria-label="Artwork placement" data-i18n-aria="studio.layoutTitle">
-                  <button type="button" class="is-active" data-layout-target="logo" data-i18n="studio.layoutLogo"></button>
-                  <button type="button" data-layout-target="text" data-i18n="studio.layoutText"></button>
-                </div>
-                <div class="layout-view-row">
-                  <span data-i18n="studio.layoutView"></span>
-                  <div class="layout-views">
-                    <button type="button" class="is-active" data-layout-view="front" data-i18n="studio.front"></button>
-                    <button type="button" data-layout-view="back" data-i18n="studio.back"></button>
-                    <button type="button" data-layout-view="both" data-i18n="studio.layoutBoth"></button>
-                  </div>
-                </div>
-                <button type="button" class="layout-drag-toggle" id="layout-drag-toggle" aria-pressed="false">
-                  <span aria-hidden="true">✥</span>
-                  <span data-i18n="studio.layoutDrag"></span>
-                </button>
-                <label class="layout-range">
-                  <span data-i18n="studio.layoutX"></span>
-                  <input id="layout-x" type="range" min="-100" max="100" step="5" value="0" />
-                  <output id="layout-x-output">0</output>
-                </label>
-                <label class="layout-range">
-                  <span data-i18n="studio.layoutY"></span>
-                  <input id="layout-y" type="range" min="-100" max="100" step="5" value="0" />
-                  <output id="layout-y-output">0</output>
-                </label>
-                <label class="layout-range">
-                  <span data-i18n="studio.layoutScale"></span>
-                  <input id="layout-scale" type="range" min="60" max="140" step="1" value="100" />
-                  <output id="layout-scale-output">100%</output>
-                </label>
-                <label class="layout-range">
-                  <span data-i18n="studio.layoutRotation"></span>
-                  <input id="layout-rotation" type="range" min="-30" max="30" step="1" value="0" />
-                  <output id="layout-rotation-output">0°</output>
-                </label>
-                <button type="button" class="text-button layout-reset" id="reset-layout" data-i18n="studio.layoutReset"></button>
-              </div>
-            </section>
-
-            <section class="control-block" data-studio-block="saved">
-              <div class="control-heading">
-                <span class="step-dot">04</span>
-                <label for="saved-design-select" data-i18n="studio.savedDesigns"></label>
-              </div>
-              <div class="saved-design-row">
-                <select id="saved-design-select" class="select-control" aria-label="Saved designs" data-i18n-aria="studio.savedDesigns"></select>
-                <button type="button" id="load-design" class="button button--line button--small" data-i18n="studio.loadDesign"></button>
-                <button type="button" id="delete-design" class="button button--line button--small" data-i18n="studio.deleteDesign"></button>
-              </div>
-            </section>
-
-            <section class="control-block control-block--ai" data-studio-block="ai">
-              <div>
-                <span class="ai-kicker">VELOCE LAB / AI</span>
-                <h3 data-i18n="studio.ai"></h3>
-                <p data-i18n="studio.aiHint"></p>
-              </div>
-              <label class="ai-prompt-field" for="ai-prompt">
-                <span data-i18n="studio.aiPromptLabel"></span>
-                <textarea id="ai-prompt" maxlength="500" rows="3" data-i18n-placeholder="studio.aiPromptPlaceholder"></textarea>
-              </label>
-              <button type="button" class="button button--dark button--small" id="generate-concept" data-i18n="studio.generate"></button>
-              <p class="ai-service-status" id="ai-service-status" role="status"></p>
-              <div class="ai-concepts" id="ai-concepts" hidden></div>
-            </section>
-
-            <section class="control-block control-block--team" id="team-builder" data-studio-block="team">
-              <div class="team-heading">
-                <span class="ai-kicker">VELOCE TEAM / BATCH</span>
-                <h3 data-i18n="team.title"></h3>
-                <p data-i18n="team.hint"></p>
-              </div>
-              <label class="field team-name-field">
-                <span data-i18n="team.nameLabel"></span>
-                <input id="team-name" type="text" maxlength="60" data-i18n-placeholder="team.namePlaceholder" />
-              </label>
-              <div class="team-entry-grid">
-                <input id="team-player" type="text" maxlength="40" aria-label="Rider name" data-i18n-placeholder="team.playerPlaceholder" data-i18n-aria="team.playerAria" />
-                <input id="team-number" type="text" maxlength="3" aria-label="Rider number" data-i18n-placeholder="team.numberPlaceholder" data-i18n-aria="team.numberAria" />
-                <select id="team-size" class="compact-select" aria-label="Rider size" data-i18n-aria="common.size">
-                  <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option>
-                </select>
-                <input id="team-qty" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Quantity" data-i18n-aria="common.quantity" />
-                <button type="button" class="button button--dark button--small" id="team-add" data-i18n="team.addPlayer"></button>
-              </div>
-              <details class="team-bulk">
-                <summary data-i18n="team.bulkTitle"></summary>
-                <textarea id="team-bulk-text" rows="4" aria-label="Roster list" data-i18n-placeholder="team.bulkPlaceholder" data-i18n-aria="team.bulkAria"></textarea>
-                <button type="button" class="button button--line button--small" id="team-import" data-i18n="team.import"></button>
-              </details>
-              <p class="team-feedback" id="team-feedback" role="status"></p>
-              <div class="team-roster" id="team-roster"></div>
-              <div class="team-quote" id="team-quote"></div>
-              <label class="team-rush">
-                <input id="team-rush" type="checkbox" />
-                <span data-i18n="team.rushLabel"></span>
-              </label>
-              <button type="button" class="button button--primary button--full team-add-order" id="team-add-cart" disabled>
-                <span data-i18n="team.addOrder"></span>
-                <strong id="team-total"></strong>
-              </button>
-              <p class="team-provisional" data-i18n="team.provisional"></p>
-            </section>
-            </div>
-
-            <div class="studio-controls-footer">
-              <div class="studio-size-footer">
-                <span class="studio-size-footer__label" data-i18n="common.size"></span>
-                <div class="studio-size-footer__chips" id="studio-size-footer-chips" role="group" aria-label="Size" data-i18n-aria="common.size">
-                  <button type="button" data-studio-size="XS">XS</button>
-                  <button type="button" data-studio-size="S">S</button>
-                  <button type="button" class="is-active" data-studio-size="M">M</button>
-                  <button type="button" data-studio-size="L">L</button>
-                  <button type="button" data-studio-size="XL">XL</button>
-                  <button type="button" data-studio-size="XXL">XXL</button>
-                </div>
-              </div>
-              <div class="studio-actions">
-                <button type="button" class="button button--primary" id="add-custom" data-i18n="studio.add"></button>
-                <div class="studio-secondary-actions">
-                  <button type="button" class="button button--line" id="save-design" data-i18n="studio.save"></button>
-                  <button type="button" class="button button--line" id="export-svg" data-i18n="studio.exportSvg"></button>
-                  <button type="button" class="button button--line" id="production-sheet" data-i18n="studio.exportSheet"></button>
-                </div>
-              </div>
-              <p class="studio-disclaimer" data-i18n="studio.disclaimer"></p>
-            </div>
-          </aside>
-        </div>
-      </section>`;
   }
 
-  function setupStudioNavigator(root) {
-    const nav = root.querySelector(".studio-mobile-nav");
-    if (!nav) return () => {};
-    const buttons = [...nav.querySelectorAll("[data-studio-jump]")];
-    const targets = new Map(
-      [...root.querySelectorAll("[data-studio-block]")].map((target) => [
-        target.dataset.studioBlock,
-        target,
-      ]),
-    );
-    let frame = 0;
-    let activeKey = "";
+  function localAI(prompt) {
+    const normalized = String(prompt || "").toLowerCase();
+    const wantsWhite = /(纯白|全白|白色|白底|\bwhite\b|weiß|weiss)/i.test(normalized);
+    const wanted = wantsWhite
+      ? [
+          ["Blank white", ["#ffffff", "#f6f5f0", "#ffffff", "#ffffff", "#cfd3cc"]],
+          ["Cloud white", ["#f4f4ef", "#ffffff", "#eeeeea", "#ffffff", "#bcc2ba"]],
+          ["Pearl white", ["#ecece7", "#fbfbf8", "#e6e6e0", "#f7f7f3", "#9da49c"]],
+        ]
+      : [
+          ["Signal neutral", ["#f3f4ec", "#d8ff45", "#f3f4ec", "#d8ff45", "#111713"]],
+          ["Deep ink", ["#151a16", "#232b25", "#151a16", "#29312b", "#d8ff45"]],
+          ["Warm sand", ["#dfd0b8", "#f0e5d4", "#cbbda7", "#eee3d2", "#332c22"]],
+        ];
+    return wanted.map(([name, colors]) => ({
+      name,
+      rationale: tr("localAI"),
+      design: {
+        ...withoutArtwork(state.design),
+        base: colors[0],
+        panel: colors[1],
+        sleeve: colors[2],
+        collar: colors[3],
+        accent: colors[4],
+        pattern: "solid",
+        text: "",
+        number: "",
+      },
+    }));
+  }
 
-    function setActive(key) {
-      if (!key || key === activeKey) return;
-      activeKey = key;
-      buttons.forEach((button) => {
-        const active = button.dataset.studioJump === key;
-        button.classList.toggle("is-active", active);
-        if (active) button.setAttribute("aria-current", "true");
-        else button.removeAttribute("aria-current");
-      });
-      const activeButton = nav.querySelector(".is-active");
-      if (activeButton && nav.scrollWidth > nav.clientWidth) {
-        const left = activeButton.offsetLeft - (nav.clientWidth - activeButton.offsetWidth) / 2;
-        nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-      }
-    }
-
-    function syncActive() {
-      frame = 0;
-      const threshold = nav.getBoundingClientRect().bottom + 64;
-      let nextKey = "design";
-      targets.forEach((target, key) => {
-        if (target.getBoundingClientRect().top <= threshold) nextKey = key;
-      });
-      setActive(nextKey);
-    }
-
-    function onScroll() {
-      if (frame) return;
-      frame = window.requestAnimationFrame(syncActive);
-    }
-
-    buttons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const key = button.dataset.studioJump;
-        const target = targets.get(key);
-        if (!target) return;
-        setActive(key);
-        const reduceMotion =
-          window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const stage = root.querySelector(".studio-stage-card");
-        const header = document.querySelector(".site-header");
-        const stickyNavTop = Number.parseFloat(window.getComputedStyle(nav).top);
-        const isCompactNav =
-          window.matchMedia && window.matchMedia("(max-width: 860px)").matches;
-        const offset =
-          isCompactNav && Number.isFinite(stickyNavTop)
-            ? stickyNavTop + nav.getBoundingClientRect().height + 10
-            : (header?.getBoundingClientRect().height || 0) +
-              (stage?.getBoundingClientRect().height || 0) +
-              nav.getBoundingClientRect().height +
-              12;
-        const top = window.scrollY + target.getBoundingClientRect().top - offset;
-        window.scrollTo({
-          top: Math.max(0, top),
-          behavior: reduceMotion ? "auto" : "smooth",
-        });
-      });
+  function withoutArtwork(design) {
+    return Object.assign({}, design, {
+      logo: "",
+      clientArtwork: false,
+      logoX: 0,
+      logoY: 0,
+      logoScaleX: 1,
+      logoScaleY: 1,
+      logoRotation: 0,
     });
+  }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    setActive("design");
+  async function generateAI() {
+    const button = rootEl.querySelector("#ema-ai-generate");
+    const prompt = rootEl.querySelector("#ema-ai-prompt")?.value.trim() || "";
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    setAIStatus(tr("aiWorking"));
+    let result = { ok: false, offline: true };
+    if (window.VeloceAi) {
+      result = await window.VeloceAi.generateConcepts({
+        prompt,
+        count: 3,
+        productId: state.modelId,
+        size: state.size,
+        currentDesign: withoutArtwork(state.design),
+        excludeClientArtwork: true,
+      });
+    }
+    if (result.ok && result.job?.concepts?.length) {
+      renderAIResults(result.job.concepts, Boolean(result.job.simulated));
+      setAIStatus(result.job.simulated ? tr("localAI") : tr("aiReady"));
+    } else {
+      renderAIResults(localAI(prompt), true);
+      setAIStatus(tr("aiOffline"));
+    }
+    button.disabled = false;
+  }
 
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
+  function setAIStatus(text) {
+    const status = rootEl?.querySelector("#ema-ai-status");
+    if (status) status.textContent = text;
+  }
+
+  async function refreshAIStatus() {
+    if (!window.VeloceAi) {
+      setAIStatus(tr("aiOffline"));
+      return;
+    }
+    try {
+      const result = await window.VeloceAi.health(true);
+      if (result.ok && result.ai?.live) setAIStatus(`${tr("aiReady")} · ${result.ai.provider}`);
+      else setAIStatus(tr("aiOffline"));
+    } catch (_error) {
+      setAIStatus(tr("aiOffline"));
+    }
+  }
+
+  function updateModel(modelId) {
+    const model = MODELS.find((entry) => entry.id === modelId);
+    if (!model) return;
+    state.modelId = model.id;
+    state.design.modelId = model.id;
+    state.design.sleeveLength = model.sleeve;
+    state.design.fabric = model.fabric;
+    state.rendererDirty = true;
+    syncAll({ renderer: true });
+  }
+
+  function bindEvents() {
+    const uploadInput = rootEl.querySelector("#ema-logo-input");
+    const triggerUpload = () => uploadInput?.click();
+    rootEl.querySelector("#ema-upload-trigger")?.addEventListener("click", triggerUpload);
+    rootEl.querySelector("#ema-upload-zone")?.addEventListener("click", triggerUpload);
+    uploadInput?.addEventListener("change", () => uploadFile(uploadInput.files?.[0]));
+    const uploadZone = rootEl.querySelector("#ema-upload-zone");
+    ["dragenter", "dragover"].forEach((name) =>
+      uploadZone?.addEventListener(name, (event) => {
+        event.preventDefault();
+        uploadZone.classList.add("is-dragover");
+      }),
+    );
+    ["dragleave", "drop"].forEach((name) =>
+      uploadZone?.addEventListener(name, (event) => {
+        event.preventDefault();
+        uploadZone.classList.remove("is-dragover");
+      }),
+    );
+    uploadZone?.addEventListener("drop", (event) => uploadFile(event.dataTransfer?.files?.[0]));
+
+    rootEl.querySelector("#ema-model-select")?.addEventListener("change", (event) => updateModel(event.target.value));
+    rootEl.querySelector("#ema-colour-picker")?.addEventListener("input", (event) => setColor(event.target.value));
+    rootEl.querySelector("#ema-logo-view")?.addEventListener("change", (event) => {
+      state.design.logoView = event.target.value;
+      state.rendererDirty = true;
+      syncAll({ renderer: true });
+    });
+    ["width", "height", "x", "y", "rotation"].forEach((key) => {
+      rootEl.querySelector(`#ema-${key}`)?.addEventListener("input", (event) => updateRange(key, event.target.value));
+    });
+    rootEl.querySelector("#ema-reset-placement")?.addEventListener("click", resetPlacement);
+    rootEl.querySelector("#ema-remove-artwork")?.addEventListener("click", () => removeArtwork());
+    rootEl.querySelector("#ema-text")?.addEventListener("input", (event) => {
+      state.design.text = event.target.value.slice(0, 18);
+      state.rendererDirty = true;
+      syncAll({ renderer: true });
+    });
+    rootEl.querySelector("#ema-number")?.addEventListener("input", (event) => {
+      state.design.number = event.target.value.slice(0, 3);
+      state.rendererDirty = true;
+      syncAll({ renderer: true });
+    });
+    rootEl.querySelector("#ema-text-colour")?.addEventListener("input", (event) => {
+      state.design.textColor = event.target.value;
+      state.rendererDirty = true;
+      syncAll({ renderer: true });
+    });
+    rootEl.querySelector("#ema-save-design")?.addEventListener("click", () => saveDesign(true));
+    rootEl.querySelector("#ema-load-design")?.addEventListener("click", loadSaved);
+    rootEl.querySelector("#ema-delete-design")?.addEventListener("click", deleteSaved);
+    rootEl.querySelector("#ema-submit-request")?.addEventListener("click", openQuote);
+    rootEl.querySelector("#ema-quote-close")?.addEventListener("click", closeQuote);
+    rootEl.querySelector("#ema-quote-cancel")?.addEventListener("click", closeQuote);
+    rootEl.querySelector("#ema-quote-done")?.addEventListener("click", closeQuote);
+    rootEl.querySelector("#ema-quote-form")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      submitQuote(event.currentTarget);
+    });
+    rootEl.querySelector("#ema-export-sheet")?.addEventListener("click", () => openProductionSheet(state.design, {
+      product: currentProductName(),
+      size: state.size,
+      model: currentModel(),
+    }));
+    rootEl.querySelector("#ema-ai-generate")?.addEventListener("click", generateAI);
+
+    const patternStage = rootEl.querySelector("#ema-pattern-stage");
+    patternStage?.addEventListener("pointerdown", onPatternPointerDown, { passive: false });
+    patternStage?.addEventListener("pointermove", onPatternPointerMove, { passive: false });
+    patternStage?.addEventListener("pointerup", onPatternPointerUp);
+    patternStage?.addEventListener("pointercancel", onPatternPointerUp);
+    const canvas = rootEl.querySelector("#ema-studio-webgl");
+    canvas?.addEventListener("pointerdown", on3DPointerDown, { passive: false });
+    canvas?.addEventListener("pointermove", on3DPointerMove, { passive: false });
+    canvas?.addEventListener("pointerup", on3DPointerUp);
+    canvas?.addEventListener("pointercancel", on3DPointerUp);
+
+    rootEl.addEventListener("click", (event) => {
+      const size = event.target.closest("[data-size]");
+      if (size) {
+        state.size = size.dataset.size;
+        state.rendererDirty = true;
+        syncAll({ renderer: true });
+        return;
+      }
+      const flatView = event.target.closest("[data-flat-view]");
+      if (flatView) {
+        state.view = flatView.dataset.flatView;
+        state.design.view = state.view;
+        syncAll();
+        return;
+      }
+      const preset = event.target.closest("[data-view-preset]");
+      if (preset) {
+        setView(Number(preset.dataset.viewPreset));
+        return;
+      }
+      const rotate = event.target.closest("[data-rotate]");
+      if (rotate) {
+        setView(state.rotationY + Number(rotate.dataset.rotate));
+        return;
+      }
+      const zoom = event.target.closest("[data-zoom]");
+      if (zoom) {
+        state.zoom = clamp(state.zoom + Number(zoom.dataset.zoom), 0.72, 1.32);
+        state.renderer?.setPose(state.rotationY, state.rotationX, state.zoom);
+        return;
+      }
+      if (event.target.closest("[data-reset-view]")) {
+        setView(0);
+        return;
+      }
+      const zone = event.target.closest("[data-zone]");
+      if (zone) {
+        setZone(zone.dataset.zone);
+        return;
+      }
+      const color = event.target.closest("[data-color]");
+      if (color) {
+        setColor(color.dataset.color);
+        return;
+      }
+      const palette = event.target.closest("[data-palette]");
+      if (palette) {
+        setPalette(palette.dataset.palette);
+        return;
+      }
+      const selectAsset = event.target.closest("[data-select-asset]");
+      if (selectAsset) {
+        const asset = state.assets.find((entry) => entry.id === selectAsset.dataset.selectAsset);
+        if (asset) setArtwork(asset.src, asset.id);
+        return;
+      }
+      const removeAsset = event.target.closest("[data-remove-asset]");
+      if (removeAsset) {
+        removeArtwork(removeAsset.dataset.removeAsset);
+        return;
+      }
+      const aiResult = event.target.closest("[data-ai-result]");
+      if (aiResult) {
+        const result = state.aiResults[Number(aiResult.dataset.aiResult)];
+        if (!result?.design) return;
+        Object.assign(state.design, {
+          base: result.design.base,
+          panel: result.design.panel,
+          sleeve: result.design.sleeve,
+          collar: result.design.collar,
+          accent: result.design.accent,
+          pattern: "solid",
+        });
+        state.rendererDirty = true;
+        syncAll({ renderer: true });
+        return;
+      }
+    });
   }
 
   function mount(root, options) {
     unmount();
-    const data = window.VeloceData;
-    const store = window.VeloceStore;
-    const draft =
-      options && options.draft && typeof options.draft === "object" ? options.draft : null;
-    const requestedProductId = draft?.productId || options?.productId;
-    const product =
-      data.products.find((item) => item.id === requestedProductId) || data.products[0];
-    let disposed = false;
-    const state = {
-      productId: product.id,
-      design: Object.assign({}, product.design),
-      activePanel: "base",
-      rotationY: 26,
-      rotationX: -3,
-      zoom: 1.06,
-      drag: null,
-      inertiaFrame: 0,
-      velocityX: 0,
-      velocityY: 0,
-      renderer: null,
-      rendererDesignDirty: true,
-      previewMode: "3d",
-      introFrame: 0,
-      introPlayed: false,
-      autoRotateFrame: 0,
-      autoRotateLast: 0,
-    };
-    let draftSize = "";
-    let draftLayoutTarget = "logo";
-    let destroyStudioNavigator = () => {};
-    if (draft) {
-      const sourceDesign =
-        draft.design && typeof draft.design === "object" ? draft.design : {};
-      const colorPattern = /^#[0-9a-f]{6}$/i;
-      ["base", "panel", "sleeve", "collar", "accent", "textColor"].forEach((key) => {
-        if (typeof sourceDesign[key] === "string" && colorPattern.test(sourceDesign[key])) {
-          state.design[key] = sourceDesign[key];
-        }
-      });
-      if (
-        typeof sourceDesign.pattern === "string" &&
-        Object.prototype.hasOwnProperty.call(data.patternLabels, sourceDesign.pattern)
-      ) {
-        state.design.pattern = sourceDesign.pattern;
-      }
-      if (typeof sourceDesign.text === "string") state.design.text = sourceDesign.text.slice(0, 12);
-      if (typeof sourceDesign.number === "string") {
-        state.design.number = sourceDesign.number.slice(0, 3);
-      }
-      if (
-        typeof sourceDesign.logo === "string" &&
-        (!sourceDesign.logo ||
-          /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[a-z0-9+/=]+$/i.test(
-            sourceDesign.logo,
-          ))
-      ) {
-        state.design.logo = sourceDesign.logo;
-      }
-      if (typeof sourceDesign.clientArtwork === "boolean") {
-        state.design.clientArtwork = sourceDesign.clientArtwork;
-      }
-      if (["race", "club", "relaxed"].includes(sourceDesign.fit)) {
-        state.design.fit = sourceDesign.fit;
-      }
-      if (["aero_mesh", "matte_knit", "soft_rib"].includes(sourceDesign.fabric)) {
-        state.design.fabric = sourceDesign.fabric;
-      }
-      if (["front", "back"].includes(sourceDesign.view)) {
-        state.design.view = sourceDesign.view;
-      }
-      const normalizePlacement = (key, min, max) => {
-        const value = Number(sourceDesign[key]);
-        if (Number.isFinite(value)) {
-          state.design[key] = Math.max(min, Math.min(max, value));
-        }
-      };
-      ["logoView", "textView"].forEach((key) => {
-        if (["front", "back", "both"].includes(sourceDesign[key])) {
-          state.design[key] = sourceDesign[key];
-        }
-      });
-      ["logoX", "logoY", "textX", "textY"].forEach((key) => normalizePlacement(key, -1, 1));
-      ["logoScale", "textScale"].forEach((key) => normalizePlacement(key, 0.6, 1.4));
-      ["logoRotation", "textRotation"].forEach((key) => normalizePlacement(key, -30, 30));
-      if (Object.prototype.hasOwnProperty.call(panelColors, draft.activePanel)) {
-        state.activePanel = draft.activePanel;
-      }
-      if (draft.activeLayoutTarget === "text") draftLayoutTarget = "text";
-      if (Number.isFinite(Number(draft.rotationY))) state.rotationY = Number(draft.rotationY);
-      if (Number.isFinite(Number(draft.rotationX))) {
-        state.rotationX = Math.max(-24, Math.min(24, Number(draft.rotationX)));
-      }
-      if (Number.isFinite(Number(draft.zoom))) {
-        state.zoom = Math.max(0.72, Math.min(1.32, Number(draft.zoom)));
-      }
-      if (["string", "number"].includes(typeof draft.designId) && String(draft.designId).trim()) {
-        state.designId = String(draft.designId).trim().slice(0, 128);
-      }
-      if (typeof draft.size === "string") draftSize = draft.size;
-    }
-
-    root.innerHTML = studioTemplate();
-    window.VeloceI18n.apply(root);
-
-    const $ = (selector) => root.querySelector(selector);
-    const webglCanvas = $("#studio-webgl");
-    const fallback = $("#jersey-fallback");
-    const fallbackArt = $("#jersey-fallback-art");
-    const webglError = $("#studio-webgl-error");
-    const rendererBadge = $("#studio-renderer-badge");
-    const stageSub = $(".studio-stage-sub");
-    const lookbook = $("#studio-lookbook");
-    const lookbookViews = [...root.querySelectorAll("[data-lookbook-view]")];
-    const previewModeButtons = [...root.querySelectorAll("[data-preview-mode]")];
-    const range = $("#rotation-range");
-    const baseSelect = $("#studio-base-product");
-    const panelColor = $("#panel-color");
-    const swatches = $("#color-swatches");
-    const textInput = $("#studio-text");
-    const textColor = $("#studio-text-color");
-    const numberInput = $("#studio-number");
-    const logoInput = $("#studio-logo");
-    const clearLogo = $("#clear-logo");
-    const canvas = $("#studio-canvas");
-    const sizeSelect = $("#studio-size");
-    const savedDesignSelect = $("#saved-design-select");
-    const loadDesignButton = $("#load-design");
-    const deleteDesignButton = $("#delete-design");
-    const stageCard = $(".studio-stage-card");
-    const orientation = $(".studio-orientation");
-    const viewReadout = $("#studio-view-readout");
-    const angleReadout = $("#studio-angle-readout");
-    const generateButton = $("#generate-concept");
-    const aiPrompt = $("#ai-prompt");
-    const aiStatus = $("#ai-service-status");
-    const aiConcepts = $("#ai-concepts");
-    let aiConceptResults = [];
-    const layoutInputs = {
-      x: $("#layout-x"),
-      y: $("#layout-y"),
-      scale: $("#layout-scale"),
-      rotation: $("#layout-rotation"),
-    };
-    const layoutOutputs = {
-      x: $("#layout-x-output"),
-      y: $("#layout-y-output"),
-      scale: $("#layout-scale-output"),
-      rotation: $("#layout-rotation-output"),
-    };
-    let activeLayoutTarget = draftLayoutTarget;
-    const layoutDragToggle = $("#layout-drag-toggle");
-    let layoutDragMode = false;
-    const teamNameInput = $("#team-name");
-    const teamPlayerInput = $("#team-player");
-    const teamNumberInput = $("#team-number");
-    const teamSizeSelect = $("#team-size");
-    const teamQtyInput = $("#team-qty");
-    const teamBulkText = $("#team-bulk-text");
-    const teamFeedback = $("#team-feedback");
-    const teamRosterEl = $("#team-roster");
-    const teamQuoteEl = $("#team-quote");
-    const teamRushInput = $("#team-rush");
-    const teamAddCartButton = $("#team-add-cart");
-    const teamTotalEl = $("#team-total");
-    let teamRoster = [];
-    if (Array.isArray(draft?.teamRoster) && window.VeloceTeamQuote) {
-      teamRoster = draft.teamRoster
-        .map((entry) => window.VeloceTeamQuote.normalizeEntry(entry))
-        .filter(Boolean);
-    }
-    if (typeof draft?.teamName === "string") teamNameInput.value = draft.teamName.slice(0, 60);
-    if (draft?.teamRush === true) teamRushInput.checked = true;
-    if (typeof draft?.aiPrompt === "string") aiPrompt.value = draft.aiPrompt.slice(0, 500);
-    state.design.fit = state.design.fit || defaultFitForProduct(state.productId);
-    state.design.fabric = state.design.fabric || defaultFabricForProduct(state.productId);
-
-    state.renderer =
-      window.VeloceJersey3D && window.VeloceJersey3D.isSupported()
-        ? window.VeloceJersey3D.create(webglCanvas)
-        : null;
-    if (state.renderer) {
-      webglCanvas._onVeloceContextLost = () => {
-        state.renderer = null;
-        state.rendererDesignDirty = true;
-        webglCanvas.hidden = true;
-        fallback.hidden = false;
-        webglError.hidden = false;
-        webglError.textContent = t("studio.webglLost");
-        rendererBadge.textContent = "2D FALLBACK · RELOAD REQUIRED";
-        stageCard.classList.add("is-fallback");
-        range.disabled = true;
-        syncPreview();
-      };
-    } else {
-      state.rendererDesignDirty = true;
-      webglCanvas.hidden = true;
-      fallback.hidden = false;
-      webglError.hidden = false;
-      webglError.textContent = t("studio.webglUnavailable");
-      rendererBadge.textContent = "2D FALLBACK · WEBGL UNAVAILABLE";
-      stageCard.classList.add("is-fallback");
-      range.disabled = true;
-      root.querySelectorAll("[data-rotate], [data-zoom], [data-reset-view]").forEach(
-        (button) => {
-          button.disabled = true;
-        },
-      );
-    }
-
-    baseSelect.value = product.id;
-    if (draftSize && Array.from(sizeSelect.options).some((option) => option.value === draftSize)) {
-      sizeSelect.value = draftSize;
-    }
-
-    function normalizedRotation() {
-      return ((state.rotationY % 360) + 360) % 360;
-    }
-
-    function syncStageState() {
-      const hasRenderer = Boolean(state.renderer);
-      const photoMode = state.previewMode === "photo";
-      const canNavigate = hasRenderer || photoMode;
-      stageCard.classList.toggle("is-lookbook", photoMode);
-      root.querySelectorAll("[data-view]").forEach((button) => {
-        button.disabled = !canNavigate;
-      });
-      root.querySelectorAll("[data-rotate], [data-zoom], [data-reset-view]").forEach((button) => {
-        button.disabled = !canNavigate;
-      });
-      range.disabled = !canNavigate;
-      previewModeButtons.forEach((button) => {
-        const active = button.dataset.previewMode === state.previewMode;
-        button.classList.toggle("is-active", active);
-        button.setAttribute("aria-pressed", String(active));
-      });
-      if (photoMode) {
-        rendererBadge.innerHTML = "<i></i> PHOTOREAL · APEX / AMBER";
-        stageSub.textContent = "商品照片参考 · 点击 LIVE 3D 查看可旋转模型";
-      } else if (hasRenderer) {
-        rendererBadge.innerHTML = "<i></i> LIVE 3D · TAILORED KNIT";
-        stageSub.textContent = t("studio.realtime");
-      } else {
-        stageSub.textContent = "2D FALLBACK · WEBGL UNAVAILABLE";
-      }
-    }
-
-    function syncLookbook() {
-      if (!lookbook) return;
-      const normalized = normalizedRotation();
-      let activeView = "angle";
-      if (normalized < 14 || normalized > 346) activeView = "front";
-      else if (normalized > 138 && normalized < 222) activeView = "back";
-      lookbookViews.forEach((image) => {
-        image.classList.toggle("is-active", image.dataset.lookbookView === activeView);
-      });
-      const shortest = normalized > 180 ? normalized - 360 : normalized;
-      lookbook.style.setProperty("--look-shift", `${Math.max(-16, Math.min(16, shortest * 0.16))}px`);
-      lookbook.style.setProperty("--look-tilt", `${Math.max(-6, Math.min(6, -shortest * 0.035))}deg`);
-      lookbook.style.setProperty("--look-zoom", String(0.94 + state.zoom * 0.14));
-    }
-
-    function syncViewButtons() {
-      const normalized = normalizedRotation();
-      const distance = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
-      let nearestButton = null;
-      let nearestDistance = Infinity;
-      root.querySelectorAll("[data-view]").forEach((button) => {
-        let active = false;
-        let currentDistance = 0;
-        if (button.dataset.view === "front") {
-          currentDistance = distance(normalized, 0);
-          active = currentDistance < 22;
-        }
-        if (button.dataset.view === "angle") {
-          currentDistance = distance(normalized, 26);
-          active = currentDistance < 16;
-        }
-        if (button.dataset.view === "side") {
-          currentDistance = Math.min(distance(normalized, 90), distance(normalized, 270));
-          active = currentDistance < 27;
-        }
-        if (button.dataset.view === "back") {
-          currentDistance = distance(normalized, 180);
-          active = currentDistance < 22;
-        }
-        button.classList.toggle("is-active", active);
-        if (currentDistance < nearestDistance) {
-          nearestDistance = currentDistance;
-          nearestButton = button;
-        }
-      });
-      if (orientation) orientation.style.setProperty("--studio-bearing", `${normalized}deg`);
-      if (angleReadout) {
-        angleReadout.textContent = `${String(Math.round(normalized) % 360).padStart(3, "0")}°`;
-      }
-      if (viewReadout) {
-        viewReadout.textContent = nearestButton ? nearestButton.textContent.trim() : "LIVE";
-      }
-    }
-
-    function defaultFitForProduct(productId) {
-      return productId === "ridge-gravel" ? "relaxed" : productId === "night-tempo" ? "club" : "race";
-    }
-
-    function defaultFabricForProduct(productId) {
-      return productId === "ridge-gravel" ? "matte_knit" : productId === "night-tempo" ? "soft_rib" : "aero_mesh";
-    }
-
-    function currentFit() {
-      return ["race", "club", "relaxed"].includes(state.design.fit)
-        ? state.design.fit
-        : defaultFitForProduct(state.productId);
-    }
-
-    function currentFabric() {
-      return ["aero_mesh", "matte_knit", "soft_rib"].includes(state.design.fabric)
-        ? state.design.fabric
-        : defaultFabricForProduct(state.productId);
-    }
-
-    function layoutDefaults(target) {
-      return {
-        view: target === "logo" ? (state.design.clientArtwork ? "both" : "front") : "both",
-        x: 0,
-        y: 0,
-        scale: 1,
-        rotation: 0,
-      };
-    }
-
-    function currentLayout(target = activeLayoutTarget) {
-      const defaults = layoutDefaults(target);
-      const prefix = target === "logo" ? "logo" : "text";
-      const number = (key, fallback) => {
-        const value = Number(state.design[`${prefix}${key}`]);
-        return Number.isFinite(value) ? value : fallback;
-      };
-      return {
-        view: ["front", "back", "both"].includes(state.design[`${prefix}View`])
-          ? state.design[`${prefix}View`]
-          : defaults.view,
-        x: number("X", defaults.x),
-        y: number("Y", defaults.y),
-        scale: number("Scale", defaults.scale),
-        rotation: number("Rotation", defaults.rotation),
-      };
-    }
-
-    function syncLayoutControls() {
-      const values = currentLayout();
-      layoutInputs.x.value = String(Math.round(values.x * 100));
-      layoutInputs.y.value = String(Math.round(values.y * 100));
-      layoutInputs.scale.value = String(Math.round(values.scale * 100));
-      layoutInputs.rotation.value = String(Math.round(values.rotation));
-      layoutOutputs.x.textContent = `${values.x > 0 ? "+" : ""}${Math.round(values.x * 100)}`;
-      layoutOutputs.y.textContent = `${values.y > 0 ? "+" : ""}${Math.round(values.y * 100)}`;
-      layoutOutputs.scale.textContent = `${Math.round(values.scale * 100)}%`;
-      layoutOutputs.rotation.textContent = `${values.rotation > 0 ? "+" : ""}${Math.round(values.rotation)}°`;
-      root.querySelectorAll("[data-layout-target]").forEach((button) => {
-        button.classList.toggle("is-active", button.dataset.layoutTarget === activeLayoutTarget);
-      });
-      root.querySelectorAll("[data-layout-view]").forEach((button) => {
-        button.classList.toggle("is-active", button.dataset.layoutView === values.view);
-      });
-      root.querySelectorAll("[data-fit-option]").forEach((button) => {
-        button.classList.toggle("is-active", button.dataset.fitOption === currentFit());
-      });
-      root.querySelectorAll("[data-fabric-option]").forEach((button) => {
-        button.classList.toggle("is-active", button.dataset.fabricOption === currentFabric());
-      });
-      const hasLayoutTarget = activeLayoutTarget === "logo" ? Boolean(state.design.logo) : Boolean(state.design.text);
-      if (!hasLayoutTarget && layoutDragMode) {
-        layoutDragMode = false;
-        canvas.classList.remove("is-layout-dragging");
-      }
-      if (layoutDragToggle) {
-        layoutDragToggle.disabled = !hasLayoutTarget;
-        layoutDragToggle.classList.toggle("is-active", layoutDragMode);
-        layoutDragToggle.setAttribute("aria-pressed", String(layoutDragMode));
-      }
-    }
-
-    function setLayoutValue(key, rawValue) {
-      const prefix = activeLayoutTarget === "logo" ? "logo" : "text";
-      const value = Number(rawValue);
-      if (key === "view") {
-        if (!["front", "back", "both"].includes(rawValue)) return;
-        state.design[`${prefix}View`] = rawValue;
-      } else {
-        const field = key === "x" ? "X" : key === "y" ? "Y" : key === "scale" ? "Scale" : "Rotation";
-        const normalized = key === "x" || key === "y" ? value / 100 : key === "scale" ? value / 100 : value;
-        state.design[`${prefix}${field}`] = normalized;
-      }
-      state.rendererDesignDirty = true;
-      syncPreview();
-    }
-
-    function resetActiveLayout() {
-      const prefix = activeLayoutTarget === "logo" ? "logo" : "text";
-      const defaults = layoutDefaults(activeLayoutTarget);
-      state.design[`${prefix}View`] = defaults.view;
-      state.design[`${prefix}X`] = defaults.x;
-      state.design[`${prefix}Y`] = defaults.y;
-      state.design[`${prefix}Scale`] = defaults.scale;
-      state.design[`${prefix}Rotation`] = defaults.rotation;
-      state.rendererDesignDirty = true;
-      syncPreview();
-    }
-
-    function teamMoney(value, quote) {
-      const locale = quote?.locale || "en-US";
-      const currency = quote?.currency || "USD";
-      try {
-        return new Intl.NumberFormat(locale, { style: "currency", currency }).format(Number(value) || 0);
-      } catch (_error) {
-        return `$${(Number(value) || 0).toFixed(2)}`;
-      }
-    }
-
-    function currentTeamQuote() {
-      return window.VeloceTeamQuote.quote(teamRoster, {
-        fit: currentFit(),
-        fabric: currentFabric(),
-        rush: Boolean(teamRushInput?.checked),
-      });
-    }
-
-    function setTeamFeedback(message, stateName = "") {
-      if (!teamFeedback) return;
-      teamFeedback.textContent = message;
-      teamFeedback.dataset.state = stateName;
-    }
-
-    function renderTeamBuilder() {
-      if (!window.VeloceTeamQuote || !teamRosterEl || !teamQuoteEl) return;
-      const result = currentTeamQuote();
-      teamRosterEl.innerHTML = result.entries.length
-        ? `
-          <div class="team-roster-summary"><span>${esc(t("team.rosterCount").replace("{count}", String(result.entries.length)))}</span><strong>${result.totalQty} ${esc(t("team.pieces"))}</strong></div>
-          <div class="team-roster-list">
-            ${result.entries
-              .map(
-                (entry, index) => `
-                  <div class="team-rider">
-                    <span class="team-rider-number">${esc(entry.number ? `#${entry.number}` : "—")}</span>
-                    <strong>${esc(entry.name)}</strong>
-                    <span class="team-rider-size">${esc(entry.size)} × ${entry.qty}</span>
-                    <button type="button" data-team-remove="${index}" aria-label="${esc(t("common.remove"))}">×</button>
-                  </div>`,
-              )
-              .join("")}
-          </div>`
-        : `<p class="team-empty">${esc(t("team.empty"))}</p>`;
-      const countChips = Object.entries(result.counts)
-        .filter(([, count]) => count > 0)
-        .map(([size, count]) => `<span><b>${esc(size)}</b>${count}</span>`)
-        .join("");
-      teamQuoteEl.innerHTML = `
-        ${countChips ? `<div class="team-size-counts">${countChips}</div>` : ""}
-        <div class="team-quote-row"><span>${esc(t("team.subtotal"))}</span><strong>${teamMoney(result.subtotal, result)}</strong></div>
-        ${
-          result.discountAmount > 0
-            ? `<div class="team-quote-row team-quote-row--saving"><span>${esc(t("team.discount").replace("{rate}", String(Math.round(result.discountRate * 100))))}</span><strong>−${teamMoney(result.discountAmount, result)}</strong></div>`
-            : ""
-        }
-        ${
-          result.rushAmount > 0
-            ? `<div class="team-quote-row"><span>${esc(t("team.rushLine"))}</span><strong>+${teamMoney(result.rushAmount, result)}</strong></div>`
-            : ""
-        }
-        <div class="team-quote-row team-quote-total"><span>${esc(t("team.estimatedTotal"))}</span><strong>${teamMoney(result.total, result)}</strong></div>
-        ${
-          result.nextTier
-            ? `<p class="team-next-tier">${esc(t("team.nextTier").replace("{count}", String(Number(result.nextTier.minQuantity) - result.totalQty)).replace("{rate}", String(Math.round(Number(result.nextTier.discount) * 100))))}</p>`
-            : ""
-        }`;
-      if (teamAddCartButton) teamAddCartButton.disabled = result.totalQty === 0;
-      if (teamTotalEl) teamTotalEl.textContent = result.totalQty ? teamMoney(result.total, result) : "";
-    }
-
-    function addTeamPlayer() {
-      if (!window.VeloceTeamQuote || !teamPlayerInput) return;
-      const entry = window.VeloceTeamQuote.normalizeEntry({
-        name: teamPlayerInput.value,
-        number: teamNumberInput.value,
-        size: teamSizeSelect.value,
-        qty: teamQtyInput.value,
-      });
-      if (!entry) {
-        setTeamFeedback(t("team.invalidEntry"), "error");
-        return;
-      }
-      if (teamRoster.length >= currentTeamQuote().maxEntries) {
-        setTeamFeedback(t("team.rosterFull"), "error");
-        return;
-      }
-      teamRoster.push(entry);
-      teamPlayerInput.value = "";
-      teamNumberInput.value = "";
-      teamQtyInput.value = "1";
-      setTeamFeedback(t("team.playerAdded").replace("{name}", entry.name), "success");
-      renderTeamBuilder();
-    }
-
-    function importTeamRoster() {
-      if (!window.VeloceTeamQuote || !teamBulkText) return;
-      const parsed = window.VeloceTeamQuote.parseRoster(teamBulkText.value);
-      const capacity = Math.max(0, currentTeamQuote().maxEntries - teamRoster.length);
-      const accepted = parsed.items.slice(0, capacity);
-      teamRoster.push(...accepted);
-      if (accepted.length) teamBulkText.value = "";
-      const skipped = parsed.errors.length + Math.max(0, parsed.items.length - accepted.length);
-      setTeamFeedback(
-        t("team.imported").replace("{count}", String(accepted.length)).replace("{skipped}", String(skipped)),
-        accepted.length ? "success" : "error",
-      );
-      renderTeamBuilder();
-    }
-
-    function addTeamToCart() {
-      const result = currentTeamQuote();
-      if (!result.totalQty) {
-        setTeamFeedback(t("team.empty"), "error");
-        return;
-      }
-      try {
-        const saved = saveDesign();
-        const product = data.products.find((item) => item.id === state.productId) || data.products[0];
-        const localized = data.localizeProduct(product, window.VeloceI18n.getLanguage());
-        const teamLabel = teamNameInput.value.trim().slice(0, 60) || t("team.defaultName");
-        store.addCartItem({
-          type: "custom",
-          productId: state.productId,
-          designId: saved.id,
-          name: `${localized.name} — ${teamLabel}`,
-          price: result.total / result.totalQty,
-          size: "TEAM",
-          design: Object.assign({}, state.design),
-          qty: result.totalQty,
-          team: {
-            name: teamLabel,
-            roster: result.entries,
-            quote: {
-              totalQty: result.totalQty,
-              counts: result.counts,
-              fit: result.fit,
-              fabric: result.fabric,
-              rush: result.rush,
-              subtotal: result.subtotal,
-              discountRate: result.discountRate,
-              discountAmount: result.discountAmount,
-              rushAmount: result.rushAmount,
-              total: result.total,
-              provisional: result.provisional,
-            },
-          },
-        });
-      } catch (_error) {
-        setTeamFeedback(t("toast.storageFull"), "error");
-        return;
-      }
-      window.VeloceApp.toast(t("team.added"));
-      window.VeloceApp.openCart();
-    }
-
-    function syncPreview() {
-      if (state.rendererDesignDirty) {
-        if (state.renderer) {
-          state.renderer.setDesign({
-            ...state.design,
-            size: sizeSelect.value || "M",
-            fit: currentFit(),
-            fabric: currentFabric(),
-          });
-        } else {
-          fallbackArt.innerHTML = data.jerseySvg(state.design, {
-            view: "front",
-            shadow: true,
-          });
-        }
-        state.rendererDesignDirty = false;
-      }
-      if (state.renderer) {
-        state.renderer.setPose(state.rotationY, state.rotationX, state.zoom);
-      }
-      range.value = String(normalizedRotation());
-      syncViewButtons();
-      syncStageState();
-      syncLookbook();
-      textInput.value = state.design.text || "";
-      textColor.value = state.design.textColor || "#ffffff";
-      numberInput.value = state.design.number || "";
-      clearLogo.hidden = !state.design.logo;
-      syncSwatches();
-      syncLayoutControls();
-      root.querySelectorAll("[data-studio-size]").forEach((button) => {
-        const isActive = button.dataset.studioSize === sizeSelect.value;
-        button.classList.toggle("is-active", isActive);
-        button.setAttribute("aria-pressed", String(isActive));
-      });
-    }
-
-    function syncSwatches() {
-      const key = state.activePanel;
-      panelColor.value = state.design[key] || "#000000";
-      swatches.innerHTML = panelColors[key]
-        .map(
-          (color) =>
-            `<button type="button" class="swatch ${state.design[key].toLowerCase() === color.toLowerCase() ? "is-active" : ""}" style="--swatch:${color}" data-color="${color}" aria-label="${color}"></button>`,
-        )
-        .join("");
-      root.querySelectorAll("#panel-tabs button").forEach((button) => {
-        button.classList.toggle("is-active", button.dataset.panel === key);
-      });
-      root.querySelectorAll("#pattern-grid button").forEach((button) => {
-        button.classList.toggle("is-active", button.dataset.pattern === state.design.pattern);
-      });
-      root.querySelectorAll("[data-colorway]").forEach((button) => {
-        const colorway = clientColorways[button.dataset.colorway];
-        const isActive = Boolean(
-          colorway &&
-            colorway.colors.base.toLowerCase() === String(state.design.base || "").toLowerCase() &&
-            colorway.colors.panel.toLowerCase() === String(state.design.panel || "").toLowerCase(),
-        );
-        button.classList.toggle("is-active", isActive);
-      });
-    }
-
-    function setActivePanel(panel) {
-      state.activePanel = panel;
-      syncSwatches();
-    }
-
-    function setColor(color) {
-      state.design[state.activePanel] = color;
-      state.rendererDesignDirty = true;
-      syncPreview();
-    }
-
-    function updateRotation(value) {
-      stopInertia();
-      state.rotationY = value;
-      syncPreview();
-    }
-
-    function setView(view) {
-      const presets = { front: 0, angle: 26, side: 68, back: 180 };
-      updateRotation(Object.prototype.hasOwnProperty.call(presets, view) ? presets[view] : 0);
-    }
-
-    function savedDesignLabel(saved) {
-      const savedProduct = data.products.find((item) => item.id === saved.productId);
-      const localizedProduct = savedProduct
-        ? data.localizeProduct(savedProduct, window.VeloceI18n.getLanguage())
-        : null;
-      const productName = localizedProduct ? localizedProduct.name : "VELOCE";
-      const savedDate = saved.savedAt ? new Date(saved.savedAt) : null;
-      const dateLabel =
-        savedDate && !Number.isNaN(savedDate.getTime())
-          ? savedDate.toLocaleDateString(window.VeloceI18n.getLanguage())
-          : "";
-      return [productName, saved.text || t("studio.untitledDesign"), dateLabel]
-        .filter(Boolean)
-        .join(" · ");
-    }
-
-    function renderSavedDesigns(selectedId = "") {
-      const designs = store.getDesigns();
-      savedDesignSelect.innerHTML = designs.length
-        ? designs
-            .map((saved) => `<option value="${esc(saved.id)}">${esc(savedDesignLabel(saved))}</option>`)
-            .join("")
-        : `<option value="">${esc(t("studio.noSavedDesigns"))}</option>`;
-      savedDesignSelect.disabled = !designs.length;
-      loadDesignButton.disabled = !designs.length;
-      deleteDesignButton.disabled = !designs.length;
-      if (selectedId && designs.some((saved) => saved.id === selectedId)) {
-        savedDesignSelect.value = selectedId;
-      }
-    }
-
-    function deleteSavedDesign() {
-      const selectedId = savedDesignSelect.value;
-      if (!selectedId || typeof store.removeDesign !== "function") return;
-      if (!store.removeDesign(selectedId)) return;
-      if (state.designId === selectedId) state.designId = "";
-      renderSavedDesigns();
-      window.VeloceApp.toast(t("studio.deleted"));
-    }
-
-    function loadSavedDesign() {
-      const saved = store.getDesigns().find((entry) => entry.id === savedDesignSelect.value);
-      if (!saved) return;
-      const savedProduct =
-        data.products.find((item) => item.id === saved.productId) || data.products[0];
-      state.productId = savedProduct.id;
-      state.design = Object.assign({}, savedProduct.design);
-      designKeys.forEach((key) => {
-        if (saved[key] !== undefined) state.design[key] = saved[key];
-      });
-      state.designId = saved.id;
-      state.rendererDesignDirty = true;
-      state.previewMode = "3d";
-      state.rotationY = 0;
-      state.rotationX = -2;
-      state.zoom = 1.06;
-      baseSelect.value = savedProduct.id;
-      if (saved.size && Array.from(sizeSelect.options).some((option) => option.value === saved.size)) {
-        sizeSelect.value = saved.size;
-      }
-      syncPreview();
-      renderTeamBuilder();
-      window.VeloceApp.toast(t("studio.loaded"));
-    }
-
-    function saveDesign() {
-      const saved = store.saveDesign({
-        id: state.designId || undefined,
-        productId: state.productId,
-        size: sizeSelect.value,
-        ...state.design,
-      });
-      state.designId = saved.id;
-      renderSavedDesigns(saved.id);
-      window.VeloceApp.toast(t("studio.saved"));
-      return saved;
-    }
-
-    function onRootClick(event) {
-      if (event.target.closest(".studio-layout, .studio-stage-card")) {
-        stopIntro();
-        stopAutoRotate();
-      }
-      const studioSize = event.target.closest("[data-studio-size]");
-      if (studioSize) {
-        sizeSelect.value = studioSize.dataset.studioSize;
-        state.rendererDesignDirty = true;
-        syncPreview();
-        return;
-      }
-      const removeTeamRider = event.target.closest("[data-team-remove]");
-      if (removeTeamRider) {
-        const index = Number(removeTeamRider.dataset.teamRemove);
-        if (Number.isInteger(index) && index >= 0 && index < teamRoster.length) {
-          teamRoster.splice(index, 1);
-          setTeamFeedback("", "");
-          renderTeamBuilder();
-        }
-        return;
-      }
-      const applyConcept = event.target.closest("[data-ai-concept]");
-      if (applyConcept) {
-        const concept = aiConceptResults[Number(applyConcept.dataset.aiConcept)];
-        if (!concept || !concept.design) return;
-        designKeys.forEach((key) => {
-          if (concept.design[key] !== undefined) state.design[key] = concept.design[key];
-        });
-        state.designId = "";
-        state.rendererDesignDirty = true;
-        syncPreview();
-        renderTeamBuilder();
-        window.VeloceApp.toast(`${concept.name} · ${t("studio.generated")}`);
-        return;
-      }
-      const layoutTarget = event.target.closest("[data-layout-target]");
-      if (layoutTarget) {
-        activeLayoutTarget = layoutTarget.dataset.layoutTarget === "text" ? "text" : "logo";
-        syncLayoutControls();
-        return;
-      }
-      const layoutView = event.target.closest("[data-layout-view]");
-      if (layoutView) {
-        setLayoutValue("view", layoutView.dataset.layoutView);
-        return;
-      }
-      if (event.target.closest("#reset-layout")) {
-        resetActiveLayout();
-        return;
-      }
-      if (event.target.closest("#layout-drag-toggle")) {
-        if (!layoutDragToggle.disabled) {
-          layoutDragMode = !layoutDragMode;
-          canvas.classList.toggle("is-layout-dragging", layoutDragMode);
-          syncLayoutControls();
-          if (layoutDragMode) window.VeloceApp.toast(t("studio.layoutDragOn"));
-        }
-        return;
-      }
-      const fitOption = event.target.closest("[data-fit-option]");
-      if (fitOption) {
-        state.design.fit = fitOption.dataset.fitOption;
-        state.rendererDesignDirty = true;
-        syncPreview();
-        renderTeamBuilder();
-        return;
-      }
-      const fabricOption = event.target.closest("[data-fabric-option]");
-      if (fabricOption) {
-        state.design.fabric = fabricOption.dataset.fabricOption;
-        state.rendererDesignDirty = true;
-        syncPreview();
-        renderTeamBuilder();
-        return;
-      }
-      const colorwayButton = event.target.closest("[data-colorway]");
-      if (colorwayButton) {
-        const colorway = clientColorways[colorwayButton.dataset.colorway];
-        if (!colorway) return;
-        state.design = Object.assign({}, state.design, {
-          base: colorway.colors.base,
-          panel: colorway.colors.panel,
-          sleeve: colorway.colors.sleeve,
-          collar: colorway.colors.collar,
-          accent: colorway.colors.accent,
-        });
-        state.rendererDesignDirty = true;
-        syncPreview();
-        renderTeamBuilder();
-        const colorwayName = colorwayButton.dataset.colorway;
-        const labelKey = `studio.colorway${colorwayName[0].toUpperCase()}${colorwayName.slice(1)}`;
-        window.VeloceApp.toast(t("studio.colorwayApplied").replace("{name}", t(labelKey)));
-        return;
-      }
-      const panelButton = event.target.closest("[data-panel]");
-      if (panelButton) {
-        setActivePanel(panelButton.dataset.panel);
-        return;
-      }
-      const swatch = event.target.closest("[data-color]");
-      if (swatch) {
-        setColor(swatch.dataset.color);
-        return;
-      }
-      const pattern = event.target.closest("[data-pattern]");
-      if (pattern) {
-        state.design.pattern = pattern.dataset.pattern;
-        state.rendererDesignDirty = true;
-        syncPreview();
-        return;
-      }
-      const viewButton = event.target.closest("[data-view]");
-      if (viewButton) {
-        setView(viewButton.dataset.view);
-        return;
-      }
-      const rotateButton = event.target.closest("[data-rotate]");
-      if (rotateButton) {
-        updateRotation(state.rotationY + Number(rotateButton.dataset.rotate));
-        return;
-      }
-      const zoomButton = event.target.closest("[data-zoom]");
-      if (zoomButton) {
-        state.zoom = Math.min(1.32, Math.max(0.72, state.zoom + Number(zoomButton.dataset.zoom)));
-        syncPreview();
-        return;
-      }
-      if (event.target.closest("[data-reset-view]")) {
-        state.rotationY = 0;
-        state.rotationX = -2;
-        state.zoom = 1.06;
-        setView("front");
-      }
-    }
-
-    function onBaseChange() {
-      const selected = data.products.find((item) => item.id === baseSelect.value);
-      if (!selected) return;
-      state.productId = selected.id;
-      state.design = Object.assign({}, selected.design, {
-        fit: defaultFitForProduct(selected.id),
-        fabric: defaultFabricForProduct(selected.id),
-      });
-      state.designId = "";
-      state.rendererDesignDirty = true;
-      state.rotationY = 26;
-      state.rotationX = -3;
-      state.zoom = 1.06;
-      syncPreview();
-      renderTeamBuilder();
-    }
-
-    function onColorInput() {
-      setColor(panelColor.value);
-    }
-
-    function onTextInput() {
-      state.design.text = textInput.value.slice(0, 12);
-      state.rendererDesignDirty = true;
-      syncPreview();
-    }
-
-    function onTextColorInput() {
-      state.design.textColor = textColor.value;
-      state.rendererDesignDirty = true;
-      syncPreview();
-    }
-
-    function onNumberInput() {
-      state.design.number = numberInput.value.slice(0, 3);
-      state.rendererDesignDirty = true;
-      syncPreview();
-    }
-
-    async function onLogoChange() {
-      const file = logoInput.files && logoInput.files[0];
-      if (!file) return;
-      window.VeloceApp.toast(t("studio.logoProcessing"));
-      logoInput.disabled = true;
-      try {
-        state.design.logo = await prepareLogo(file);
-        state.design.clientArtwork = false;
-        state.design.logoView = "front";
-        state.design.logoX = 0;
-        state.design.logoY = 0;
-        state.design.logoScale = 1;
-        state.design.logoRotation = 0;
-        state.rendererDesignDirty = true;
-        syncPreview();
-        window.VeloceApp.toast(t("studio.logoReady"));
-      } catch (error) {
-        window.VeloceApp.toast(
-          error.message === "logo_too_large" ? t("studio.logoTooLarge") : t("studio.logoInvalid"),
-        );
-        logoInput.value = "";
-      } finally {
-        logoInput.disabled = false;
-      }
-    }
-
-    async function applyClientArtwork(showToast) {
-      const button = $("#apply-client-artwork");
-      if (!button || button.disabled) return;
-      button.disabled = true;
-      try {
-        const artwork = await prepareClientArtwork();
-        if (disposed) return;
-        state.design.logo = artwork;
-        state.design.clientArtwork = true;
-        state.design.logoView = "both";
-        state.design.logoX = 0;
-        state.design.logoY = 0;
-        state.design.logoScale = 1;
-        state.design.logoRotation = 0;
-        state.design.text = "";
-        state.design.number = "";
-        state.designId = "";
-        state.rotationY = showToast ? 0 : 26;
-        state.rotationX = -3;
-        state.zoom = 1.06;
-        state.rendererDesignDirty = true;
-        syncPreview();
-        if (showToast) window.VeloceApp.toast(t("studio.artworkApplied"));
-      } catch (error) {
-        if (!disposed) {
-          window.VeloceApp.toast(
-            error.message === "logo_too_large" ? t("studio.logoTooLarge") : t("studio.logoInvalid"),
-          );
-        }
-      } finally {
-        if (!disposed) button.disabled = false;
-      }
-    }
-
-    function onClearLogo() {
-      state.design.logo = "";
-      state.design.clientArtwork = false;
-      logoInput.value = "";
-      state.rendererDesignDirty = true;
-      syncPreview();
-    }
-
-    function setAiStatus(message, stateName = "") {
-      if (!aiStatus) return;
-      aiStatus.textContent = message;
-      aiStatus.dataset.state = stateName;
-    }
-
-    function withoutClientArtwork(design) {
-      return Object.assign({}, design && typeof design === "object" ? design : {}, {
-        logo: "",
-        clientArtwork: false,
-        logoView: "front",
-        logoX: 0,
-        logoY: 0,
-        logoScale: 1,
-        logoRotation: 0,
-      });
-    }
-
-    function renderAiConcepts(concepts, simulated) {
-      aiConceptResults = (Array.isArray(concepts) ? concepts : []).map((concept) => {
-        if (!concept || typeof concept !== "object") return concept;
-        return Object.assign({}, concept, { design: withoutClientArtwork(concept.design) });
-      });
-      if (!aiConcepts) return;
-      if (!aiConceptResults.length) {
-        aiConcepts.hidden = true;
-        aiConcepts.innerHTML = "";
-        return;
-      }
-      aiConcepts.hidden = false;
-      aiConcepts.innerHTML = aiConceptResults
-        .map(
-          (concept, index) => `
-            <article class="ai-concept">
-              <div class="ai-concept-preview">${data.jerseySvg(concept.design, { view: "front", shadow: false })}</div>
-              <div class="ai-concept-copy">
-                <span>${esc(simulated ? t("studio.aiSimulatedTag") : t("studio.aiModelTag"))}</span>
-                <strong>${esc(concept.name || t("studio.aiUntitled"))}</strong>
-                <small>${esc(concept.rationale || "")}</small>
-              </div>
-              <button type="button" class="button button--line button--small" data-ai-concept="${index}">${esc(t("studio.aiApply"))}</button>
-            </article>`,
-        )
-        .join("");
-    }
-
-    function localConcepts(prompt) {
-      const count = 3;
-      const normalizedPrompt = String(prompt || "").toLowerCase();
-      const wantsWhite = /(纯白|全白|白色|雪白|白底|\bwhite\b|weiß|weiss)/i.test(normalizedPrompt);
-      const wantsMinimal = /(不要.{0,6}(图案|花纹|纹理)|无图案|纯色|素色|简单|简约|极简|干净|清爽|花里胡哨|不要花哨|no pattern|patternless|plain|simple|minimal|clean|solid|understated|schlicht|einfach|kein muster)/i.test(
-        normalizedPrompt,
-      );
-      const concepts = [];
-
-      if (wantsWhite) {
-        const whiteConcepts = [
-          {
-            name: t("studio.aiPureWhite"),
-            base: "#f7f7f3",
-            panel: "#ffffff",
-            sleeve: "#f1f1ec",
-            collar: "#ffffff",
-            accent: "#e3e3dc",
-          },
-          {
-            name: t("studio.aiCloudWhite"),
-            base: "#eeeeea",
-            panel: "#f9f9f6",
-            sleeve: "#e9e9e4",
-            collar: "#f6f6f2",
-            accent: "#d8d8d1",
-          },
-          {
-            name: t("studio.aiPearlGrey"),
-            base: "#e2e2dc",
-            panel: "#f4f4ef",
-            sleeve: "#d8d8d2",
-            collar: "#f8f8f4",
-            accent: "#c9c9c2",
-          },
-        ];
-        whiteConcepts.forEach((palette) => {
-          concepts.push({
-            name: palette.name,
-            rationale: t("studio.aiWhiteFallbackBody"),
-            design: {
-              ...withoutClientArtwork(state.design),
-              base: palette.base,
-              panel: palette.panel,
-              sleeve: palette.sleeve,
-              collar: palette.collar,
-              accent: palette.accent,
-              pattern: "solid",
-              text: "",
-              number: "",
-              textColor: "#222522",
-            },
-          });
-        });
-        return concepts;
-      }
-
-      const hash = [...(prompt || state.design.base)].reduce(
-        (sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0,
-        7,
-      );
-      for (let index = 0; index < count; index += 1) {
-        const palette = data.palettes[(hash + index * 2) % data.palettes.length];
-        concepts.push({
-          name: palette.name,
-          rationale: wantsMinimal
-            ? t("studio.aiMinimalFallbackBody")
-            : prompt
-              ? t("studio.aiFallbackBody")
-              : t("studio.aiFallbackBodyEmpty"),
-          design: {
-            ...withoutClientArtwork(state.design),
-            base: palette.base,
-            panel: palette.panel,
-            sleeve: palette.sleeve,
-            collar: palette.collar,
-            accent: palette.accent,
-            pattern: wantsMinimal ? "solid" : palette.pattern,
-            text: wantsMinimal ? "" : state.design.text,
-            number: wantsMinimal ? "" : state.design.number,
-            textColor: palette.textColor,
-          },
-        });
-      }
-      return concepts;
-    }
-
-    async function refreshAiHealth() {
-      if (!window.VeloceAi) {
-        setAiStatus(t("studio.aiOffline"), "offline");
-        return;
-      }
-      setAiStatus(t("studio.aiChecking"), "checking");
-      const result = await window.VeloceAi.health(true);
-      if (result.ok && result.ai?.live) {
-        setAiStatus(`${t("studio.aiReady")} · ${result.ai.provider} · ${result.references} refs`, "ready");
-      } else if (result.ok && result.ai?.provider === "mock") {
-        setAiStatus(`${t("studio.aiMock")} · ${result.references} refs`, "mock");
-      } else {
-        setAiStatus(t("studio.aiOffline"), "offline");
-      }
-    }
-
-    async function onGenerate() {
-      if (!generateButton || generateButton.disabled) return;
-      const prompt = aiPrompt ? aiPrompt.value.trim() : "";
-      generateButton.disabled = true;
-      setAiStatus(t("studio.aiGenerating"), "working");
-      let result = { ok: false, offline: true };
-      if (window.VeloceAi) {
-        result = await window.VeloceAi.generateConcepts({
-          prompt,
-          count: 3,
-          productId: state.productId,
-          size: sizeSelect.value,
-          currentDesign: withoutClientArtwork(state.design),
-          excludeClientArtwork: true,
-        });
-      }
-      if (result.ok && result.job?.concepts?.length) {
-        const simulated = Boolean(result.job.simulated);
-        renderAiConcepts(result.job.concepts, simulated);
-        setAiStatus(
-          simulated ? `${t("studio.aiMock")} · ${t("studio.aiGenerated")}` : `${t("studio.aiReady")} · ${t("studio.aiGenerated")}`,
-          simulated ? "mock" : "ready",
-        );
-        window.VeloceApp.toast(t("studio.aiReadyToast"));
-      } else {
-        const fallback = localConcepts(prompt);
-        renderAiConcepts(fallback, true);
-        setAiStatus(t("studio.aiOfflineFallback"), "offline");
-        window.VeloceApp.toast(t("studio.aiFallbackToast"));
-      }
-      generateButton.disabled = false;
-    }
-
-    function onSave() {
-      try {
-        saveDesign();
-      } catch (_error) {
-        window.VeloceApp.toast(t("toast.storageFull"));
-      }
-    }
-
-    function onAddCustom() {
-      try {
-        const saved = saveDesign();
-        const size = $("#studio-size").value;
-        const product = data.products.find((item) => item.id === state.productId) || data.products[0];
-        store.addCartItem({
-          type: "custom",
-          productId: state.productId,
-          designId: saved.id,
-          name: `${product.name} — Custom`,
-          price: 148,
-          size,
-          design: Object.assign({}, state.design),
-          qty: 1,
-        });
-      } catch (_error) {
-        window.VeloceApp.toast(t("toast.storageFull"));
-        return;
-      }
-      window.VeloceApp.toast(t("studio.added"));
-      window.VeloceApp.openCart();
-    }
-
-    function downloadSvg() {
-      const rotation = normalizedRotation();
-      const source = data.jerseySvg(state.design, {
-        view: rotation >= 90 && rotation <= 270 ? "back" : "front",
-        shadow: true,
-      }).trim();
-      const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `veloce-custom-${state.productId}.svg`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function openSheet() {
-      const selectedProduct = data.products.find((item) => item.id === state.productId);
-      const localizedProduct = selectedProduct
-        ? data.localizeProduct(selectedProduct, window.VeloceI18n.getLanguage())
-        : null;
-      openProductionSheet(state.design, {
-        title: t("studio.sheetTitle"),
-        product: localizedProduct?.name || t("sheet.customJersey"),
-        size: $("#studio-size").value,
-        specs: t("studio.specs"),
-        previewLabel: t("studio.clientPreview"),
-        disclaimer: t("studio.disclaimer"),
-      });
-    }
-
-    function stopIntro() {
-      if (state.introFrame) {
-        window.cancelAnimationFrame(state.introFrame);
-        state.introFrame = 0;
-      }
-    }
-
-    function stopAutoRotate() {
-      if (state.autoRotateFrame) {
-        window.cancelAnimationFrame(state.autoRotateFrame);
-        state.autoRotateFrame = 0;
-      }
-      state.autoRotateLast = 0;
-    }
-
-    function startAutoRotate() {
-      if (state.autoRotateFrame || !state.renderer || state.previewMode !== "3d") return;
-      state.autoRotateLast = performance.now();
-      const tick = (now) => {
-        if (state.previewMode !== "3d") {
-          state.autoRotateFrame = 0;
-          return;
-        }
-        const elapsed = Math.min(80, Math.max(0, now - state.autoRotateLast));
-        if (elapsed >= 34) {
-          state.rotationY += elapsed * 0.006;
-          state.autoRotateLast = now;
-          syncPreview();
-        }
-        state.autoRotateFrame = window.requestAnimationFrame(tick);
-      };
-      state.autoRotateFrame = window.requestAnimationFrame(tick);
-    }
-
-    function playIntro() {
-      if (
-        !state.renderer ||
-        state.introPlayed ||
-        state.previewMode !== "3d" ||
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ) {
-        startAutoRotate();
-        return;
-      }
-      state.introPlayed = true;
-      const startRotation = state.rotationY;
-      const duration = 3600;
-      let startedAt = 0;
-      const tick = (now) => {
-        if (!startedAt) startedAt = now;
-        const progress = Math.min(1, (now - startedAt) / duration);
-        state.rotationY = startRotation + Math.sin(progress * Math.PI) * 72;
-        syncPreview();
-        if (progress < 1) {
-          state.introFrame = window.requestAnimationFrame(tick);
-          return;
-        }
-        state.introFrame = 0;
-        state.rotationY = startRotation;
-        syncPreview();
-        startAutoRotate();
-      };
-      state.introFrame = window.requestAnimationFrame(tick);
-    }
-
-    function stopInertia() {
-      if (state.inertiaFrame) {
-        window.cancelAnimationFrame(state.inertiaFrame);
-        state.inertiaFrame = 0;
-      }
-      state.velocityX = 0;
-      state.velocityY = 0;
-    }
-
-    function startInertia() {
-      if (state.inertiaFrame || !state.renderer) return;
-      if (Math.abs(state.velocityX) < 0.008 && Math.abs(state.velocityY) < 0.008) return;
-      let previous = performance.now();
-      const tick = (now) => {
-        const elapsed = Math.min(34, Math.max(1, now - previous));
-        previous = now;
-        state.rotationY += state.velocityX * elapsed;
-        state.rotationX = Math.max(
-          -24,
-          Math.min(24, state.rotationX + state.velocityY * elapsed),
-        );
-        const drag = Math.pow(0.925, elapsed / 16.67);
-        state.velocityX *= drag;
-        state.velocityY *= drag;
-        syncPreview();
-        if (Math.abs(state.velocityX) > 0.008 || Math.abs(state.velocityY) > 0.008) {
-          state.inertiaFrame = window.requestAnimationFrame(tick);
-        } else {
-          state.inertiaFrame = 0;
-          state.velocityX = 0;
-          state.velocityY = 0;
-        }
-      };
-      state.inertiaFrame = window.requestAnimationFrame(tick);
-    }
-
-    function onPointerDown(event) {
-      if (!state.renderer || event.target.closest(".studio-float-tools")) return;
-      stopIntro();
-      stopAutoRotate();
-      stopInertia();
-      if (layoutDragMode) {
-        const prefix = activeLayoutTarget === "logo" ? "logo" : "text";
-        state.drag = {
-          mode: "layout",
-          prefix,
-          startX: event.clientX,
-          startY: event.clientY,
-          originX: Number(state.design[`${prefix}X`]) || 0,
-          originY: Number(state.design[`${prefix}Y`]) || 0,
-        };
-        canvas.setPointerCapture?.(event.pointerId);
-        canvas.classList.add("is-dragging");
-        event.preventDefault();
-        return;
-      }
-      const now = performance.now();
-      state.drag = {
-        x: event.clientX,
-        y: event.clientY,
-        rotationY: state.rotationY,
-        rotationX: state.rotationX,
-        lastX: event.clientX,
-        lastY: event.clientY,
-        lastTime: now,
-      };
-      canvas.setPointerCapture?.(event.pointerId);
-      canvas.classList.add("is-dragging");
-    }
-
-    function onPointerMove(event) {
-      if (!state.drag) return;
-      if (state.drag.mode === "layout") {
-        const width = Math.max(180, canvas.clientWidth || 320);
-        const height = Math.max(180, canvas.clientHeight || width);
-        const prefix = state.drag.prefix;
-        const nextX = state.drag.originX + ((event.clientX - state.drag.startX) / width) * 2;
-        const nextY = state.drag.originY + ((event.clientY - state.drag.startY) / height) * 2;
-        state.design[`${prefix}X`] = Math.max(-1, Math.min(1, nextX));
-        state.design[`${prefix}Y`] = Math.max(-1, Math.min(1, nextY));
-        state.rendererDesignDirty = true;
-        event.preventDefault();
-        syncPreview();
-        return;
-      }
-      const deltaX = event.clientX - state.drag.x;
-      const deltaY = event.clientY - state.drag.y;
-      const now = performance.now();
-      const elapsed = Math.max(6, now - state.drag.lastTime);
-      const stepX = event.clientX - state.drag.lastX;
-      const stepY = event.clientY - state.drag.lastY;
-      const nextVelocityX = (stepX * 0.7) / elapsed;
-      const nextVelocityY = (-stepY * 0.2) / elapsed;
-      state.velocityX = state.velocityX * 0.35 + nextVelocityX * 0.65;
-      state.velocityY = state.velocityY * 0.35 + nextVelocityY * 0.65;
-      state.drag.lastX = event.clientX;
-      state.drag.lastY = event.clientY;
-      state.drag.lastTime = now;
-      state.rotationY = state.drag.rotationY + deltaX * 0.7;
-      state.rotationX = Math.max(-24, Math.min(24, state.drag.rotationX - deltaY * 0.2));
-      syncPreview();
-    }
-
-    function onPointerUp(event) {
-      const wasDragging = Boolean(state.drag);
-      const wasLayoutDrag = state.drag?.mode === "layout";
-      const recentlyMoving =
-        state.drag && performance.now() - state.drag.lastTime < 90;
-      state.drag = null;
-      canvas.classList.remove("is-dragging");
-      if (wasLayoutDrag) return;
-      if (wasDragging && recentlyMoving && event.type !== "pointercancel") startInertia();
-    }
-
-    function onRange() {
-      stopIntro();
-      stopAutoRotate();
-      stopInertia();
-      updateRotation(Number(range.value));
-    }
-
-    root.addEventListener("click", onRootClick);
-    previewModeButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        stopIntro();
-        stopAutoRotate();
-        state.previewMode = button.dataset.previewMode === "3d" ? "3d" : "photo";
-        syncPreview();
-      });
-    });
-    const editPreviewTargets = [
-      "#studio-base-product",
-      "#colorway-grid",
-      "#panel-tabs",
-      "#color-swatches",
-      "#panel-color",
-      "#pattern-grid",
-      "#studio-text",
-      "#studio-text-color",
-      "#studio-number",
-      "#studio-logo",
-      "#apply-client-artwork",
-      "#clear-logo",
-      "[data-fit-option]",
-      "[data-fabric-option]",
-      "[data-studio-size]",
-      "#ai-concepts",
-      ".layout-editor",
-    ].join(",");
-    ["pointerdown", "input", "change", "click"].forEach((eventName) => {
-      $(".studio-controls").addEventListener(
-        eventName,
-        (event) => {
-          if (state.previewMode !== "photo" || !event.target.closest(editPreviewTargets)) return;
-          state.previewMode = "3d";
-          syncPreview();
-        },
-        { passive: eventName === "pointerdown" },
-      );
-    });
-    baseSelect.addEventListener("change", onBaseChange);
-    panelColor.addEventListener("input", onColorInput);
-    textInput.addEventListener("input", onTextInput);
-    textColor.addEventListener("input", onTextColorInput);
-    numberInput.addEventListener("input", onNumberInput);
-    logoInput.addEventListener("change", onLogoChange);
-    $("#apply-client-artwork").addEventListener("click", () => applyClientArtwork(true));
-    clearLogo.addEventListener("click", onClearLogo);
-    $("#generate-concept").addEventListener("click", onGenerate);
-    $("#save-design").addEventListener("click", onSave);
-    loadDesignButton.addEventListener("click", loadSavedDesign);
-    deleteDesignButton.addEventListener("click", deleteSavedDesign);
-    $("#add-custom").addEventListener("click", onAddCustom);
-    $("#export-svg").addEventListener("click", downloadSvg);
-    $("#production-sheet").addEventListener("click", openSheet);
-    canvas.addEventListener("pointerdown", onPointerDown, { passive: false });
-    lookbook?.addEventListener("pointerdown", (event) => {
-      if (state.previewMode !== "photo" || event.target.closest(".studio-float-tools")) return;
-      onPointerDown(event);
-    }, { passive: false });
-    window.addEventListener("pointermove", onPointerMove, { passive: false });
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
-    range.addEventListener("input", onRange);
-    sizeSelect.addEventListener("change", () => {
-      state.rendererDesignDirty = true;
-      syncPreview();
-    });
-    $("#team-add").addEventListener("click", addTeamPlayer);
-    $("#team-import").addEventListener("click", importTeamRoster);
-    teamRushInput.addEventListener("change", renderTeamBuilder);
-    teamAddCartButton.addEventListener("click", addTeamToCart);
-    [teamPlayerInput, teamNumberInput, teamQtyInput].forEach((input) => {
-      input.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          addTeamPlayer();
-        }
-      });
-    });
-    Object.entries(layoutInputs).forEach(([key, input]) => {
-      input.addEventListener("input", () => setLayoutValue(key, input.value));
-    });
-
-    active = {
-      snapshot() {
-        return {
-          productId: state.productId,
-          design: JSON.parse(JSON.stringify(state.design)),
-          designId: state.designId || "",
-          activePanel: state.activePanel,
-          activeLayoutTarget,
-          rotationY: state.rotationY,
-          rotationX: state.rotationX,
-          zoom: state.zoom,
-          size: sizeSelect.value,
-          teamName: teamNameInput.value,
-          teamRoster: teamRoster.map((entry) => Object.assign({}, entry)),
-          teamRush: teamRushInput.checked,
-          aiPrompt: aiPrompt.value,
-        };
+    rootEl = root;
+    backendUnavailableCleanup();
+    state.disposed = false;
+    state.design = defaultDesign();
+    state.assets = [
+      {
+        id: "ema-sample",
+        name: tr("sample"),
+        src: "assets/images/ema/ema-logo.webp",
+        builtin: true,
       },
-      destroy() {
-        disposed = true;
-        stopIntro();
-        stopAutoRotate();
-        stopInertia();
-        if (state.renderer) {
-          state.renderer.destroy();
-          state.renderer = null;
-        }
-        root.removeEventListener("click", onRootClick);
-        destroyStudioNavigator();
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerup", onPointerUp);
-        window.removeEventListener("pointercancel", onPointerUp);
-      },
-    };
-
-    syncPreview();
-    playIntro();
-    renderTeamBuilder();
-    renderSavedDesigns(state.designId || "");
-    refreshAiHealth();
-    destroyStudioNavigator = setupStudioNavigator(root);
+    ];
+    state.activeAssetId = "";
+    state.modelId = "M26005";
+    state.size = "M";
+    state.view = "front";
+    state.activeZone = "base";
+    state.savedId = "";
+    state.rotationY = 24;
+    state.rotationX = -3;
+    state.zoom = 1.06;
+    state.aiResults = [];
+    state.design.sleeveLength = currentModel().sleeve;
+    state.design.fabric = currentModel().fabric;
+    applyDraft(options?.draft || options?.productId ? {
+      productId: options?.productId,
+      ...(options?.draft || {}),
+    } : null);
+    renderStatic();
+    active = { destroy: unmount };
   }
 
   function unmount() {
-    if (active) {
-      active.destroy();
-      active = null;
+    state.disposed = true;
+    stopAutoRotate();
+    if (state.renderer) {
+      state.renderer.destroy?.();
+      state.renderer = null;
     }
+    cleanupFns.forEach((fn) => fn());
+    cleanupFns = [];
+    rootEl = null;
+    active = null;
   }
 
-  function exportDraft() {
-    return active && typeof active.snapshot === "function" ? active.snapshot() : null;
+  function backendUnavailableCleanup() {
+    // Reserved for future integrations; keeps unmount/re-mount deterministic.
   }
 
   function downloadBlob(blob, filename) {
@@ -2153,106 +1612,33 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function openProductionSheet(input, meta = {}) {
-    const data = window.VeloceData;
-    const entries = Array.isArray(input) ? input : [{ design: input, meta }];
-    const firstMeta = entries[0]?.meta || meta;
-    const title = meta.title || firstMeta.title || "Production request";
-    const specs = meta.specs || firstMeta.specs || "Specification";
-    const disclaimer = meta.disclaimer || firstMeta.disclaimer || "";
-      const layoutSummary = (design, prefix, defaultView) => {
-        const view = ["front", "back", "both"].includes(design[`${prefix}View`])
-          ? design[`${prefix}View`]
-          : defaultView;
-        const viewLabel = view === "both" ? t("studio.layoutBoth") : view === "back" ? t("studio.back") : t("studio.front");
-        const signed = (value) => `${Number(value) > 0 ? "+" : ""}${Math.round(Number(value) || 0)}`;
-        const scale = Math.round((Number(design[`${prefix}Scale`]) || 1) * 100);
-        const rotation = signed(design[`${prefix}Rotation`]);
-        return `${viewLabel} · X ${signed((Number(design[`${prefix}X`]) || 0) * 100)} · Y ${signed((Number(design[`${prefix}Y`]) || 0) * 100)} · ${scale}% · ${rotation}°`;
-      };
-    const sheets = entries
-      .map((entry) => {
-        const design = entry.design || {};
-        const itemMeta = entry.meta || {};
-        const front = data.jerseySvg(design, { view: "front", shadow: true });
-        const back = data.jerseySvg(design, { view: "back", shadow: true });
-        const rows = [
-          [t("sheet.product"), itemMeta.product || t("sheet.customJersey")],
-          [t("sheet.size"), itemMeta.size || "M"],
-          [
-            t("studio.fitLabel"),
-            t(
-              design.fit === "relaxed"
-                ? "studio.fitRelaxed"
-                : design.fit === "club"
-                  ? "studio.fitClub"
-                  : "studio.fitRace",
-            ),
-          ],
-          [
-            t("studio.fabricLabel"),
-            t(
-              design.fabric === "matte_knit"
-                ? "studio.fabricMatte"
-                : design.fabric === "soft_rib"
-                  ? "studio.fabricRib"
-                  : "studio.fabricAero",
-            ),
-          ],
-          [t("sheet.pattern"), design.pattern],
-          [t("sheet.base"), design.base],
-          [t("sheet.panel"), design.panel],
-          [t("sheet.sleeves"), design.sleeve],
-          [t("sheet.collar"), design.collar],
-          [t("sheet.accent"), design.accent],
-          [t("sheet.text"), design.text || "—"],
-          [t("sheet.number"), design.number || "—"],
-          [t("sheet.logo"), design.logo ? t("sheet.logoSupplied") : t("sheet.noLogo")],
-          [t("sheet.logoLayout"), layoutSummary(design, "logo", design.clientArtwork && design.logo ? "both" : "front")],
-          [t("sheet.textLayout"), layoutSummary(design, "text", "both")],
-        ];
-        return `
-          <section class="sheet">
-            <div class="kicker">VELOCE · CUSTOM PRODUCTION</div>
-            <h1>${esc(title)}</h1>
-            ${
-              itemMeta.product
-                ? `<p class="item-name">${esc(itemMeta.product)} · ${esc(itemMeta.size || "M")}</p>`
-                : ""
-            }
-            <div class="grid">
-              <div class="previews">${front}${back}</div>
-              <div><div class="kicker">${esc(specs)}</div><table>${rows
-                .map((row) => `<tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td></tr>`)
-                .join("")}</table></div>
-            </div>
-            <div class="note">${esc(disclaimer)}</div>
-          </section>`;
-      })
-      .join("");
-    const html = `<!doctype html>
-      <html lang="${esc(window.VeloceI18n.getLanguage())}"><head><meta charset="utf-8"><title>${esc(title)}</title>
-      <style>
-        @page { size: A4; margin: 16mm; }
-        * { box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color:#111820; margin:0; padding:32px; }
-        h1 { font-size:28px; margin:0 0 6px; letter-spacing:-.03em; }
-        .item-name { margin:0; color:#5d6a76; font-size:14px; font-weight:700; }
-        .kicker { color:#5d6a76; text-transform:uppercase; letter-spacing:.15em; font-size:11px; font-weight:700; }
-        .grid { display:grid; grid-template-columns:1.3fr .7fr; gap:28px; margin-top:28px; }
-        .previews { display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#f3f1ec; border-radius:22px; padding:20px; }
-        .previews svg { width:100%; height:auto; }
-        table { width:100%; border-collapse:collapse; margin-top:18px; }
-        td { padding:10px 8px; border-bottom:1px solid #dbe0e5; font-size:13px; }
-        td:first-child { color:#65727e; width:44%; }
-        td:last-child { font-weight:650; word-break:break-word; }
-        .note { background:#d9ff43; padding:14px 16px; border-radius:10px; font-size:12px; margin-top:22px; }
-        .sheet { break-after:page; }
-        .sheet:last-child { break-after:auto; }
-        @media print { body { padding:0; } button { display:none; } }
-      </style></head><body>
-      ${sheets}
-      </body></html>`;
+  function openProductionSheet(design, meta = {}) {
+    const title = "EMA Custom Production Sheet";
+    const front = flatSvg(design, "front", { interactive: false });
+    const back = flatSvg(design, "back", { interactive: false });
+    const model = meta.model || currentModel();
+    const rows = [
+      ["Model / construction", `${model.id} · ${localized(model.name)}`],
+      ["Sleeve", model.sleeve === "long" ? "Long sleeve" : "Short sleeve"],
+      ["Fabric", model.fabric],
+      ["Size", meta.size || state.size],
+      ["Body", design.base],
+      ["Front panel", design.panel],
+      ["Sleeves", design.sleeve],
+      ["Collar", design.collar],
+      ["Line colour", design.accent],
+      ["Text", design.text || "—"],
+      ["Number", design.number || "—"],
+      ["Artwork", design.logo ? "Client artwork supplied" : "No artwork"],
+      ["Artwork view", design.logoView],
+      [
+        "Artwork transform",
+        `W ${Math.round(Number(design.logoScaleX || 1) * 100)}% · H ${Math.round(Number(design.logoScaleY || 1) * 100)}% · X ${Math.round(Number(design.logoX || 0) * 100)} · Y ${Math.round(Number(design.logoY || 0) * 100)} · ${Math.round(Number(design.logoRotation || 0))}°`,
+      ],
+    ];
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+      @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#151a16;margin:0;padding:28px}h1{font-size:28px;margin:0 0 4px}.kicker{font-size:11px;letter-spacing:.18em;font-weight:800;color:#6a716c}.top{display:flex;justify-content:space-between;border-bottom:2px solid #151a16;padding-bottom:18px}.meta{text-align:right}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;margin-top:26px}.previews{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f1f0ea;padding:18px;border-radius:4px}.previews svg{width:100%;height:auto}table{width:100%;border-collapse:collapse}td{padding:9px 7px;border-bottom:1px solid #d7d8d2}td:first-child{color:#68706a;width:46%}td:last-child{font-weight:700}.note{margin-top:18px;background:#e7ff82;padding:12px 14px;font-size:11px}.sheet{page-break-after:always}.sheet:last-child{page-break-after:auto}@media print{body{padding:0}}
+      </style></head><body><div class="sheet"><div class="top"><div><div class="kicker">EMA / CUSTOM PRODUCTION</div><h1>${esc(title)}</h1><div>${esc(meta.product || currentProductName())}</div></div><div class="meta"><strong>${esc(meta.size || state.size)}</strong><br>${new Date().toLocaleDateString(language())}</div></div><div class="grid"><div class="previews">${front}${back}</div><div><table>${rows.map((row)=>`<tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td></tr>`).join("")}</table><div class="note">Client artwork remains the property of the customer. Confirm fabric, size breakdown, colour references and artwork scale before production.</div></div></div></div></body></html>`;
     const popup = window.open("", "_blank", "width=1080,height=900");
     if (popup) {
       popup.document.open();
@@ -2261,20 +1647,30 @@
       popup.focus();
       setTimeout(() => popup.print(), 500);
     } else {
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      downloadBlob(blob, "veloce-production-sheet.html");
+      downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), "ema-production-sheet.html");
     }
   }
 
-  function previewMarkup(design) {
-    return window.VeloceData.jerseySvg(design, { view: "front", shadow: true });
+  function exportDraft() {
+    return {
+      modelId: state.modelId,
+      productId: state.modelId,
+      design: JSON.parse(JSON.stringify(state.design)),
+      designId: state.savedId || "",
+      size: state.size,
+      view: state.view,
+      rotationY: state.rotationY,
+      rotationX: state.rotationX,
+      zoom: state.zoom,
+    };
   }
 
+  let active = null;
   window.VeloceStudio = {
     mount,
     unmount,
     exportDraft,
-    previewMarkup,
+    previewMarkup: (design) => flatSvg(design || state.design, "front", { interactive: false }),
     openProductionSheet,
   };
 })();

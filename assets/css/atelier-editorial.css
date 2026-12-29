@@ -1,5 +1,5 @@
 /*
- * VELOCE — ATELIER EDITORIAL
+ * EMA — ATELIER EDITORIAL
  * ---------------------------------------------------------------------------
  * A final visual layer shared by the storefront, catalogue and custom studio.
  * The direction is quiet performance luxury: deep forest, warm paper, precise
@@ -1252,7 +1252,7 @@ body.is-reference-home .site-footer::before {
   right: -0.04em;
   bottom: -0.2em;
   color: rgba(247, 244, 234, 0.025);
-  content: "VELOCE";
+  content: "EMA";
   font-family: "Avenir Next", "Helvetica Neue", sans-serif;
   font-size: clamp(110px, 17vw, 250px);
   font-weight: 720;
@@ -2375,7 +2375,7 @@ body.is-reference-home .studio-page .button--acid {
 /* Homepage structure refresh ------------------------------------------------
  * Reference direction: Darevie's custom-team conversion path, Cheji's quiet
  * header/product contrast and Monton's confident sale-driven hierarchy.
- * The layout remains original to VELOCE and uses only local campaign assets.
+ * The layout remains original to EMA and uses only local campaign assets.
  */
 .home-maap .ref-hero {
   position: relative;
