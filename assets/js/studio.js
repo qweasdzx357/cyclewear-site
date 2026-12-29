@@ -894,8 +894,12 @@
     if (code) code.textContent = currentModel().id;
     const note = rootEl.querySelector(".ema-model-note strong");
     if (note) note.textContent = localized(currentModel().note);
-    const caption = rootEl.querySelector(".ema-pattern-caption span:last-child");
-    if (caption) caption.textContent = `${currentModel().sleeve === "long" ? "LONG SLEEVE" : "SHORT SLEEVE"} · SIZE ${state.size}`;
+    const patternLabel = rootEl.querySelector(".ema-pattern-caption span:first-child");
+    if (patternLabel) patternLabel.textContent = `FLAT PATTERN / ${currentModel().id}`;
+    const detailLabel = rootEl.querySelector(".ema-pattern-caption span:last-child");
+    if (detailLabel) {
+      detailLabel.textContent = `${currentModel().sleeve === "long" ? "LONG SLEEVE" : "SHORT SLEEVE"} · SIZE ${state.size}`;
+    }
     if (state.renderer && (state.rendererDirty || options.renderer)) {
       state.renderer.setDesign({
         ...state.design,
