@@ -540,8 +540,14 @@
           </div>
         </header>
 
+        <nav class="ema-studio-jumps" aria-label="${esc(language() === "zh" ? "定制步骤" : language() === "de" ? "Anpassungsschritte" : "Customization steps")}">
+          <button type="button" data-studio-jump="ema-studio-library"><span>01</span><b>${esc(tr("library"))}</b><i>${language() === "zh" ? "上传素材" : language() === "de" ? "Artwork" : "Artwork"}</i></button>
+          <button type="button" data-studio-jump="ema-studio-workbench"><span>02</span><b>${esc(tr("workbench"))}</b><i>${language() === "zh" ? "结构与配色" : language() === "de" ? "Struktur & Farbe" : "Structure & colour"}</i></button>
+          <button type="button" data-studio-jump="ema-studio-preview"><span>03</span><b>${esc(tr("preview"))}</b><i>${language() === "zh" ? "实时 3D 检查" : language() === "de" ? "Live-3D" : "Live 3D"}</i></button>
+        </nav>
+
         <div class="ema-studio-shell">
-          <aside class="ema-studio-card ema-library" aria-label="${esc(tr("library"))}">
+          <aside class="ema-studio-card ema-library" id="ema-studio-library" aria-label="${esc(tr("library"))}">
             <div class="ema-card-heading">
               <div><span>01</span><h2>${esc(tr("library"))}</h2></div>
               <button type="button" class="ema-upload-button" id="ema-upload-trigger">+ ${esc(tr("upload"))}</button>
@@ -564,7 +570,7 @@
             </div>
           </aside>
 
-          <section class="ema-studio-card ema-workbench" aria-label="${esc(tr("workbench"))}">
+          <section class="ema-studio-card ema-workbench" id="ema-studio-workbench" aria-label="${esc(tr("workbench"))}">
             <div class="ema-card-heading ema-workbench-heading">
               <div><span>02</span><h2>${esc(tr("workbench"))}</h2></div>
               <span class="ema-construction-code">${esc(currentModel().id)}</span>
@@ -619,7 +625,7 @@
             </div>
           </section>
 
-          <aside class="ema-studio-card ema-preview-column" aria-label="${esc(tr("preview"))}">
+          <aside class="ema-studio-card ema-preview-column" id="ema-studio-preview" aria-label="${esc(tr("preview"))}">
             <div class="ema-card-heading">
               <div><span>03</span><h2>${esc(tr("preview"))}</h2></div>
               <div class="ema-view-buttons" role="group" aria-label="3D view">
@@ -1226,6 +1232,7 @@
     if (!dialog) return;
     if (typeof dialog.close === "function") dialog.close();
     else dialog.removeAttribute("open");
+    rootEl.querySelector("#ema-submit-request")?.focus({ preventScroll: true });
   }
 
   function submitQuote(form) {
@@ -1444,6 +1451,14 @@
     rootEl.querySelector("#ema-save-design")?.addEventListener("click", () => saveDesign(true));
     rootEl.querySelector("#ema-load-design")?.addEventListener("click", loadSaved);
     rootEl.querySelector("#ema-delete-design")?.addEventListener("click", deleteSaved);
+    rootEl.querySelectorAll("[data-studio-jump]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.getElementById(button.dataset.studioJump)?.scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    });
     rootEl.querySelector("#ema-submit-request")?.addEventListener("click", openQuote);
     rootEl.querySelector("#ema-quote-close")?.addEventListener("click", closeQuote);
     rootEl.querySelector("#ema-quote-cancel")?.addEventListener("click", closeQuote);

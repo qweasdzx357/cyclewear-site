@@ -1,0 +1,1011 @@
+/* EMA editorial refinement — 2026 polish pass
+ * A restrained layer over the production storefront and custom studio.
+ * Keeps the existing information architecture while tightening hierarchy,
+ * legibility, touch rhythm and the live-preview workflow.
+ */
+
+:root {
+  --ema-ref-paper: #f4f1e9;
+  --ema-ref-paper-soft: #ece8df;
+  --ema-ref-ink: #111713;
+  --ema-ref-forest: #17352a;
+  --ema-ref-forest-deep: #0d271c;
+  --ema-ref-acid: #d8ff45;
+  --ema-ref-line: rgba(17, 23, 19, 0.14);
+}
+
+body.is-reference-home {
+  --ref-paper: var(--ema-ref-paper);
+  --ref-ink: var(--ema-ref-ink);
+  background:
+    radial-gradient(circle at 8% 4%, rgba(255, 255, 255, 0.62), transparent 24rem),
+    var(--ema-ref-paper);
+}
+
+body.is-reference-home .announcement-bar {
+  background: var(--ema-ref-forest-deep);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+}
+
+body.is-reference-home .site-header {
+  background: rgba(244, 241, 233, 0.92);
+  box-shadow: 0 1px 0 rgba(17, 23, 19, 0.04);
+}
+
+body.is-reference-home .primary-nav a::after {
+  right: auto;
+  left: 0;
+  width: 18px;
+  height: 1px;
+  background: var(--ema-ref-forest);
+  transform-origin: left;
+}
+
+body.is-reference-home .primary-nav a:hover::after,
+body.is-reference-home .primary-nav a:focus-visible::after {
+  width: 100%;
+}
+
+/* Homepage campaign opening ------------------------------------------------ */
+.home-maap .ref-hero {
+  background:
+    radial-gradient(circle at 16% 24%, rgba(80, 117, 91, 0.2), transparent 26rem),
+    var(--ema-ref-forest-deep);
+}
+
+.home-maap .ref-hero::after {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  inset: 20px;
+  border: 1px solid rgba(248, 245, 236, 0.13);
+  content: "";
+  pointer-events: none;
+}
+
+.home-maap .ref-hero-copy {
+  position: relative;
+  z-index: 3;
+}
+
+.home-maap .ref-hero h1 {
+  text-wrap: balance;
+}
+
+.home-maap .ref-hero h1 em {
+  color: rgba(239, 246, 228, 0.72);
+}
+
+.home-maap .ref-hero-lede,
+.home-maap .ref-hero-promise {
+  color: rgba(247, 244, 234, 0.7);
+}
+
+.home-maap .ref-hero-promise {
+  max-width: 460px;
+  padding-left: 18px;
+  border-left: 1px solid rgba(216, 255, 69, 0.46);
+}
+
+.home-maap .ref-hero-figure {
+  overflow: hidden;
+}
+
+.home-maap .ref-hero-figure img {
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  filter: saturate(0.84) contrast(1.06) brightness(0.78);
+  transition: filter 500ms ease, transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.home-maap .ref-hero:hover .ref-hero-figure img {
+  filter: saturate(0.94) contrast(1.04) brightness(0.84);
+  transform: scale(1.018);
+}
+
+.home-maap .ref-hero-campaign-caption {
+  right: 26px;
+  bottom: 24px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 25, 18, 0.48);
+  backdrop-filter: blur(10px);
+}
+
+.home-maap .ref-value-band {
+  position: relative;
+  z-index: 2;
+  margin-top: 0;
+  padding: 0 10px;
+  border-top: 1px solid var(--ema-ref-line);
+  border-bottom: 1px solid var(--ema-ref-line);
+  background: rgba(247, 245, 239, 0.78);
+  backdrop-filter: blur(12px);
+}
+
+.home-maap .ref-value-band article {
+  padding-top: 24px;
+  padding-bottom: 26px;
+}
+
+.home-maap .ref-value-band article > span {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(23, 53, 42, 0.28);
+  border-radius: 50%;
+  color: var(--ema-ref-forest);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.home-maap .ref-value-band h2 {
+  font-size: 14px;
+  letter-spacing: -0.015em;
+}
+
+.home-maap .ref-value-band p {
+  font-size: 11.5px;
+}
+
+/* Construction cards become a deliberate open-spec system ------------------ */
+.home-maap .ref-products {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(17, 23, 19, 0.035) 1px, transparent 1px),
+    linear-gradient(rgba(17, 23, 19, 0.035) 1px, transparent 1px),
+    #f8f6f0;
+  background-size: 80px 80px;
+}
+
+.home-maap .ref-products::before {
+  position: absolute;
+  z-index: -1;
+  top: -80px;
+  right: -50px;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(23, 53, 42, 0.1);
+  border-radius: 50%;
+  content: "";
+  box-shadow:
+    0 0 0 48px rgba(23, 53, 42, 0.025),
+    0 0 0 96px rgba(23, 53, 42, 0.018);
+}
+
+.home-maap .ref-products .ref-section-head--wide {
+  position: relative;
+}
+
+.home-maap .ref-products .ref-overline::before {
+  display: inline-block;
+  width: 26px;
+  height: 1px;
+  margin-right: 10px;
+  background: currentColor;
+  vertical-align: middle;
+  content: "";
+}
+
+.home-maap .ref-structure-card {
+  overflow: hidden;
+  border: 1px solid rgba(17, 23, 19, 0.13);
+  background: rgba(250, 249, 244, 0.9);
+  box-shadow: 0 12px 34px rgba(26, 35, 29, 0.035);
+  transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+}
+
+.home-maap .ref-structure-card:hover {
+  border-color: rgba(17, 23, 19, 0.28);
+  box-shadow: 0 22px 48px rgba(26, 35, 29, 0.1);
+  transform: translateY(-5px);
+}
+
+.home-maap .ref-structure-card .ref-product-media {
+  position: relative;
+  border-bottom: 1px solid rgba(17, 23, 19, 0.11);
+  background:
+    radial-gradient(circle at 50% 36%, #fff 0%, rgba(255, 255, 255, 0.78) 34%, transparent 69%),
+    linear-gradient(145deg, #eceae3, #f4f2ec);
+}
+
+.home-maap .ref-structure-card .ref-product-media::before {
+  position: absolute;
+  z-index: 2;
+  top: 13px;
+  right: 13px;
+  padding: 5px 7px;
+  border: 1px solid rgba(23, 53, 42, 0.25);
+  background: rgba(248, 246, 240, 0.82);
+  color: var(--ema-ref-forest);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1;
+  content: "OPEN SPEC";
+  backdrop-filter: blur(8px);
+}
+
+.home-maap .ref-structure-card .ref-product-index {
+  z-index: 2;
+  left: 13px;
+  top: 13px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid rgba(17, 23, 19, 0.18);
+  background: rgba(248, 246, 240, 0.76);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  backdrop-filter: blur(8px);
+}
+
+.home-maap .ref-structure-card .ref-product-media img {
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.home-maap .ref-structure-card:hover .ref-product-media img {
+  transform: translateY(-2px) scale(1.035);
+}
+
+.home-maap .ref-structure-card .ref-product-copy {
+  padding: 18px 16px 20px;
+}
+
+.home-maap .ref-structure-card .ref-product-copy h3 {
+  font-size: clamp(18px, 1.55vw, 24px);
+  line-height: 1.15;
+}
+
+.home-maap .ref-structure-card .ref-product-copy > p {
+  color: #52655a;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.home-maap .ref-structure-card .ref-product-copy > div {
+  padding-top: 15px;
+  border-top: 1px solid rgba(17, 23, 19, 0.09);
+}
+
+.home-maap .ref-structure-card .ref-product-copy > div span {
+  color: #5f665f;
+  font-size: 11px;
+}
+
+.home-maap .ref-structure-card .ref-product-copy > div strong {
+  color: var(--ema-ref-forest);
+}
+
+.home-maap .ref-products-foot {
+  border-top: 1px solid rgba(17, 23, 19, 0.12);
+}
+
+.home-maap .ref-products-foot a {
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 4px;
+}
+
+.home-maap .ref-process,
+.home-maap .ref-craft,
+.home-maap .ref-production-proof {
+  border-top: 1px solid rgba(17, 23, 19, 0.1);
+}
+
+.home-maap .ref-process-grid article {
+  transition: background-color 220ms ease;
+}
+
+.home-maap .ref-process-grid article:hover {
+  background: rgba(23, 53, 42, 0.045);
+}
+
+/* Studio: step navigation, tighter workspace and a readable live preview ----- */
+.ema-studio {
+  --ema-ink: var(--ema-ref-ink);
+  --ema-ink-2: #26352d;
+  --ema-paper: var(--ema-ref-paper);
+  --ema-paper-2: #e9e5dc;
+  --ema-line: rgba(17, 23, 19, 0.16);
+  --ema-acid: var(--ema-ref-acid);
+}
+
+.ema-studio::before {
+  background:
+    radial-gradient(circle at 7% 2%, rgba(255, 255, 255, 0.92), transparent 27rem),
+    linear-gradient(180deg, #f6f3eb 0%, #ede9e0 100%);
+}
+
+.ema-studio-hero {
+  gap: clamp(28px, 4vw, 58px);
+  padding-top: 46px;
+  padding-bottom: 30px;
+}
+
+.ema-studio-kicker {
+  margin-bottom: 13px;
+  color: #536159;
+}
+
+.ema-studio-kicker span {
+  min-width: 38px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--ema-ref-forest);
+  font-size: 9px;
+}
+
+.ema-studio-hero h1 {
+  max-width: 760px;
+  font-size: clamp(48px, 4.8vw, 82px);
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+}
+
+.ema-studio-hero h1 span:last-child {
+  margin-left: clamp(24px, 6.4vw, 112px);
+  color: rgba(17, 23, 19, 0.08);
+  -webkit-text-stroke-color: rgba(17, 23, 19, 0.8);
+  -webkit-text-stroke-width: 1.1px;
+}
+
+.ema-studio-hero-copy > p:last-child {
+  max-width: 630px;
+  margin-top: 22px;
+  color: #526057;
+  font-size: clamp(14px, 1.08vw, 17px);
+  line-height: 1.62;
+}
+
+.ema-studio-proof {
+  overflow: hidden;
+  border-color: rgba(17, 23, 19, 0.18);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 18px 44px rgba(35, 38, 33, 0.055);
+}
+
+.ema-studio-proof > div {
+  position: relative;
+  min-height: 86px;
+  overflow: hidden;
+}
+
+.ema-studio-proof > div::after {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 24px;
+  height: 1px;
+  background: var(--ema-ref-acid);
+  content: "";
+}
+
+.ema-studio-proof strong {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+
+.ema-studio-proof span {
+  color: #5c675f;
+  font-size: 9px;
+}
+
+.ema-studio-jumps {
+  position: sticky;
+  top: 76px;
+  z-index: 19;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0 0;
+  border: 1px solid var(--ema-line);
+  background: rgba(244, 241, 233, 0.94);
+  box-shadow: 0 10px 30px rgba(23, 31, 26, 0.055);
+  backdrop-filter: blur(16px);
+}
+
+.ema-studio-jumps button {
+  position: relative;
+  min-width: 0;
+  min-height: 52px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 9px 12px;
+  display: grid;
+  grid-template-columns: 24px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  border-left: 1px solid var(--ema-line);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.ema-studio-jumps button:first-child {
+  border-left: 0;
+}
+
+.ema-studio-jumps button:hover,
+.ema-studio-jumps button:focus-visible {
+  background: var(--ema-ref-forest);
+  color: var(--ema-ref-paper);
+}
+
+.ema-studio-jumps span {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 8px;
+  font-weight: 750;
+}
+
+.ema-studio-jumps b {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ema-studio-jumps i {
+  overflow: hidden;
+  color: #69736c;
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ema-studio-jumps button:hover i,
+.ema-studio-jumps button:focus-visible i {
+  color: rgba(244, 241, 233, 0.66);
+}
+
+.ema-studio-shell {
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.ema-studio-card {
+  border-color: rgba(17, 23, 19, 0.15);
+  background: rgba(251, 249, 243, 0.9);
+  box-shadow: 0 18px 52px rgba(35, 38, 33, 0.055);
+}
+
+#ema-studio-library,
+#ema-studio-workbench,
+#ema-studio-preview {
+  scroll-margin-top: 142px;
+}
+
+.ema-card-heading {
+  min-height: 58px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ema-card-heading > div:first-child > span {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid rgba(17, 23, 19, 0.2);
+  border-radius: 50%;
+  color: #4f5d54;
+  font-size: 8px;
+}
+
+.ema-card-heading h2 {
+  font-size: 14px;
+}
+
+.ema-upload-button {
+  min-height: 36px;
+  padding: 0 13px;
+  border-color: var(--ema-ref-forest);
+  background: var(--ema-ref-forest);
+  color: var(--ema-ref-paper);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.ema-upload-button:hover,
+.ema-upload-button:focus-visible {
+  background: var(--ema-ref-forest-deep);
+}
+
+.ema-upload-zone {
+  min-height: 138px;
+  border-color: rgba(17, 23, 19, 0.24);
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.85), transparent 70%),
+    rgba(255, 255, 255, 0.28);
+}
+
+.ema-upload-zone:hover,
+.ema-upload-zone.is-dragover {
+  border-color: var(--ema-ref-forest);
+  background: rgba(216, 255, 69, 0.38);
+}
+
+.ema-upload-zone strong {
+  font-size: 12px;
+}
+
+.ema-upload-zone small {
+  color: #5f6a62;
+  font-size: 10px;
+}
+
+.ema-asset-card {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.ema-asset-card.is-active {
+  box-shadow: inset 3px 0 0 var(--ema-ref-acid), 0 8px 22px rgba(26, 34, 28, 0.055);
+}
+
+.ema-field > span {
+  color: #556159;
+  font-size: 10px;
+}
+
+.ema-field select,
+.ema-field input,
+.ema-field textarea,
+.ema-ai-body textarea {
+  min-height: 44px;
+  border-color: rgba(17, 23, 19, 0.19);
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+}
+
+.ema-model-note {
+  border-left-color: var(--ema-ref-forest);
+  background: rgba(23, 53, 42, 0.045);
+}
+
+.ema-model-note strong {
+  color: #34463b;
+  font-size: 11px;
+}
+
+.ema-construction-code {
+  border-color: rgba(23, 53, 42, 0.3);
+  background: rgba(23, 53, 42, 0.04);
+  color: var(--ema-ref-forest);
+}
+
+.ema-size-chips button {
+  height: 37px;
+  font-size: 10px;
+}
+
+.ema-size-chips button:hover {
+  background: rgba(216, 255, 69, 0.45);
+}
+
+.ema-pattern-toolbar {
+  background: var(--ema-ref-forest-deep);
+}
+
+.ema-view-tabs button {
+  font-size: 11px;
+}
+
+.ema-drag-hint {
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 10px;
+}
+
+.ema-pattern-stage {
+  min-height: 580px;
+  background:
+    radial-gradient(circle at 50% 38%, #7c817b 0%, #676c67 48%, #5c615c 100%);
+}
+
+.ema-pattern-empty p {
+  font-size: 11px;
+}
+
+.ema-colour-head h3,
+.ema-placement-head h3 {
+  font-size: 12px;
+}
+
+.ema-colour-head > span,
+.ema-placement-head button {
+  font-size: 9px;
+}
+
+.ema-zone-tabs button {
+  font-size: 10px;
+}
+
+.ema-palette b {
+  font-size: 8px;
+}
+
+.ema-view-buttons button {
+  min-height: 32px;
+  font-size: 9px;
+}
+
+.ema-3d-stage {
+  height: 420px;
+  background:
+    radial-gradient(circle at 50% 33%, #fff 0%, #ebe9e2 40%, #d4d1c9 100%);
+}
+
+.ema-3d-stage::after {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 15%;
+  width: 58%;
+  height: 12%;
+  border: 1px solid rgba(23, 53, 42, 0.2);
+  border-radius: 50%;
+  content: "";
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.ema-live-badge {
+  min-height: 29px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--ema-ref-forest-deep);
+  font-size: 8px;
+}
+
+.ema-3d-tools {
+  border-color: rgba(17, 23, 19, 0.25);
+  background: rgba(248, 246, 240, 0.88);
+  box-shadow: 0 8px 24px rgba(20, 28, 23, 0.08);
+}
+
+.ema-3d-tools button:hover {
+  background: var(--ema-ref-forest);
+  color: var(--ema-ref-paper);
+}
+
+.ema-3d-hint {
+  font-size: 9px;
+}
+
+.ema-range > span,
+.ema-range output {
+  font-size: 9px;
+}
+
+.ema-details summary,
+.ema-ai summary {
+  min-height: 50px;
+  font-size: 11px;
+}
+
+.ema-ai summary small,
+.ema-ai-body > p {
+  font-size: 10px;
+}
+
+.ema-ai-body > button {
+  min-height: 42px;
+  font-size: 10px;
+}
+
+.ema-actions {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(216, 255, 69, 0.13), transparent 72%),
+    rgba(232, 230, 221, 0.52);
+}
+
+.ema-primary-action {
+  min-height: 60px;
+  background: var(--ema-ref-forest-deep);
+  font-size: 13px;
+  letter-spacing: 0.015em;
+}
+
+.ema-primary-action:hover {
+  background: var(--ema-ref-forest);
+}
+
+.ema-primary-action b {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ema-ref-acid);
+  color: var(--ema-ref-ink);
+  font-size: 15px;
+}
+
+.ema-quote-dialog {
+  border-top: 4px solid var(--ema-ref-acid);
+}
+
+.ema-quote-head span {
+  color: var(--ema-ref-forest);
+}
+
+/* Desktop keeps both reference panes in reach while the centre canvas scrolls. */
+@media (min-width: 1241px) {
+  .ema-studio-shell {
+    grid-template-columns: 252px minmax(500px, 1fr) 372px;
+  }
+
+  .ema-library {
+    position: sticky;
+    top: 140px;
+  }
+
+  .ema-preview-column {
+    position: sticky;
+    top: 140px;
+    max-height: calc(100svh - 156px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(23, 53, 42, 0.28) transparent;
+  }
+
+  .ema-preview-column::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .ema-preview-column::-webkit-scrollbar-thumb {
+    background: rgba(23, 53, 42, 0.26);
+  }
+}
+
+@media (max-width: 1240px) {
+  .ema-studio-jumps {
+    top: 72px;
+  }
+
+  #ema-studio-library,
+  #ema-studio-workbench,
+  #ema-studio-preview {
+    scroll-margin-top: 132px;
+  }
+}
+
+@media (max-width: 920px) {
+  .ema-studio-hero {
+    gap: 20px;
+    padding-top: 30px;
+    padding-bottom: 22px;
+  }
+
+  .ema-studio-hero h1 {
+    font-size: clamp(45px, 9.1vw, 70px);
+  }
+
+  .ema-studio-hero h1 span:last-child {
+    margin-left: 5vw;
+  }
+
+  .ema-studio-jumps {
+    position: relative;
+    top: auto;
+    margin-top: 10px;
+  }
+
+  .ema-studio-shell {
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  #ema-studio-library,
+  #ema-studio-workbench,
+  #ema-studio-preview {
+    scroll-margin-top: 122px;
+  }
+
+  .ema-pattern-stage {
+    min-height: min(65vh, 540px);
+  }
+}
+
+@media (max-width: 620px) {
+  body.is-reference-home .announcement-bar {
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .home-maap .ref-hero::after {
+    inset: 10px;
+  }
+
+  .home-maap .ref-hero-promise {
+    max-width: 270px;
+    padding-left: 12px;
+  }
+
+  .home-maap .ref-hero-campaign-caption {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .home-maap .ref-value-band {
+    width: calc(100% - 28px);
+    padding: 0;
+    margin-top: 0;
+  }
+
+  .home-maap .ref-products {
+    background-size: 56px 56px;
+  }
+
+  .home-maap .ref-structure-card {
+    box-shadow: 0 12px 30px rgba(26, 35, 29, 0.07);
+  }
+
+  .home-maap .ref-structure-card .ref-product-media::before {
+    top: 10px;
+    right: 10px;
+  }
+
+  .home-maap .ref-structure-card .ref-product-index {
+    top: 10px;
+    left: 10px;
+  }
+
+  .ema-studio {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .ema-studio-hero {
+    padding: 24px 4px 18px;
+  }
+
+  .ema-studio-kicker {
+    font-size: 9px;
+  }
+
+  .ema-studio-hero h1 {
+    font-size: clamp(39px, 12.8vw, 56px);
+    line-height: 0.95;
+  }
+
+  .ema-studio-hero h1 span:last-child {
+    margin-left: 0;
+  }
+
+  .ema-studio-hero-copy > p:last-child {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.58;
+  }
+
+  .ema-studio-proof > div {
+    min-height: 66px;
+    padding: 10px 7px;
+  }
+
+  .ema-studio-proof > div::after {
+    right: 8px;
+    bottom: 8px;
+    width: 16px;
+  }
+
+  .ema-studio-proof strong {
+    font-size: 13px;
+  }
+
+  .ema-studio-proof span {
+    font-size: 8px;
+  }
+
+  .ema-studio-jumps {
+    position: sticky;
+    top: 57px;
+    z-index: 18;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 10px 0 0;
+    box-shadow: 0 8px 24px rgba(20, 28, 23, 0.1);
+  }
+
+  .ema-studio-jumps button {
+    min-height: 48px;
+    padding: 7px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .ema-studio-jumps span {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    font-size: 7px;
+  }
+
+  .ema-studio-jumps b {
+    font-size: 9px;
+  }
+
+  .ema-studio-jumps i {
+    display: none;
+  }
+
+  .ema-studio-card {
+    box-shadow: 0 10px 30px rgba(35, 38, 33, 0.055);
+  }
+
+  .ema-card-heading {
+    padding: 11px 12px;
+  }
+
+  .ema-upload-zone {
+    min-height: 102px;
+  }
+
+  .ema-pattern-stage {
+    min-height: min(62vh, 460px);
+  }
+
+  .ema-3d-stage {
+    height: min(55vh, 430px) !important;
+    min-height: 360px !important;
+  }
+
+  .ema-placement-head h3,
+  .ema-colour-head h3 {
+    font-size: 12px;
+  }
+
+  .ema-details summary,
+  .ema-ai summary {
+    min-height: 48px;
+    font-size: 11px;
+  }
+
+  .ema-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    box-shadow: 0 -10px 26px rgba(20, 28, 23, 0.08);
+  }
+
+  .ema-quote-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100svh - 20px);
+  }
+}
+
+@media (hover: none) {
+  .home-maap .ref-structure-card:hover {
+    transform: none;
+  }
+
+  .home-maap .ref-structure-card:hover .ref-product-media img {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-maap .ref-hero-figure img,
+  .home-maap .ref-structure-card,
+  .home-maap .ref-structure-card .ref-product-media img {
+    transition: none !important;
+  }
+}

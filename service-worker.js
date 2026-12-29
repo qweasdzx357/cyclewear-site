@@ -1,4 +1,4 @@
-const CACHE_NAME = "ema-shell-v20261336";
+const CACHE_NAME = "ema-shell-v20261337";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   "./assets/css/final-polish.css",
   "./assets/css/atelier-editorial.css",
   "./assets/css/ema-studio-v2.css",
+  "./assets/css/ema-refinement.css",
   "./assets/js/data.js",
   "./assets/js/i18n.js",
   "./assets/js/legal.js",
