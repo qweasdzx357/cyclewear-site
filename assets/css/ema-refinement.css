@@ -572,6 +572,130 @@ body.is-reference-home .primary-nav a:focus-visible::after {
   font-size: 12px;
 }
 
+.ema-model-row--presets {
+  display: block;
+  padding: 14px 16px 13px;
+}
+
+.ema-model-preset-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.ema-model-preset-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ema-model-preset-title > span {
+  color: var(--ema-ref-forest);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ema-model-preset-title > small {
+  color: #657067;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.ema-model-row--presets .ema-model-field {
+  width: min(240px, 38%);
+  flex: 0 0 auto;
+}
+
+.ema-model-row--presets .ema-model-field > span {
+  margin-bottom: 1px;
+}
+
+.ema-model-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.ema-preset-card {
+  min-width: 0;
+  min-height: 72px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(17, 23, 19, 0.16);
+  background: rgba(255, 255, 255, 0.54);
+  color: var(--ema-ref-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ema-preset-card:hover,
+.ema-preset-card:focus-visible {
+  border-color: rgba(23, 53, 42, 0.58);
+  background: #fff;
+}
+
+.ema-preset-card.is-active {
+  border-color: var(--ema-ref-forest);
+  background:
+    linear-gradient(180deg, rgba(216, 255, 69, 0.17), transparent 78%),
+    #fff;
+  box-shadow: inset 0 -3px 0 var(--ema-ref-acid);
+}
+
+.ema-preset-thumb {
+  width: 40px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #efede6;
+}
+
+.ema-preset-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ema-preset-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ema-preset-copy strong {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 760;
+  line-height: 1.28;
+  text-overflow: ellipsis;
+}
+
+.ema-preset-copy small {
+  color: #6f7971;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+
+.ema-model-row--presets .ema-model-note {
+  min-height: 48px;
+  margin-top: 9px;
+  border-left-color: var(--ema-ref-forest);
+  background: rgba(23, 53, 42, 0.045);
+}
+
 .ema-model-note {
   border-left-color: var(--ema-ref-forest);
   background: rgba(23, 53, 42, 0.045);
@@ -957,6 +1081,43 @@ body.is-reference-home .primary-nav a:focus-visible::after {
 
   .ema-upload-zone {
     min-height: 102px;
+  }
+
+  .ema-model-row--presets {
+    padding: 12px;
+  }
+
+  .ema-model-preset-head {
+    display: block;
+  }
+
+  .ema-model-row--presets .ema-model-field {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .ema-model-presets {
+    display: flex;
+    gap: 7px;
+    padding: 1px 0 5px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .ema-model-presets::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ema-preset-card {
+    flex: 0 0 142px;
+    min-height: 68px;
+    scroll-snap-align: start;
+  }
+
+  .ema-preset-copy strong {
+    font-size: 10px;
   }
 
   .ema-pattern-stage {

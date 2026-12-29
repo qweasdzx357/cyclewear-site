@@ -9,6 +9,7 @@
       id: "M26005",
       sleeve: "short",
       name: { en: "Short sleeve base", zh: "短袖基础结构", de: "Kurzarm-Basis" },
+      preset: { en: "Short sleeve", zh: "短袖", de: "Kurzarm" },
       note: {
         en: "Milk-silk body · mesh sleeves and side panels",
         zh: "牛奶丝主身 · 泡泡网袖与侧片",
@@ -20,6 +21,7 @@
       id: "M26007",
       sleeve: "long",
       name: { en: "Long sleeve base", zh: "长袖基础结构", de: "Langarm-Basis" },
+      preset: { en: "Long sleeve", zh: "长袖", de: "Langarm" },
       note: {
         en: "Milk-silk body and sleeves · mesh side panels",
         zh: "牛奶丝主身与袖子 · 泡泡网侧片",
@@ -31,6 +33,7 @@
       id: "M52002",
       sleeve: "long",
       name: { en: "Long sleeve mesh", zh: "长袖网眼结构", de: "Langarm-Mesh" },
+      preset: { en: "Mesh", zh: "网眼", de: "Mesh" },
       note: {
         en: "Milk-silk body · mesh sleeves and side panels",
         zh: "牛奶丝主身 · 泡泡网袖与侧片",
@@ -42,6 +45,7 @@
       id: "M26008",
       sleeve: "long",
       name: { en: "Thermal long sleeve", zh: "长袖暖绒结构", de: "Thermo-Langarm" },
+      preset: { en: "Thermal", zh: "暖绒", de: "Thermo" },
       note: {
         en: "Milk-silk shell · brushed thermal lining",
         zh: "牛奶丝外层 · 暖绒内里",
@@ -53,6 +57,7 @@
       id: "M26009",
       sleeve: "long",
       name: { en: "Seamless side long sleeve", zh: "长袖一体侧片结构", de: "Langarm mit durchgehendem Seitenteil" },
+      preset: { en: "Seamless side", zh: "一体侧片", de: "Durchgehend" },
       note: {
         en: "Milk-silk body and sleeves · integrated side panels",
         zh: "牛奶丝主身与袖子 · 侧片与主身一体",
@@ -94,6 +99,8 @@
       emptyLibrary: "Your uploaded artwork will appear here.",
       workbench: "Pattern editor",
       structure: "Construction base",
+      presets: "Base patterns / 05",
+      presetHint: "Choose a base, then customise colour and artwork.",
       size: "Size",
       front: "Front",
       back: "Back",
@@ -161,7 +168,7 @@
       aiOffline: "Local preview mode · live AI model not configured",
       aiWorking: "Generating colour directions…",
       aiApply: "Apply colours",
-      modelNote: "Construction reference",
+      modelNote: "Base fabric & construction",
       canvasAria: "Interactive 3D custom cycling jersey. Drag to rotate.",
     },
     zh: {
@@ -177,6 +184,8 @@
       emptyLibrary: "上传的 Logo 和设计图会显示在这里。",
       workbench: "裁片编辑器",
       structure: "服装结构",
+      presets: "基础版型预设 / 05",
+      presetHint: "先选基础结构，再调整配色与图稿。",
       size: "尺码",
       front: "正面",
       back: "背面",
@@ -244,7 +253,7 @@
       aiOffline: "本地预览模式 · 尚未配置真实 AI 模型",
       aiWorking: "正在生成配色方向…",
       aiApply: "应用配色",
-      modelNote: "结构参考",
+      modelNote: "基础面料与结构",
       canvasAria: "可交互的 3D 定制骑行服，拖动可旋转。",
     },
     de: {
@@ -260,6 +269,8 @@
       emptyLibrary: "Hochgeladene Artworks erscheinen hier.",
       workbench: "Schnitt-Editor",
       structure: "Konstruktionsbasis",
+      presets: "Basis-Schnitte / 05",
+      presetHint: "Basis wählen, dann Farbe und Artwork anpassen.",
       size: "Größe",
       front: "Vorne",
       back: "Hinten",
@@ -327,7 +338,7 @@
       aiOffline: "Lokaler Vorschaumodus · kein live KI-Modell konfiguriert",
       aiWorking: "Farbrichtungen werden erzeugt…",
       aiApply: "Farben anwenden",
-      modelNote: "Konstruktionsreferenz",
+      modelNote: "Basisstoff & Konstruktion",
       canvasAria: "Interaktives 3D-Trikot. Zum Drehen ziehen.",
     },
   };
@@ -464,6 +475,17 @@
     ).join("");
   }
 
+  function modelPresetButtons() {
+    return MODELS.map((model, index) => {
+      const image = model.sleeve === "short" ? "assets/images/ema/m26005-front.webp" : "assets/images/ema/m26007-front.webp";
+      return `
+        <button type="button" class="ema-preset-card${model.id === state.modelId ? " is-active" : ""}" data-model-preset="${model.id}" aria-pressed="${model.id === state.modelId}">
+          <span class="ema-preset-thumb"><img src="${image}" alt="" loading="lazy" decoding="async" /></span>
+          <span class="ema-preset-copy"><strong>${esc(localized(model.preset))}</strong><small>0${index + 1} / ${model.id}</small></span>
+        </button>`;
+    }).join("");
+  }
+
   function sizeButtons() {
     return SIZES.map(
       (size) =>
@@ -576,11 +598,15 @@
               <span class="ema-construction-code">${esc(currentModel().id)}</span>
             </div>
 
-            <div class="ema-model-row">
-              <label class="ema-field ema-model-field">
-                <span>${esc(tr("structure"))}</span>
-                <select id="ema-model-select">${modelOptions()}</select>
-              </label>
+            <div class="ema-model-row ema-model-row--presets">
+              <div class="ema-model-preset-head">
+                <div class="ema-model-preset-title"><span>${esc(tr("presets"))}</span><small>${esc(tr("presetHint"))}</small></div>
+                <label class="ema-field ema-model-field">
+                  <span>${esc(tr("structure"))}</span>
+                  <select id="ema-model-select">${modelOptions()}</select>
+                </label>
+              </div>
+              <div class="ema-model-presets" role="group" aria-label="${esc(tr("structure"))}">${modelPresetButtons()}</div>
               <div class="ema-model-note">
                 <span>${esc(tr("modelNote"))}</span>
                 <strong>${esc(localized(currentModel().note))}</strong>
@@ -845,6 +871,13 @@
     });
     const remove = rootEl.querySelector("#ema-remove-artwork");
     if (remove) remove.disabled = !state.design.logo;
+    const modelSelect = rootEl.querySelector("#ema-model-select");
+    if (modelSelect && modelSelect.value !== state.modelId) modelSelect.value = state.modelId;
+    rootEl.querySelectorAll("[data-model-preset]").forEach((button) => {
+      const active = button.dataset.modelPreset === state.modelId;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     rootEl.querySelectorAll("[data-size]").forEach((button) => {
       const active = button.dataset.size === state.size;
       button.classList.toggle("is-active", active);
@@ -1422,6 +1455,9 @@
     uploadZone?.addEventListener("drop", (event) => uploadFile(event.dataTransfer?.files?.[0]));
 
     rootEl.querySelector("#ema-model-select")?.addEventListener("change", (event) => updateModel(event.target.value));
+    rootEl.querySelectorAll("[data-model-preset]").forEach((button) => {
+      button.addEventListener("click", () => updateModel(button.dataset.modelPreset));
+    });
     rootEl.querySelector("#ema-colour-picker")?.addEventListener("input", (event) => setColor(event.target.value));
     rootEl.querySelector("#ema-logo-view")?.addEventListener("change", (event) => {
       state.design.logoView = event.target.value;
