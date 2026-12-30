@@ -8,12 +8,12 @@
     {
       id: "M26005",
       sleeve: "short",
-      name: { en: "Short sleeve base", zh: "短袖基础结构", de: "Kurzarm-Basis" },
+      name: { en: "Puff-sleeve base", zh: "泡泡袖基础结构", de: "Puffärmel-Basis" },
       preset: { en: "Short sleeve", zh: "短袖", de: "Kurzarm" },
       note: {
-        en: "Milk-silk body · mesh sleeves and side panels",
-        zh: "牛奶丝主身 · 泡泡网袖与侧片",
-        de: "Milk-Silk-Körper · Mesh-Ärmel und Seitenteile",
+        en: "Milk-silk body · puff sleeves and side-waist bubble mesh",
+        zh: "牛奶丝主身 · 泡泡袖与侧腰泡泡网布",
+        de: "Milk-Silk-Körper · Puffärmel und seitliches Bubble-Mesh",
       },
       fabric: "aero_mesh",
     },

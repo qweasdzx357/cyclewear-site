@@ -253,15 +253,35 @@
     ];
   }
 
+  function cubic(a, b, c, d, t) {
+    const inv = 1 - t;
+    return [
+      inv * inv * inv * a[0] + 3 * inv * inv * t * b[0] + 3 * inv * t * t * c[0] + t * t * t * d[0],
+      inv * inv * inv * a[1] + 3 * inv * inv * t * b[1] + 3 * inv * t * t * c[1] + t * t * t * d[1],
+      inv * inv * inv * a[2] + 3 * inv * inv * t * b[2] + 3 * inv * t * t * c[2] + t * t * t * d[2],
+    ];
+  }
+
+  function cubicDerivative(a, b, c, d, t) {
+    const inv = 1 - t;
+    return [
+      3 * inv * inv * (b[0] - a[0]) + 6 * inv * t * (c[0] - b[0]) + 3 * t * t * (d[0] - c[0]),
+      3 * inv * inv * (b[1] - a[1]) + 6 * inv * t * (c[1] - b[1]) + 3 * t * t * (d[1] - c[1]),
+      3 * inv * inv * (b[2] - a[2]) + 6 * inv * t * (c[2] - b[2]) + 3 * t * t * (d[2] - c[2]),
+    ];
+  }
+
   function sleeveFrame(side, t) {
-    // A race-cut sleeve leaves the shoulder on a diagonal and wraps forward
-    // around the upper arm. The previous outwardly bowed curve made short
-    // puff sleeves; this quieter centre line reads as cut-and-sewn knit.
-    const p0 = [side * 0.370, 0.720, -0.008];
-    const p1 = [side * 0.585, 0.495, -0.018];
-    const p2 = [side * 0.690, 0.100, -0.030];
-    const center = quadratic(p0, p1, p2, t);
-    const tangent = normalizeVector(quadraticDerivative(p0, p1, p2, t));
+    // The client's short-sleeve construction has a rounded, voluminous cap
+    // that holds its shape over the upper arm before dropping to a clean cuff.
+    // Use a cubic arm path instead of a straight diagonal so the puff remains
+    // visible from the front and three-quarter views.
+    const p0 = [side * 0.355, 0.735, -0.006];
+    const p1 = [side * 0.590, 0.650, -0.016];
+    const p2 = [side * 0.758, 0.355, -0.027];
+    const p3 = [side * 0.735, 0.070, -0.034];
+    const center = cubic(p0, p1, p2, p3, t);
+    const tangent = normalizeVector(cubicDerivative(p0, p1, p2, p3, t));
     const across = normalizeVector([side * -tangent[1], side * tangent[0], 0]);
     const depth = normalizeVector([
       tangent[1] * across[2] - tangent[2] * across[1],
@@ -272,16 +292,19 @@
   }
 
   function sleeveRadius(t) {
+    // A soft balloon through the upper arm, tightening into the bonded cuff.
+    // The start stays inside the torso so the cap joins without a visible rim.
     return profile(t, [
       [-0.14, 0.102],
       [-0.04, 0.128],
-      [0.04, 0.140],
-      [0.16, 0.137],
-      [0.34, 0.128],
-      [0.54, 0.122],
-      [0.72, 0.115],
-      [0.88, 0.109],
-      [1, 0.105],
+      [0.03, 0.150],
+      [0.12, 0.159],
+      [0.24, 0.157],
+      [0.40, 0.148],
+      [0.58, 0.137],
+      [0.74, 0.124],
+      [0.88, 0.114],
+      [1, 0.106],
     ]);
   }
 
@@ -298,16 +321,23 @@
       (Math.sin(t * 24 + cosU * 2.1 + sinU * 1.2) * 0.0019 +
         Math.sin(t * 37 - cosU * 3.0) * 0.0007) *
       foldFade;
+    // Slight radial gathers preserve the sewn puff-sleeve volume rather than
+    // reading as a smooth plastic tube.
+    const capGather = Math.exp(-Math.pow((t - 0.22) / 0.17, 2));
+    const cuffGather = Math.exp(-Math.pow((t - 0.91) / 0.065, 2));
+    const gathering =
+      Math.sin(angle * 7 + t * 3.2) * capGather * 0.0024 +
+      Math.sin(angle * 9 - t * 2.4) * cuffGather * 0.00135;
     const point = [
       frame.center[0] +
-        frame.across[0] * (radiusW + compression) * cosU +
-        frame.depth[0] * (radiusD + compression) * sinU,
+        frame.across[0] * (radiusW + compression + gathering) * cosU +
+        frame.depth[0] * (radiusD + compression + gathering) * sinU,
       frame.center[1] +
-        frame.across[1] * (radiusW + compression) * cosU +
-        frame.depth[1] * (radiusD + compression) * sinU,
+        frame.across[1] * (radiusW + compression + gathering) * cosU +
+        frame.depth[1] * (radiusD + compression + gathering) * sinU,
       frame.center[2] +
-        frame.across[2] * (radiusW + compression) * cosU +
-        frame.depth[2] * (radiusD + compression) * sinU,
+        frame.across[2] * (radiusW + compression + gathering) * cosU +
+        frame.depth[2] * (radiusD + compression + gathering) * sinU,
     ];
     return {
       position: point,
@@ -827,20 +857,25 @@
 
   function buildSidePanelGeometry(side) {
     return buildGridGeometry(
-      64,
-      28,
+      72,
+      36,
       (v, u) => {
-        const t = mix(0.318, 0.948, v);
-        const phi = side * (Math.PI * 0.5 + mix(-0.235, 0.235, u));
+        const t = mix(0.285, 0.962, v);
+        const phi = side * (Math.PI * 0.5 + mix(-0.252, 0.252, u));
         const surface = torsoSurface(t, phi);
-        const lift = 0.0018;
+        const edge = Math.sin(Math.PI * u);
+        const waistBulge = Math.exp(-Math.pow((v - 0.58) / 0.29, 2)) * edge;
+        const bubbleA = Math.pow(0.5 + 0.5 * Math.cos((u * 11 + v * 5.5) * TAU), 1.7);
+        const bubbleB = Math.pow(0.5 + 0.5 * Math.cos((v * 29 - u * 4.2) * TAU), 1.45);
+        const bubbleMesh = bubbleA * bubbleB * edge * 0.0034;
+        const lift = 0.0024 + waistBulge * 0.0048 + bubbleMesh;
         return [
           surface.position[0] + surface.outward[0] * lift,
           surface.position[1],
           surface.position[2] + surface.outward[2] * lift,
         ];
       },
-      (v, u) => [u, 1 - v],
+      (v, u) => [u * 1.2, 1 - v],
     );
   }
 
