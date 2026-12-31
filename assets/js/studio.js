@@ -68,6 +68,21 @@
   ];
 
   const SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
+  // Reference garment measurements shown with the live 3D model. These are
+  // intentionally marked as provisional until the factory confirms its final
+  // pre-production size chart.
+  const SIZE_SPECS = {
+    XS: { chest: 88, bodyLength: 50, shortSleeve: 22, longSleeve: 72 },
+    S: { chest: 92, bodyLength: 52, shortSleeve: 23, longSleeve: 74 },
+    M: { chest: 96, bodyLength: 54, shortSleeve: 24, longSleeve: 76 },
+    L: { chest: 100, bodyLength: 56, shortSleeve: 25, longSleeve: 77 },
+    XL: { chest: 104, bodyLength: 58, shortSleeve: 26, longSleeve: 78 },
+    "2XL": { chest: 110, bodyLength: 60, shortSleeve: 27, longSleeve: 80 },
+    "3XL": { chest: 116, bodyLength: 62, shortSleeve: 28, longSleeve: 81 },
+    "4XL": { chest: 122, bodyLength: 64, shortSleeve: 29, longSleeve: 83 },
+    "5XL": { chest: 128, bodyLength: 66, shortSleeve: 30, longSleeve: 84 },
+    "6XL": { chest: 134, bodyLength: 68, shortSleeve: 31, longSleeve: 86 },
+  };
   const ZONES = ["base", "panel", "sleeve", "collar", "accent"];
   const SWATCHES = {
     base: ["#ffffff", "#f4f2eb", "#d9d7cf", "#bab8b1", "#111713", "#26332b", "#1b2a4b", "#6d1723", "#cdd8c4", "#d6b45d"],
@@ -88,8 +103,9 @@
   const COPY = {
     en: {
       kicker: "CUSTOM SYSTEM / 01",
-      titleA: "Start from a blank.",
-      titleB: "Build your kit.",
+      titlePrefix: "Customize your",
+      shortTitle: "short sleeve.",
+      longTitle: "long sleeve.",
       intro: "No preset products. Choose a construction base, add your artwork, place it on the flat pattern and check the result in 3D.",
       library: "Asset library",
       upload: "Upload artwork",
@@ -102,6 +118,11 @@
       presets: "Base patterns / 05",
       presetHint: "Choose a base, then customise colour and artwork.",
       size: "Size",
+      sizeSpec: "Reference garment fit",
+      sizeSpecNote: "Final measurements confirmed with the factory pre-production sample",
+      chest: "Chest",
+      bodyLength: "Body length",
+      sleeveLength: "Sleeve length",
       front: "Front",
       back: "Back",
       dragHint: "Drag artwork directly on the pattern",
@@ -173,8 +194,9 @@
     },
     zh: {
       kicker: "定制系统 / 01",
-      titleA: "从空白开始，",
-      titleB: "定制你的骑行服。",
+      titlePrefix: "定制您的",
+      shortTitle: "短袖。",
+      longTitle: "长袖。",
       intro: "不选现成款换颜色。先定服装结构，再上传品牌素材，在平面裁片上定位，并同步检查 3D 上身效果。",
       library: "我的素材",
       upload: "上传素材",
@@ -187,6 +209,11 @@
       presets: "基础版型预设 / 05",
       presetHint: "先选基础结构，再调整配色与图稿。",
       size: "尺码",
+      sizeSpec: "参考成衣尺寸",
+      sizeSpecNote: "最终尺寸以工厂产前样确认",
+      chest: "胸围",
+      bodyLength: "衣长",
+      sleeveLength: "袖长",
       front: "正面",
       back: "背面",
       dragHint: "直接在裁片上拖动素材",
@@ -258,8 +285,9 @@
     },
     de: {
       kicker: "CUSTOM SYSTEM / 01",
-      titleA: "Starte mit einem leeren Blatt.",
-      titleB: "Gestalte dein Trikot.",
+      titlePrefix: "Gestalte dein",
+      shortTitle: "Kurzarmtrikot.",
+      longTitle: "Langarmtrikot.",
       intro: "Keine festen Produkte: Konstruktion wählen, Artwork hinzufügen, auf dem Schnitt platzieren und in 3D prüfen.",
       library: "Medienbibliothek",
       upload: "Artwork hochladen",
@@ -272,6 +300,11 @@
       presets: "Basis-Schnitte / 05",
       presetHint: "Basis wählen, dann Farbe und Artwork anpassen.",
       size: "Größe",
+      sizeSpec: "Referenz-Konfektionsmaße",
+      sizeSpecNote: "Finale Maße werden mit dem Produktionsmuster bestätigt",
+      chest: "Brustumfang",
+      bodyLength: "Rumpflänge",
+      sleeveLength: "Ärmellänge",
       front: "Vorne",
       back: "Hinten",
       dragHint: "Artwork direkt auf dem Schnitt verschieben",
@@ -426,6 +459,41 @@
     return MODELS.find((entry) => entry.id === state.modelId) || MODELS[0];
   }
 
+  function studioTitleParts() {
+    const long = currentModel().sleeve === "long";
+    return {
+      prefix: tr("titlePrefix"),
+      sleeve: tr(long ? "longTitle" : "shortTitle"),
+    };
+  }
+
+  function currentMeasurements(size = state.size, model = currentModel()) {
+    const spec = SIZE_SPECS[size] || SIZE_SPECS.M;
+    return {
+      size: SIZE_SPECS[size] ? size : "M",
+      chest: spec.chest,
+      bodyLength: spec.bodyLength,
+      sleeveLength: model.sleeve === "long" ? spec.longSleeve : spec.shortSleeve,
+      sleeveType: model.sleeve,
+    };
+  }
+
+  function sizeSpecMarkup() {
+    const measurements = currentMeasurements();
+    return `
+      <div class="ema-size-spec" id="ema-size-spec" aria-live="polite">
+        <div class="ema-size-spec-head">
+          <span><b id="ema-size-spec-size">${esc(measurements.size)}</b>${esc(tr("sizeSpec"))}</span>
+          <small>${esc(tr("sizeSpecNote"))}</small>
+        </div>
+        <dl>
+          <div><dt>${esc(tr("chest"))}</dt><dd data-size-spec="chest">${measurements.chest} cm</dd></div>
+          <div><dt>${esc(tr("bodyLength"))}</dt><dd data-size-spec="bodyLength">${measurements.bodyLength} cm</dd></div>
+          <div><dt>${esc(tr("sleeveLength"))}</dt><dd data-size-spec="sleeveLength">${measurements.sleeveLength} cm</dd></div>
+        </dl>
+      </div>`;
+  }
+
   function applyDraft(draft) {
     if (!draft || typeof draft !== "object") return;
     const design = draft.design && typeof draft.design === "object" ? draft.design : draft;
@@ -547,12 +615,13 @@
   }
 
   function studioMarkup() {
+    const heroTitle = studioTitleParts();
     return `
       <section class="ema-studio page-shell">
         <header class="ema-studio-hero">
           <div class="ema-studio-hero-copy">
             <p class="ema-studio-kicker"><span>EMA</span>${esc(tr("kicker").replace("EMA CUSTOM SYSTEM", ""))}</p>
-            <h1><span>${esc(tr("titleA"))}</span>${esc(tr("titleB"))}</h1>
+            <h1><span id="ema-studio-title-prefix">${esc(heroTitle.prefix)}</span><span id="ema-studio-title-sleeve">${esc(heroTitle.sleeve)}</span></h1>
             <p>${esc(tr("intro"))}</p>
           </div>
           <div class="ema-studio-proof">
@@ -617,6 +686,7 @@
               <span>${esc(tr("size"))}</span>
               <div class="ema-size-chips">${sizeButtons()}</div>
             </div>
+            ${sizeSpecMarkup()}
 
             <div class="ema-pattern-toolbar">
               <div class="ema-view-tabs" role="group" aria-label="View">
@@ -890,10 +960,22 @@
       const active = Math.abs(Number(button.dataset.viewPreset) - normalizedRotation()) < 24;
       button.classList.toggle("is-active", active);
     });
+    const titleParts = studioTitleParts();
+    const titlePrefix = rootEl.querySelector("#ema-studio-title-prefix");
+    if (titlePrefix) titlePrefix.textContent = titleParts.prefix;
+    const titleSleeve = rootEl.querySelector("#ema-studio-title-sleeve");
+    if (titleSleeve) titleSleeve.textContent = titleParts.sleeve;
     const code = rootEl.querySelector(".ema-construction-code");
     if (code) code.textContent = currentModel().id;
     const note = rootEl.querySelector(".ema-model-note strong");
     if (note) note.textContent = localized(currentModel().note);
+    const measurements = currentMeasurements();
+    const specSize = rootEl.querySelector("#ema-size-spec-size");
+    if (specSize) specSize.textContent = measurements.size;
+    rootEl.querySelectorAll("[data-size-spec]").forEach((item) => {
+      const key = item.dataset.sizeSpec;
+      if (key in measurements) item.textContent = `${measurements[key]} cm`;
+    });
     const patternLabel = rootEl.querySelector(".ema-pattern-caption span:first-child");
     if (patternLabel) patternLabel.textContent = `FLAT PATTERN / ${currentModel().id}`;
     const detailLabel = rootEl.querySelector(".ema-pattern-caption span:last-child");
@@ -1251,10 +1333,12 @@
     const dialog = rootEl.querySelector("#ema-quote-dialog");
     const summary = rootEl.querySelector("#ema-quote-summary");
     const model = currentModel();
+    const measurements = currentMeasurements();
     if (summary) {
       summary.innerHTML = `
         <div><span>${esc(tr("structure"))}</span><strong>${esc(localized(model.name))} · ${model.id}</strong></div>
         <div><span>${esc(tr("size"))}</span><strong>${esc(state.size)}</strong></div>
+        <div><span>${esc(tr("sizeSpec"))}</span><strong>${esc(`${measurements.chest} cm / ${measurements.bodyLength} cm / ${measurements.sleeveLength} cm`)}</strong></div>
         <div><span>${esc(tr("colors"))}</span><strong><i style="--chip:${state.design.base}"></i><i style="--chip:${state.design.sleeve}"></i><i style="--chip:${state.design.accent}"></i></strong></div>
         <div><span>${esc(tr("library"))}</span><strong>${state.design.logo ? "1 artwork" : "—"}</strong></div>`;
     }
@@ -1294,6 +1378,7 @@
       designId: saved.id,
       modelId: currentModel().id,
       size: state.size,
+      measurements: currentMeasurements(),
       quantity: Number(fd.get("quantity")) || 1,
       colors: {
         base: state.design.base,
@@ -1672,11 +1757,16 @@
     const front = flatSvg(design, "front", { interactive: false });
     const back = flatSvg(design, "back", { interactive: false });
     const model = meta.model || currentModel();
+    const measurementSize = meta.size || state.size;
+    const measurements = currentMeasurements(measurementSize, model);
     const rows = [
       ["Model / construction", `${model.id} · ${localized(model.name)}`],
       ["Sleeve", model.sleeve === "long" ? "Long sleeve" : "Short sleeve"],
       ["Fabric", model.fabric],
-      ["Size", meta.size || state.size],
+      ["Size", measurementSize],
+      ["Chest (reference)", `${measurements.chest} cm`],
+      ["Body length (reference)", `${measurements.bodyLength} cm`],
+      ["Sleeve length (reference)", `${measurements.sleeveLength} cm`],
       ["Body", design.base],
       ["Front panel", design.panel],
       ["Sleeves", design.sleeve],
@@ -1713,6 +1803,7 @@
       design: JSON.parse(JSON.stringify(state.design)),
       designId: state.savedId || "",
       size: state.size,
+      measurements: currentMeasurements(),
       view: state.view,
       rotationY: state.rotationY,
       rotationX: state.rotationX,

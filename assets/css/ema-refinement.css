@@ -721,6 +721,89 @@ body.is-reference-home .primary-nav a:focus-visible::after {
   background: rgba(216, 255, 69, 0.45);
 }
 
+.ema-size-spec {
+  margin: 0 16px 14px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 14px;
+  border: 1px solid rgba(23, 53, 42, 0.16);
+  background: rgba(23, 53, 42, 0.035);
+}
+
+.ema-size-spec-head {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.ema-size-spec-head > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #34463b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.ema-size-spec-head b {
+  display: inline-grid;
+  min-width: 27px;
+  height: 22px;
+  padding: 0 6px;
+  place-items: center;
+  border: 1px solid rgba(23, 53, 42, 0.28);
+  background: var(--ema-ref-forest);
+  color: var(--ema-ref-paper);
+  font-size: 9px;
+}
+
+.ema-size-spec-head small {
+  overflow: hidden;
+  color: #707a72;
+  font-size: 8px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ema-size-spec dl {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-left: 1px solid rgba(23, 53, 42, 0.13);
+}
+
+.ema-size-spec dl > div {
+  min-width: 0;
+  padding: 1px 8px;
+  border-right: 1px solid rgba(23, 53, 42, 0.13);
+}
+
+.ema-size-spec dl > div:last-child {
+  border-right: 0;
+}
+
+.ema-size-spec dt {
+  overflow: hidden;
+  color: #747d76;
+  font-size: 8px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ema-size-spec dd {
+  margin: 3px 0 0;
+  color: #1a2a21;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .ema-pattern-toolbar {
   background: var(--ema-ref-forest-deep);
 }
@@ -1081,6 +1164,40 @@ body.is-reference-home .primary-nav a:focus-visible::after {
 
   .ema-upload-zone {
     min-height: 102px;
+  }
+
+  .ema-size-spec {
+    margin: 0 10px 12px;
+    padding: 9px 10px;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .ema-size-spec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ema-size-spec-head small {
+    max-width: 58%;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .ema-size-spec dl {
+    border-top: 1px solid rgba(23, 53, 42, 0.13);
+    border-left: 0;
+    padding-top: 7px;
+  }
+
+  .ema-size-spec dl > div {
+    padding: 0 6px;
+  }
+
+  .ema-size-spec dd {
+    font-size: 10px;
   }
 
   .ema-model-row--presets {
